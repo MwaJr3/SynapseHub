@@ -50,4 +50,4 @@ Source-derived knowledge is staged under `knowledge/records/` and validated agai
 
 ## Video evidence lifecycle
 
-The 76-entry manifest maps one supplied MP4 to each canonical pattern and records its source archive. The importer validates archive membership, duplicates, missing files, MP4 signatures and SHA-256 checksums. Git LFS tracks the MP4 binaries. A manifest marked `awaiting-binary-import` describes expected source assets only; it does not mean the video files are present in the repository.
+The 76-entry manifest maps one supplied MP4 to each canonical pattern and records its source archive. The importer validates archive membership, duplicates, missing files, MP4 signatures and SHA-256 checksums. The MP4 binaries are stored as ordinary Git blobs, and `import-videos.mjs --dir` re-verifies a folder of videos against the manifest. A manifest marked `awaiting-binary-import` describes expected source assets only; it does not mean the video files are present in the repository.

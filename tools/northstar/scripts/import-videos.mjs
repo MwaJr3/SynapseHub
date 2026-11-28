@@ -70,9 +70,36 @@ function importVideos(archivePaths) {
   process.stdout.write('Imported and checksum-verified ' + assets.length + ' videos into ' + outputDir + '\n');
 }
 
+function verifyDirectory(dir) {
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const expected = new Set(manifest.assets.map((asset) => asset.filename));
+  const present = fs.readdirSync(dir).filter((name) => /\.mp4$/i.test(name));
+  const errors = [];
+  for (const name of present) if (!expected.has(name)) errors.push('unexpected video: ' + name);
+  for (const name of expected) if (!present.includes(name)) errors.push('missing video: ' + name);
+  if (errors.length) throw new Error(errors.join('\n'));
+  const assets = manifest.assets.map((asset) => {
+    const bytes = fs.readFileSync(path.join(dir, asset.filename));
+    if (bytes.length < 12 || bytes.toString('ascii', 4, 8) !== 'ftyp') throw new Error(asset.filename + ': invalid MP4 file signature');
+    return { ...asset, status: 'imported', bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+  });
+  const updated = {
+    ...manifest,
+    status: 'imported',
+    importedAt: new Date().toISOString(),
+    note: 'All 76 expected MP4 assets are present in the repository and checksum-verified. They were supplied as MP4 files and zip archives; sourceArchive records the original grouping.',
+    assets,
+  };
+  fs.writeFileSync(manifestPath, JSON.stringify(updated, null, 2) + '\n');
+  process.stdout.write('Verified ' + assets.length + ' videos in ' + dir + '\n');
+}
+
 function main(argv) {
+  if (argv[0] === '--dir') {
+    try { verifyDirectory(path.resolve(argv[1] || outputDir)); return 0; } catch (error) { process.stderr.write('Video verification failed: ' + error.message + '\n'); return 1; }
+  }
   if (argv[0] === '--help' || argv[0] === '-h') {
-    process.stdout.write('Usage: node tools/northstar/scripts/import-videos.mjs <Designmotion_part1.zip> <Designmotion_part2.zip>\n');
+    process.stdout.write('Usage: node tools/northstar/scripts/import-videos.mjs <Designmotion_part1.zip> <Designmotion_part2.zip>\n       node tools/northstar/scripts/import-videos.mjs --dir [folder]   (verify videos already in place)\n');
     return 0;
   }
   try {

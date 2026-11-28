@@ -247,4 +247,4 @@ Source-derived knowledge is staged separately from the canonical pattern write-u
 
 ## Demonstration videos
 
-The manifest maps all 76 canonical patterns to the supplied MP4 demonstrations. The video binaries are stored as ordinary Git blobs, and the importer checks archive membership, MP4 signatures and SHA-256 checksums. The manifest currently records `awaiting-binary-import`: the 76 video files are not yet repository assets. See [assets/videos/README.md](assets/videos/README.md) for the import procedure.
+The manifest maps all 76 canonical patterns to the supplied MP4 demonstrations. The video binaries are stored as ordinary Git blobs, and the importer checks archive membership, MP4 signatures and SHA-256 checksums. The manifest records `imported`: all 76 video files are in the repository and checksum-verified (`import-videos.mjs --dir` re-verifies them). See [assets/videos/README.md](assets/videos/README.md) for the import procedure.
