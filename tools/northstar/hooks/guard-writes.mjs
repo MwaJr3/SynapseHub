@@ -286,7 +286,7 @@ function main() {
   const decision = inspectCommandString(command);
   if (!decision) return 0;
   if (ALLOW_OVERRIDE) {
-    process.stderr.write('northstar: allowing "' + command + '" because NORTHSTAR_ALLOW_GIT=1\\n');
+    process.stderr.write('northstar: allowing "' + command + '" because NORTHSTAR_ALLOW_GIT=1\n');
     return 0;
   }
   process.stderr.write(
@@ -298,24 +298,9 @@ function main() {
       'Reason: ' + decision.reason + '.',
       'Ask the user for authorisation and let them run it, or set',
       'NORTHSTAR_ALLOW_GIT=1 for the session if they have already approved it.',
-    ].join('\\n'),
+    ].join('\n'),
   );
   return 2;
-    process.stderr.write(
-      [
-        'northstar-ux-engine blocked this command.',
-        '',
-        `  ${command}`,
-        '',
-        `Reason: ${rule.reason}.`,
-        'Ask the user for authorisation and let them run it, or set',
-        'NORTHSTAR_ALLOW_GIT=1 for the session if they have already approved it.',
-      ].join('\n'),
-    );
-    return 2;
-  }
-
-  return 0;
 }
 
 process.exit(main());
