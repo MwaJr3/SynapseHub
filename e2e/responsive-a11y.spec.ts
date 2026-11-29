@@ -24,6 +24,10 @@ test.describe('responsive browser verification', () => {
           { timeout: 5_000 },
         ).toBe(true);
 
+        if (viewport.width < 1600) {
+          await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible();
+        }
+
         const dimensions = await page.evaluate(() => {
           const viewportWidth = document.documentElement.clientWidth;
           const overflowingElements = Array.from(document.querySelectorAll('body *'))
