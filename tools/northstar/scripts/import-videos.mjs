@@ -2,12 +2,68 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const northstarRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const manifestPath = path.join(northstarRoot, 'assets', 'videos', 'manifest.json');
 const outputDir = path.join(northstarRoot, 'assets', 'videos');
+
+
+/**
+ * Stream an MP4 into place while calculating its size and SHA-256.
+ * This avoids buffering entire video files in memory.
+ */
+export async function writeVideoStream(readable, destination) {
+  const hash = createHash('sha256');
+  let bytes = 0;
+  let header = Buffer.alloc(0);
+  const inspect = new Transform({
+    transform(chunk, encoding, callback) {
+      bytes += chunk.length;
+      if (header.length < 12) header = Buffer.concat([header, chunk.subarray(0, 12 - header.length)]);
+      hash.update(chunk);
+      callback(null, chunk);
+    },
+    flush(callback) {
+      if (bytes < 12 || header.toString('ascii', 4, 8) !== 'ftyp') {
+        callback(new Error('invalid MP4 file signature'));
+        return;
+      }
+      callback();
+    },
+  });
+  await pipeline(readable, inspect, fs.createWriteStream(destination));
+  return { bytes, sha256: hash.digest('hex') };
+}
+
+async function extractArchiveEntry(archivePath, entry, destination) {
+  const child = spawn('unzip', ['-p', archivePath, entry], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let stderr = '';
+  child.stderr.setEncoding('utf8');
+  child.stderr.on('data', (chunk) => {
+    if (stderr.length < 8192) stderr += chunk.slice(0, 8192 - stderr.length);
+  });
+  const exited = new Promise((resolve, reject) => {
+    child.once('error', reject);
+    child.once('close', (code, signal) => resolve({ code, signal }));
+  });
+  try {
+    const result = await writeVideoStream(child.stdout, destination);
+    const status = await exited;
+    if (status.code !== 0) {
+      throw new Error('unzip failed for ' + entry + (stderr ? ': ' + stderr.trim() : ' (exit ' + status.code + ')'));
+    }
+    return result;
+  } catch (error) {
+    child.kill();
+    await exited.catch(() => {});
+    fs.rmSync(destination, { force: true });
+    throw new Error(entry + ': ' + error.message);
+  }
+}
 
 export function validateArchiveListing(manifest, archiveListings) {
   const expected = new Set(manifest.assets.map((asset) => asset.filename));
@@ -30,7 +86,7 @@ export function validateArchiveListing(manifest, archiveListings) {
   return { errors, found };
 }
 
-function importVideos(archivePaths) {
+async function importVideos(archivePaths) {
   if (archivePaths.length !== 2) throw new Error('Pass exactly two archives: Designmotion_part1.zip and Designmotion_part2.zip');
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const listings = archivePaths.map((archivePath) => {
@@ -43,22 +99,19 @@ function importVideos(archivePaths) {
 
   fs.mkdirSync(outputDir, { recursive: true });
   const byArchive = new Map(listings.map(([name, , archivePath]) => [name, archivePath]));
-  const assets = manifest.assets.map((asset) => {
+  const assets = [];
+  for (const asset of manifest.assets) {
     const match = validation.found.get(asset.filename);
     const archivePath = byArchive.get(match.archiveName);
-    const bytes = execFileSync('unzip', ['-p', archivePath, match.entry], { maxBuffer: 32 * 1024 * 1024 });
-    if (bytes.length < 12 || bytes.toString('ascii', 4, 8) !== 'ftyp') {
-      throw new Error(asset.filename + ': invalid MP4 file signature');
-    }
-    fs.writeFileSync(path.join(outputDir, asset.filename), bytes);
-    return {
+    const destination = path.join(outputDir, asset.filename);
+    const result = await extractArchiveEntry(archivePath, match.entry, destination);
+    assets.push({
       ...asset,
       sourceArchive: match.archiveName,
       status: 'imported',
-      bytes: bytes.length,
-      sha256: createHash('sha256').update(bytes).digest('hex'),
-    };
-  });
+      ...result,
+    });
+  }
   const updated = {
     ...manifest,
     status: 'imported',
@@ -94,7 +147,7 @@ function verifyDirectory(dir) {
   process.stdout.write('Verified ' + assets.length + ' videos in ' + dir + '\n');
 }
 
-function main(argv) {
+async function main(argv) {
   if (argv[0] === '--dir') {
     try { verifyDirectory(path.resolve(argv[1] || outputDir)); return 0; } catch (error) { process.stderr.write('Video verification failed: ' + error.message + '\n'); return 1; }
   }
@@ -103,7 +156,7 @@ function main(argv) {
     return 0;
   }
   try {
-    importVideos(argv);
+    await importVideos(argv);
     return 0;
   } catch (error) {
     process.stderr.write('Video import failed: ' + error.message + '\n');
@@ -112,5 +165,5 @@ function main(argv) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  process.exitCode = main(process.argv.slice(2));
+  process.exitCode = await main(process.argv.slice(2));
 }
