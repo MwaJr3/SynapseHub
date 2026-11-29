@@ -1,8 +1,8 @@
 # UX engine repository audit
 
-Generated 2026-11-25 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
+Generated 2026-11-29 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
 
-Scope: **32 frontends**, **670 source files**, **757 findings**.
+Scope: **32 frontends**, **670 source files**, **752 findings**.
 
 ## Method and limitations
 
@@ -45,10 +45,10 @@ Scope: **32 frontends**, **670 source files**, **757 findings**.
 | companies/velaqori/incidentflow | 13 | 0 | 3 | 2 | 0 | 3 | 2 | 0 |
 | companies/velaqori/netscope | 12 | 0 | 1 | 2 | 0 | 1 | 2 | 0 |
 | companies/velaqori/phishlens | 14 | 0 | 3 | 1 | 0 | 3 | 1 | 0 |
-| companies/velaqori/securecode-workbench | 13 | 0 | 3 | 2 | 0 | 3 | 2 | 0 |
+| companies/velaqori/securecode-workbench | 13 | 0 | 3 | 1 | 0 | 3 | 1 | 0 |
 | companies/velaqori/sentinelcore | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/sentinellog | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| companies/velaqori/threatintel-desk | 12 | 0 | 4 | 2 | 0 | 4 | 2 | 0 |
+| companies/velaqori/threatintel-desk | 12 | 0 | 1 | 1 | 0 | 1 | 1 | 0 |
 
 ## Portfolio website
 
@@ -1004,15 +1004,14 @@ Root: `companies/velaqori/phishlens/frontend/src` — 4 findings.
 
 ## companies/velaqori/securecode-workbench
 
-Root: `companies/velaqori/securecode-workbench/frontend/src` — 5 findings.
+Root: `companies/velaqori/securecode-workbench/frontend/src` — 4 findings.
 
 | # | Severity | Conf. | Rule | Location | Evidence |
 | --- | --- | --- | --- | --- | --- |
 | 1 | major | high | FORM-LABEL-01 (P24/P57) | `companies/velaqori/securecode-workbench/frontend/src/pages/FindingsPage.tsx:47` | Form control has no visible label, aria-label/aria-labelledby association or wrapping <label>. |
 | 2 | major | high | FORM-LABEL-01 (P24/P57) | `companies/velaqori/securecode-workbench/frontend/src/pages/FindingsPage.tsx:51` | Form control has no visible label, aria-label/aria-labelledby association or wrapping <label>. |
 | 3 | major | high | FORM-LABEL-01 (P24/P57) | `companies/velaqori/securecode-workbench/frontend/src/pages/ProjectsPage.tsx:42` | Form control has no visible label, aria-label/aria-labelledby association or wrapping <label>. |
-| 4 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/securecode-workbench/frontend/src/pages/FindingsPage.tsx:79` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
-| 5 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/securecode-workbench/frontend/src/pages/ProjectsPage.tsx:26` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
+| 4 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/securecode-workbench/frontend/src/pages/ProjectsPage.tsx:26` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
 
 ## companies/velaqori/sentinelcore
 
@@ -1028,16 +1027,12 @@ No findings — every static detector passed.
 
 ## companies/velaqori/threatintel-desk
 
-Root: `companies/velaqori/threatintel-desk/frontend/src` — 6 findings.
+Root: `companies/velaqori/threatintel-desk/frontend/src` — 2 findings.
 
 | # | Severity | Conf. | Rule | Location | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| 1 | major | high | FORM-LABEL-01 (P24/P57) | `companies/velaqori/threatintel-desk/frontend/src/pages/DeskPage.tsx:30` | Form control has no visible label, aria-label/aria-labelledby association or wrapping <label>. |
-| 2 | major | high | FORM-LABEL-01 (P24/P57) | `companies/velaqori/threatintel-desk/frontend/src/pages/DeskPage.tsx:45` | Form control has no visible label, aria-label/aria-labelledby association or wrapping <label>. |
-| 3 | major | high | FORM-LABEL-01 (P24/P57) | `companies/velaqori/threatintel-desk/frontend/src/pages/DeskPage.tsx:58` | Form control has no visible label, aria-label/aria-labelledby association or wrapping <label>. |
-| 4 | major | high | FORM-LABEL-01 (P24/P57) | `companies/velaqori/threatintel-desk/frontend/src/pages/IndicatorsPage.tsx:46` | Form control has no visible label, aria-label/aria-labelledby association or wrapping <label>. |
-| 5 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/threatintel-desk/frontend/src/pages/DeskPage.tsx:27` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
-| 6 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/threatintel-desk/frontend/src/pages/IndicatorsPage.tsx:84` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
+| 1 | major | high | FORM-LABEL-01 (P24/P57) | `companies/velaqori/threatintel-desk/frontend/src/pages/IndicatorsPage.tsx:46` | Form control has no visible label, aria-label/aria-labelledby association or wrapping <label>. |
+| 2 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/threatintel-desk/frontend/src/pages/IndicatorsPage.tsx:84` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
 
 ## Triage decisions and deferred findings
 
@@ -1724,9 +1719,7 @@ Root: `companies/velaqori/threatintel-desk/frontend/src` — 6 findings.
 | companies/velaqori/netscope | `companies/velaqori/netscope/frontend/src/pages/CapturePage.tsx:34` | px |
 | companies/velaqori/netscope | `companies/velaqori/netscope/frontend/src/pages/CapturesPage.tsx:36` | px |
 | companies/velaqori/phishlens | `companies/velaqori/phishlens/frontend/src/pages/MessagePage.tsx:36` | px |
-| companies/velaqori/securecode-workbench | `companies/velaqori/securecode-workbench/frontend/src/pages/FindingsPage.tsx:79` | px |
 | companies/velaqori/securecode-workbench | `companies/velaqori/securecode-workbench/frontend/src/pages/ProjectsPage.tsx:26` | px |
-| companies/velaqori/threatintel-desk | `companies/velaqori/threatintel-desk/frontend/src/pages/DeskPage.tsx:27` | px |
 | companies/velaqori/threatintel-desk | `companies/velaqori/threatintel-desk/frontend/src/pages/IndicatorsPage.tsx:84` | px |
 
 ## Remediation contract
