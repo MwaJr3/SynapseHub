@@ -109,3 +109,29 @@ test('component installation allows a symlinked ancestor outside the requested r
   }
 });
 
+
+test('component installation rolls back files it created before a concurrent conflict', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-race-'));
+  const out = path.join(dir, 'components', 'magicui');
+  const first = path.join(out, 'blur-fade.tsx');
+  const raced = path.join(out, 'marquee.tsx');
+  const originalLstat = fs.lstatSync;
+  let racedChecks = 0;
+  try {
+    fs.lstatSync = function (target, ...args) {
+      if (path.resolve(String(target)) === path.resolve(raced)) {
+        racedChecks += 1;
+        if (racedChecks === 3) fs.writeFileSync(raced, 'concurrent user-owned file');
+      }
+      return originalLstat.call(fs, target, ...args);
+    };
+    assert.equal(add(['magicui', 'blur-fade', 'marquee', dir], quiet), 2);
+    assert.equal(fs.readFileSync(raced, 'utf8'), 'concurrent user-owned file');
+    assert.ok(!fs.existsSync(first), 'files created earlier in this install are rolled back');
+    assert.ok(!fs.existsSync(path.join(out, 'utils.ts')), 'shared helpers are rolled back too');
+  } finally {
+    fs.lstatSync = originalLstat;
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
