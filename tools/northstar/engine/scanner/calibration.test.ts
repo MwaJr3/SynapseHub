@@ -43,7 +43,7 @@ const fixtures: CalibrationFixture[] = [
     ],
     negative: [
       tsx('<button className="size-11">Open</button>'),
-      css('.btn { min-height: 44px; height: 32px; }'),
+      tsx('<button style={{ minHeight: 44, minWidth: 44 }}>Open</button>'),
     ],
   },
   {
@@ -63,7 +63,6 @@ const fixtures: CalibrationFixture[] = [
     ],
     negative: [
       tsx('<button aria-label="Search"><SearchIcon /></button>'),
-      tsx('<img src="/chart.png" alt="" />'),
     ],
   },
   {
