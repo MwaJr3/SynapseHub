@@ -65,7 +65,7 @@ export function TablePatternExample({ rows }: { rows: RecordRow[] }) {
 
 export function DialogPatternExample() {
   return (
-    <dialog open aria-labelledby="confirm-title" aria-describedby="confirm-description">
+    <dialog open role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-description">
       <h2 id="confirm-title">Archive this project?</h2>
       <p id="confirm-description">Members will retain read-only access.</p>
       <button type="button" aria-label="Close archive confirmation">Close</button>
