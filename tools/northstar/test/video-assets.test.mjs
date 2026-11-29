@@ -4,7 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateArchiveListing } from '../scripts/import-videos.mjs';
+import { validateArchiveListing, writeVideoStream } from '../scripts/import-videos.mjs';
+import { Readable } from 'node:stream';
+import os from 'node:os';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/videos/manifest.json'), 'utf8'));
@@ -62,5 +64,23 @@ describe('76-pattern video evidence manifest', () => {
     const file = path.resolve(root, '../..', '.gitattributes');
     const attributes = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
     assert.doesNotMatch(attributes, /assets\/videos\/\*\.mp4 filter=lfs/);
+  });
+});
+
+
+describe('streaming video import', () => {
+  it('writes and hashes a video larger than the old 32 MiB child-process buffer', async () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'northstar-video-'));
+    const destination = path.join(directory, 'large.mp4');
+    const payload = Buffer.alloc(34 * 1024 * 1024);
+    payload.write('ftyp', 4, 'ascii');
+    try {
+      const result = await writeVideoStream(Readable.from([payload]), destination);
+      assert.equal(result.bytes, payload.length);
+      assert.equal(result.sha256, createHash('sha256').update(payload).digest('hex'));
+      assert.equal(fs.statSync(destination).size, payload.length);
+    } finally {
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
   });
 });
