@@ -36,7 +36,7 @@ const fixtures: CalibrationFixture[] = [
     ruleId: 'A11Y-TARGET-01',
     positive: [
       tsx('<button className="h-8 w-8">Open</button>'),
-      css('.btn { height: 32px; }'),
+      css('.btn { min-height: 32px; padding: 6px 12px; }'),
     ],
     negative: [
       tsx('<button className="size-11">Open</button>'),
