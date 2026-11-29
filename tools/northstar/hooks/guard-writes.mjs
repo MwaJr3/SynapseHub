@@ -170,7 +170,7 @@ function inspectGit(args) {
     if (GIT_FLAG_OPTIONS.has(option)) { index += 1; continue; }
     if ((option.startsWith('-C') || option.startsWith('-c')) && option.length > 2) { index += 1; continue; }
     if (option.startsWith('--exec-path=')) { index += 1; continue; }
-    if (option === '--exec-path') { index += args[index + 1] && !GIT_SAFE_SUBCOMMANDS.has(args[index + 1]!) ? 2 : 1; continue; }
+    if (option === '--exec-path') { index += 1; continue; }
     return blocked('unrecognised Git global option: ' + option);
   }
   const subcommand = args[index];
