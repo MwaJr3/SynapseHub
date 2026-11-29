@@ -190,7 +190,7 @@ test('the command parser blocks Git pager aliases and all forced clean variants'
     'git clean --force',
     'git -C "repo with spaces" clean -fdx',
     'echo safe && git -P push origin main',
-    'git status\\ngit push origin main',
+    'git status\ngit push origin main',
     'sh -c "git clean -fdx"',
     'npm exec -- git push origin main',
   ]) {
