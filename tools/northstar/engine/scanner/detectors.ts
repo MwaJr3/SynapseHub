@@ -266,6 +266,7 @@ function extractTags(source: string): TagSpan[] {
   const opener = /<(\/)?([A-Za-z][\w.-]*)\b/g;
   let match: RegExpExecArray | null;
   while ((match = opener.exec(view)) !== null) {
+    if (isInsideJsStringOnLine(source, match.index)) continue;
     const isClose = Boolean(match[1]);
     const tag = match[2]!;
     let i = opener.lastIndex;
@@ -414,7 +415,6 @@ const detectNamelessInteractive: Detector = ({ filePath, source }) => {
   for (const tag of extractTags(source).filter(
     (candidate) => candidate.tag === 'button' && !candidate.isClose,
   )) {
-    if (isInsideJsStringOnLine(source, tag.start)) continue;
     if (/aria-label|aria-labelledby|title=/.test(tag.text)) continue;
     const close = source.indexOf('</button>', tag.end);
     const inner = close >= 0 ? source.slice(tag.end, close) : '';
