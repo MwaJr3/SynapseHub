@@ -30,7 +30,7 @@ test('every vendored React component parses as TSX', () => {
       });
       const errors = (result.diagnostics ?? [])
         .filter((diagnostic) => diagnostic.category === ts.DiagnosticCategory.Error)
-        .map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\\n'));
+        .map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
       assert.deepEqual(errors, [], set + '/' + filename);
     }
   }
@@ -51,7 +51,7 @@ test('vendored component inventories, peer dependencies and licences stay aligne
     const license = fs.readFileSync(path.join(directory, 'LICENSE'), 'utf8');
     assert.match(license, /MIT License/);
     for (const dependency of expectation.dependencies) assert.ok(readme.includes(dependency.toLowerCase()), set + ' must document ' + dependency);
-    const inventory = readme.match(/components:\\s*([\\s\\S]*?)\\./i)?.[1] ?? '';
+    const inventory = readme.match(/components:\s*([\s\S]*?)\./i)?.[1] ?? '';
     const documented = inventory.split(',').map((name) => name.trim().replace(/[.]+$/, '')).filter(Boolean).map((name) => name + '.tsx').sort();
     assert.deepEqual(documented, componentFiles(set), set + ' README component inventory');
   }
@@ -84,7 +84,7 @@ test('accessible consumer examples type-check in a clean React fixture', () => {
   });
   const errors = ts.getPreEmitDiagnostics(program)
     .filter((diagnostic) => diagnostic.category === ts.DiagnosticCategory.Error)
-    .map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\\n'));
+    .map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
   assert.deepEqual(errors, []);
   const source = fs.readFileSync(examplePath, 'utf8');
   for (const contract of ['aria-label', 'aria-current', 'scope="col"', 'aria-modal="true"', 'role="status"', 'role="alert"', 'aria-busy']) {
