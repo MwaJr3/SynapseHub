@@ -12,6 +12,7 @@ type Sample = {
 
 type CalibrationFixture = {
   detector: string;
+  detectors: string[];
   ruleId: string;
   positive: Sample[];
   negative: Sample[];
@@ -27,16 +28,18 @@ const css = (source: string, confidence?: Sample['confidence']): Sample => ({
 const fixtures: CalibrationFixture[] = [
   {
     detector: 'focus removal',
+    detectors: ['detectFocusRemoval'],
     ruleId: 'A11Y-FOCUS-01',
-    positive: [css('.field input { outline: none; }')],
+    positive: [css('.field input { outline: none; }', 'high')],
     negative: [css('.field input { outline: none; } :focus-visible { outline: 2px solid #2547d6; }')],
   },
   {
     detector: 'touch target size',
+    detectors: ['detectSmallTargets', 'detectCssTargets'],
     ruleId: 'A11Y-TARGET-01',
     positive: [
-      tsx('<button className="h-8 w-8">Open</button>'),
-      css('.btn { min-height: 32px; padding: 6px 12px; }'),
+      tsx('<button className="h-8 w-8">Open</button>', 'medium'),
+      css('.btn { min-height: 32px; padding: 6px 12px; }', 'medium'),
     ],
     negative: [
       tsx('<button className="size-11">Open</button>'),
@@ -45,16 +48,18 @@ const fixtures: CalibrationFixture[] = [
   },
   {
     detector: 'form labels',
+    detectors: ['detectUnlabelledInputs'],
     ruleId: 'FORM-LABEL-01',
-    positive: [tsx('<input type="email" />')],
+    positive: [tsx('<input type="email" />', 'high')],
     negative: [tsx('<label htmlFor="email">Email</label><input id="email" type="email" />')],
   },
   {
     detector: 'accessible names',
+    detectors: ['detectNamelessInteractive', 'detectMissingImageAlt'],
     ruleId: 'A11Y-NAME-01',
     positive: [
-      tsx('<button><SearchIcon /></button>'),
-      tsx('<img src="/chart.png" />'),
+      tsx('<button><SearchIcon /></button>', 'medium'),
+      tsx('<img src="/chart.png" />', 'high'),
     ],
     negative: [
       tsx('<button aria-label="Search"><SearchIcon /></button>'),
@@ -63,66 +68,77 @@ const fixtures: CalibrationFixture[] = [
   },
   {
     detector: 'elevation tokens',
+    detectors: ['detectZIndexEscalation'],
     ruleId: 'TOKEN-ELEVATION-01',
-    positive: [tsx('<div className="z-[9999]" />')],
+    positive: [tsx('<div className="z-[9999]" />', 'high')],
     negative: [tsx('<div className="z-40" />')],
   },
   {
     detector: 'spacing scale',
+    detectors: ['detectOffScaleSpacing'],
     ruleId: 'TOKEN-SPACING-01',
-    positive: [tsx('<div className="p-[13px]" />')],
+    positive: [tsx('<div className="p-[13px]" />', 'medium')],
     negative: [tsx('<div className="p-4" />')],
   },
   {
     detector: 'motion duration',
+    detectors: ['detectMotionDuration'],
     ruleId: 'MOTION-DURATION-01',
-    positive: [tsx('<div className="duration-[700ms]" />')],
+    positive: [tsx('<div className="duration-[700ms]" />', 'high')],
     negative: [tsx('<div className="duration-200" />')],
   },
   {
     detector: 'reduced motion',
+    detectors: ['detectReducedMotion'],
     ruleId: 'MOTION-REDUCED-01',
-    positive: [css('.card { transition: transform 200ms ease-out; }')],
+    positive: [css('.card { transition: transform 200ms ease-out; }', 'high')],
     negative: [css('.card { transition: transform 200ms ease-out; } @media (prefers-reduced-motion: reduce) { .card { transition: none; } }')],
   },
   {
     detector: 'contrast pair',
+    detectors: ['detectContrastPairs'],
     ruleId: 'A11Y-CONTRAST-01',
-    positive: [css('.faint { color: #9fb0d8; background: #f4f7ff; }')],
+    positive: [css('.faint { color: #9fb0d8; background: #f4f7ff; }', 'high')],
     negative: [css('.clear { color: #ffffff; background: #2547d6; }')],
   },
   {
     detector: 'hover-only interaction',
+    detectors: ['detectHoverOnly'],
     ruleId: 'RESP-HOVER-01',
     positive: [tsx('<div onMouseEnter={reveal}>Menu</div>', 'low')],
     negative: [tsx('<div role="button" onClick={open} onMouseEnter={reveal}>Menu</div>')],
   },
   {
     detector: 'focus stealing',
+    detectors: ['detectAutofocus'],
     ruleId: 'A11Y-KEYBOARD-01',
-    positive: [tsx('<input autoFocus />')],
+    positive: [tsx('<input autoFocus />', 'medium')],
     negative: [tsx('<input ref={fieldRef} />')],
   },
   {
     detector: 'heading hierarchy',
+    detectors: ['detectHeadingOrder'],
     ruleId: 'A11Y-HEADING-01',
-    positive: [tsx('<><h1>Title</h1><h3>Skipped level</h3></>')],
+    positive: [tsx('<><h1>Title</h1><h3>Skipped level</h3></>', 'medium')],
     negative: [tsx('<><h1>Title</h1><h2>Section</h2></>')],
   },
   {
     detector: 'document language',
+    detectors: ['detectDocumentLanguage'],
     ruleId: 'A11Y-LANG-01',
     positive: [{ source: '<html><body>Content</body></html>', filePath: 'index.html', confidence: 'high', severity: 'major' }],
     negative: [{ source: '<html lang="en"><body>Content</body></html>', filePath: 'index.html' }],
   },
   {
     detector: 'keyboard handler semantics',
+    detectors: ['detectNonInteractiveKeyHandlers'],
     ruleId: 'A11Y-KEYBOARD-02',
-    positive: [tsx('<div onKeyDown={handleKey}>Open</div>')],
+    positive: [tsx('<div onKeyDown={handleKey}>Open</div>', 'medium')],
     negative: [tsx('<button onKeyDown={handleKey}>Open</button>')],
   },
   {
     detector: 'scrollable region review cue',
+    detectors: ['detectScrollableRegions'],
     ruleId: 'A11Y-SCROLL-01',
     positive: [css('.reader { max-height: 20rem; overflow-y: auto; }', 'low')],
     negative: [css('.frame { overflow: hidden; }')],
@@ -140,9 +156,10 @@ function scan(sample: Sample): ScanFinding[] {
 }
 
 describe('detector calibration matrix', () => {
-  it('has one fixture group for every registered detector family', () => {
-    expect(fixtures).toHaveLength(DETECTORS.length);
-    expect(new Set(fixtures.map((fixture) => fixture.detector)).size).toBe(DETECTORS.length);
+  it('covers every registered detector function, including paired detectors sharing a rule', () => {
+    const covered = fixtures.flatMap((fixture) => fixture.detectors).sort();
+    expect(new Set(covered).size).toBe(DETECTORS.length);
+    expect(covered).toEqual(DETECTORS.map((detector) => detector.name).sort());
   });
 
   for (const fixture of fixtures) {
