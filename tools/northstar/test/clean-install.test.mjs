@@ -42,8 +42,8 @@ test('Northstar runs its dependency-free CLI verbs from a clean consumer copy', 
 
 test('the compatibility matrix states exactly which Node platforms CI verifies', () => {
   const matrix = fs.readFileSync(path.join(root, 'COMPATIBILITY.md'), 'utf8');
-  assert.match(matrix, /Node(?:\\.js)? 20/);
-  assert.match(matrix, /Node(?:\\.js)? 22/);
+  assert.match(matrix, /Node(?:\.js)? 20/);
+  assert.match(matrix, /Node(?:\.js)? 22/);
   assert.match(matrix, /Ubuntu/);
   assert.match(matrix, /Windows.*not yet verified|not yet verified.*Windows/i);
   assert.match(matrix, /macOS.*not yet verified|not yet verified.*macOS/i);
