@@ -202,7 +202,7 @@ function inspectPackageManager(args, depth) {
       if (!args[index + 1]) return blocked('package-manager option ' + name + ' requires a value');
       index += 2; continue;
     }
-    if (PACKAGE_FLAG_OPTIONS.has(option)) { index += 1; continue; }
+    if (PACKAGE_FLAG_OPTIONS.has(option) || PACKAGE_FLAG_OPTIONS.has(name)) { index += 1; continue; }
     return blocked('unrecognised package-manager option: ' + option);
   }
   const subcommand = args[index];
