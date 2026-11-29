@@ -176,3 +176,52 @@ test('the guard catches package publishing when npm is scoped to another directo
     assert.equal(result.status, 2, `${command} is blocked`);
   }
 });
+
+test('the command parser blocks Git pager aliases and all forced clean variants', () => {
+  for (const command of [
+    'git -P push origin main',
+    'git -p push origin main',
+    'git clean -fd',
+    'git clean -fdx',
+    'git clean --force',
+    'git -C "repo with spaces" clean -fdx',
+    'echo safe && git -P push origin main',
+    'sh -c "git clean -fdx"',
+    'npm exec -- git push origin main',
+  ]) {
+    assert.equal(run(command).status, 2, `${command} is blocked`);
+  }
+});
+
+test('the command parser handles quoted package paths and npm -C shorthand', () => {
+  for (const command of [
+    'npm -C tools/northstar publish',
+    'npm -C "package dir" publish',
+    'npm --prefix "package dir" publish',
+    'pnpm -C "workspace dir" publish',
+    'yarn --cwd "package dir" publish',
+    'bun --cwd "package dir" publish',
+    'deno --config "deno config.json" publish',
+    'sudo env GIT_DIR=repo/.git git -C "repo with spaces" push origin main',
+  ]) {
+    assert.equal(run(command).status, 2, `${command} is blocked`);
+  }
+});
+
+test('the command parser allows harmless text and known read-only commands', () => {
+  for (const command of [
+    'echo "git push"',
+    'printf "git clean -fdx"',
+    'git status --short',
+    'git --version',
+    'npm test',
+  ]) {
+    assert.equal(run(command).status, 0, `${command} is allowed`);
+  }
+});
+
+test('unknown global flags before a protected subcommand fail closed', () => {
+  assert.equal(run('git --unknown-global-option push origin main').status, 2);
+  assert.equal(run('npm --unknown-prefix-flag package publish').status, 2);
+});
+
