@@ -79,7 +79,7 @@ test('accessible consumer examples type-check in a clean React fixture', () => {
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     jsx: ts.JsxEmit.ReactJSX,
-    lib: ['ES2022', 'DOM'],
+    lib: ['es2022', 'dom'],
     typeRoots: [path.resolve(root, '../../node_modules/@types')],
   });
   const errors = ts.getPreEmitDiagnostics(program)
