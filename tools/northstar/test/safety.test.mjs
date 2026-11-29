@@ -230,3 +230,17 @@ test('unknown global flags before a protected subcommand fail closed', () => {
   assert.equal(run('npm --unknown-prefix-flag package publish').status, 2);
 });
 
+
+test('the command parser fails closed on executable shell expansions', () => {
+  for (const command of [
+    'echo "$(git push origin main)"',
+    'echo "`git push origin main`"',
+    'npm "$PACKAGE_COMMAND"',
+    'vercel "$DEPLOY_COMMAND"',
+    'rm -rf "$TARGET_DIR"',
+  ]) {
+    assert.equal(run(command).status, 2, `${command} is not statically safe to classify`);
+  }
+  assert.equal(run("echo '$(git push origin main)'").status, 0);
+});
+
