@@ -52,7 +52,7 @@ test('catalogue validation rejects duplicate IDs and mismatched engine identitie
 });
 
 
-test('catalogue validation rejects unknown, self-referential, duplicate and contradictory relationships', () => {
+test('catalogue validation rejects unknown, self-referential and duplicate relationships', () => {
   const unknown = structuredClone(catalogue.records);
   unknown[0].engine.related.push('P999');
   assert.ok(validateCatalogue(unknown).some((error) => error.includes('unknown related pattern')));
