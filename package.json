@@ -32,7 +32,9 @@
     "ux:hooks": "node tools/northstar/bin/northstar.mjs hooks",
     "ux:report": "node tools/northstar/bin/northstar.mjs audit . --out docs/ux/audit-repository.md",
     "ux:knowledge:validate": "node tools/northstar/scripts/validate-knowledge.mjs validate tools/northstar/knowledge/records",
-    "ux:videos:import": "node tools/northstar/scripts/import-videos.mjs"
+    "ux:videos:import": "node tools/northstar/scripts/import-videos.mjs",
+    "ux:evidence:coverage": "node tools/northstar/scripts/evidence-coverage.mjs --write",
+    "ux:evidence:check": "node tools/northstar/scripts/evidence-coverage.mjs --check"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
