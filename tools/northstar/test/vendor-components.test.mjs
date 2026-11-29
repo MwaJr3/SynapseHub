@@ -51,8 +51,8 @@ test('vendored component inventories, peer dependencies and licences stay aligne
     const license = fs.readFileSync(path.join(directory, 'LICENSE'), 'utf8');
     assert.match(license, /MIT License/);
     for (const dependency of expectation.dependencies) assert.ok(readme.includes(dependency.toLowerCase()), set + ' must document ' + dependency);
-    const inventory = readme.match(/Components:([^\\n]+)/i)?.[1] ?? '';
-    const documented = inventory.split(',').map((name) => name.trim()).filter(Boolean).map((name) => name + '.tsx').sort();
+    const inventory = readme.match(/Components:([^\n]+)/i)?.[1] ?? '';
+    const documented = inventory.split(',').map((name) => name.trim().replace(/[.]+$/, '')).filter(Boolean).map((name) => name + '.tsx').sort();
     assert.deepEqual(documented, componentFiles(set), set + ' README component inventory');
   }
 });
