@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 
-# Five independent jobs, not one sequential chain. GitHub Actions stops a job
+# Six independent jobs, not one sequential chain. GitHub Actions stops a job
 # at its first failed step, so the old single-job layout let a lint error hide
 # the test results entirely (it did, until the lint repair in PR #153 — the
 # job died at Lint and never ran npm test). Each gate now reports as its own
@@ -117,3 +117,24 @@ jobs:
 
       - name: Production build
         run: npm run build
+
+  supply_chain:
+    name: Dependency and release hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit dependency vulnerabilities
+        run: npm audit --audit-level=high
+
+      - name: Verify Northstar release contract
+        run: node --test tools/northstar/test/release-readiness.test.mjs
