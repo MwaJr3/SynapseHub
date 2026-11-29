@@ -6,7 +6,7 @@ through the reviewed SynapseHub repository and its signed-off Git history.
 
 ## Before a release
 
-Run the checks from the repository root with Node 22 (the supported minimum is Node 20):
+Run the checks from the repository root with Node 20 and Node 22 (the supported minimum is Node 20). CI verifies both on Ubuntu; see `COMPATIBILITY.md` for unverified platforms:
 
 ```bash
 npm ci
@@ -18,6 +18,8 @@ npm run ux:knowledge:validate
 npm run ux:scan -- --strict
 npm run build
 npx playwright test
+node --test tools/northstar/test/clean-install.test.mjs
+node tools/northstar/scripts/benchmark.mjs
 ```
 
 From `tools/northstar`, regenerate the derived pattern catalogues after changing
