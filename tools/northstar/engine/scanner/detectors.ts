@@ -176,6 +176,8 @@ const detectCssTargets: Detector = ({ filePath, source }) => {
 
 interface TagSpan {
   tag: string;
+  /** Source offset where the opening tag begins. */
+  start: number;
   line: number;
   /** Full tag text including multiline attributes. */
   text: string;
@@ -274,6 +276,7 @@ function extractTags(source: string): TagSpan[] {
     const text = view.slice(match.index, i + 1);
     tags.push({
       tag,
+      start: match.index,
       line: view.slice(0, match.index).split('\n').length,
       text,
       end: i + 1,
@@ -368,11 +371,35 @@ const detectUnlabelledInputs: Detector = ({ filePath, source }) => {
 // A11Y-NAME-01 — icon-only interactive elements without an accessible name
 // ---------------------------------------------------------------------------
 
+/**
+ * Ignore JSX-looking text inside ordinary JavaScript string literals. This
+ * parser-free guard handles common assignment/argument/object-value strings
+ * without treating apostrophes in JSX text (for example, "Don't") as delimiters.
+ */
+function isInsideJsStringOnLine(source: string, offset: number): boolean {
+  const lineStart = source.lastIndexOf('\n', offset) + 1;
+  const before = source.slice(lineStart, offset);
+  let quote: '' | "'" | '"' | '\x60' = '';
+  for (let index = 0; index < before.length; index += 1) {
+    const character = before[index]!;
+    if (quote) {
+      if (character === '\\') { index += 1; continue; }
+      if (character === quote) quote = '';
+      continue;
+    }
+    if (character !== "'" && character !== '"' && character !== '\x60') continue;
+    const prefix = before.slice(0, index);
+    if (/(?:=|\(|\[|,|:|\breturn)\s*$/.test(prefix)) quote = character;
+  }
+  return Boolean(quote);
+}
+
 const detectNamelessInteractive: Detector = ({ filePath, source }) => {
   const findings: ScanFinding[] = [];
   for (const tag of extractTags(source).filter(
     (candidate) => candidate.tag === 'button' && !candidate.isClose,
   )) {
+    if (isInsideJsStringOnLine(source, tag.start)) continue;
     if (/aria-label|aria-labelledby|title=/.test(tag.text)) continue;
     const close = source.indexOf('</button>', tag.end);
     const inner = close >= 0 ? source.slice(tag.end, close) : '';
