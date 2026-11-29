@@ -7,7 +7,6 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const bin = path.join(root, 'bin', 'northstar.mjs');
 
 test('Northstar runs its dependency-free CLI verbs from a clean consumer copy', () => {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'northstar-clean-install-'));
