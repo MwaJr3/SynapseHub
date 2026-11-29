@@ -167,6 +167,10 @@ test('the guard catches package publishing when npm is scoped to another directo
     'npm --workspace northstar publish',
     'pnpm --dir tools/northstar publish',
     'yarn --cwd tools/northstar publish',
+    'bun publish',
+    'bun --cwd tools/northstar publish',
+    'deno publish',
+    'deno --config tools/northstar/deno.json publish',
   ]) {
     const result = run(command);
     assert.equal(result.status, 2, `${command} is blocked`);
