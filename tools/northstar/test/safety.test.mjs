@@ -153,6 +153,7 @@ test('the guard catches git write commands when repository-selection flags are u
     'git --no-pager push origin main',
     'git --no-optional-locks push origin main',
     'git --exec-path=/tmp/git-ext push origin main',
+    'git --exec-path push origin main',
     'sudo git -C repo push origin main',
     'env git -C repo push origin main',
   ]) {
