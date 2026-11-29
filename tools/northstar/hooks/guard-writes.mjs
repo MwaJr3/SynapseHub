@@ -41,7 +41,8 @@ function tokenizeCommand(command) {
     const character = command[index];
     if (quote) {
       if (escaped) { token += character; escaped = false; continue; }
-      if (quote === '"' && (character.charCodeAt(0) === 96 || (character === '
+      if (quote === '"' && (character.charCodeAt(0) === 96 || (character === '$' && command[index + 1] === '('))) return { malformed: true, tokens: [] };
+      if (quote !== "'" && character === '\\') { escaped = true; continue; }
       if (character === quote) { quote = ''; continue; }
       token += character; started = true; continue;
     }
