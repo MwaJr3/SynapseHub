@@ -47,3 +47,26 @@ test('add cult-ui copies components with licence and helper, and lists its names
   assert.equal(add(['cult-ui', 'nope', dir], quiet), 2);
   assert.deepEqual(vendoredNames('cult-ui').length, 6);
 });
+
+
+test('component installation is idempotent and preserves identical existing files', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-idempotent-'));
+  assert.equal(add(['magicui', 'blur-fade', dir], quiet), 0);
+  const out = path.join(dir, 'components', 'magicui');
+  const before = fs.readFileSync(path.join(out, 'blur-fade.tsx'), 'utf8');
+  assert.equal(add(['magicui', 'blur-fade', dir], quiet), 0);
+  assert.equal(fs.readFileSync(path.join(out, 'blur-fade.tsx'), 'utf8'), before);
+});
+
+test('component installation refuses conflicts before writing any companion files', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-conflict-'));
+  const out = path.join(dir, 'components', 'magicui');
+  fs.mkdirSync(out, { recursive: true });
+  const conflict = path.join(out, 'marquee.tsx');
+  fs.writeFileSync(conflict, '/* user-owned component */\\n');
+  assert.equal(add(['magicui', 'blur-fade', 'marquee', dir], quiet), 2);
+  assert.equal(fs.readFileSync(conflict, 'utf8'), '/* user-owned component */\\n');
+  assert.ok(!fs.existsSync(path.join(out, 'blur-fade.tsx')), 'no earlier component is partially installed');
+  assert.ok(!fs.existsSync(path.join(out, 'utils.ts')), 'shared helper is not partially installed');
+  assert.ok(!fs.existsSync(path.join(out, 'LICENSE')), 'licence is not partially installed');
+});
