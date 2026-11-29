@@ -404,7 +404,7 @@ function isInsideJsStringOnLine(source: string, offset: number): boolean {
     }
     if (character !== "'" && character !== '"' && character !== '\x60') continue;
     const prefix = before.slice(0, index);
-    if (/(?:=|\(|\[|,|:|\breturn)\s*$/.test(prefix)) quote = character;
+    if (/(?:=|\(|\[|\{|,|:|\breturn)\s*$/.test(prefix)) quote = character;
   }
   return Boolean(quote);
 }
