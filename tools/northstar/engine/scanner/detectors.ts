@@ -250,12 +250,53 @@ function blankComments(source: string): string {
  * The replacement preserves offsets and line numbers for finding locations.
  */
 function blankMarkupStrings(source: string): string {
-  return source.replace(/(['"])(?:\\.|(?!\1)[^\\])*\1/g, (literal, _quote, offset, whole) => {
-    const prefix = whole.slice(0, offset);
-    const insideTag = prefix.lastIndexOf('<') > prefix.lastIndexOf('>');
-    if (insideTag || !/<\/?[A-Za-z][\w.-]*\b/.test(literal)) return literal;
-    return literal.replace(/[^\n]/g, ' ');
-  });
+  const output = source.split('');
+  let lastOpenTag = -1;
+  let lastCloseTag = -1;
+
+  for (let index = 0; index < source.length;) {
+    const character = source[index]!;
+    if (character === "'" || character === '"' || character === '`') {
+      const insideTag = lastOpenTag > lastCloseTag;
+      let end = index + 1;
+      let escaped = false;
+      while (end < source.length) {
+        const next = source[end]!;
+        if (escaped) {
+          escaped = false;
+          end += 1;
+          continue;
+        }
+        if (next === '\\') {
+          escaped = true;
+          end += 1;
+          continue;
+        }
+        if (next === character) {
+          end += 1;
+          break;
+        }
+        end += 1;
+      }
+      const literal = source.slice(index, end);
+      if (!insideTag && /<\/?[A-Za-z][\w.-]*\b/.test(literal)) {
+        for (let cursor = index; cursor < end; cursor += 1) {
+          if (output[cursor] !== '\n') output[cursor] = ' ';
+        }
+      }
+      index = end;
+      continue;
+    }
+
+    if (character === '<' && /[A-Za-z/!?]/.test(source[index + 1] ?? '')) {
+      lastOpenTag = index;
+    } else if (character === '>' && lastOpenTag > lastCloseTag) {
+      lastCloseTag = index;
+    }
+    index += 1;
+  }
+
+  return output.join('');
 }
 function extractTags(source: string): TagSpan[] {
   const tags: TagSpan[] = [];
