@@ -1,6 +1,6 @@
 # Northstar compatibility matrix
 
-Northstar's documented minimum runtime is Node.js 20 or newer. The repository CI
+Northstar's documented minimum runtime is Node 20 (Node.js 20) or newer. The repository CI
 executes clean-consumer smoke tests and the 512-file audit benchmark on these
 combinations:
 
