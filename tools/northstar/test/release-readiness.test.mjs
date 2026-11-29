@@ -9,7 +9,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 
 test('Northstar is versioned as a private internal tool', () => {
   assert.equal(pkg.private, true);
-  assert.match(pkg.version, /^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$/);
+  assert.match(pkg.version, /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
   assert.equal(pkg.license, 'MIT');
 });
 
@@ -22,7 +22,7 @@ test('the Node runtime contract and executable entry point are valid', () => {
 
 test('release notes, license and rollback instructions are present', () => {
   assert.match(fs.readFileSync(path.join(root, 'LICENSE'), 'utf8'), /^MIT License/);
-  assert.match(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), /## \\[Unreleased\\]/);
+  assert.match(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), /## \[Unreleased\]/);
   const release = fs.readFileSync(path.join(root, 'RELEASE.md'), 'utf8');
   assert.match(release, /npm audit/);
   assert.match(release, /rollback/i);
