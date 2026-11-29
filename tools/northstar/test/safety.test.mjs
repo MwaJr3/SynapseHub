@@ -142,3 +142,30 @@ test('license and changelog exist so a team can adopt this and know its terms', 
   assert.match(license, /MIT License/);
   assert.match(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), /Unreleased/);
 });
+
+
+test('the guard catches git write commands when repository-selection flags are used', () => {
+  for (const command of [
+    'git -C repo push origin main',
+    'git -C repo commit -m "ship"',
+    'git --git-dir=repo/.git push origin main',
+    'git -c core.hooksPath=/dev/null push origin main',
+    'sudo git -C repo push origin main',
+    'env git -C repo push origin main',
+  ]) {
+    const result = run(command);
+    assert.equal(result.status, 2, `${command} is blocked`);
+  }
+});
+
+test('the guard catches package publishing when npm is scoped to another directory', () => {
+  for (const command of [
+    'npm --prefix tools/northstar publish',
+    'npm --workspace northstar publish',
+    'pnpm --dir tools/northstar publish',
+    'yarn --cwd tools/northstar publish',
+  ]) {
+    const result = run(command);
+    assert.equal(result.status, 2, `${command} is blocked`);
+  }
+});
