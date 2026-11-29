@@ -14,8 +14,8 @@ const catalogue = JSON.parse(fs.readFileSync(path.join(root, 'catalogue.json'), 
 
 test('the canonical catalogue has 76 patterns and 16 extensions with stable identities', () => {
   assert.deepEqual(validateCatalogue(catalogue.records), []);
-  assert.equal(catalogue.records.filter((record) => /^P\\d{2}$/.test(record.id)).length, 76);
-  assert.equal(catalogue.records.filter((record) => /^X\\d{2}$/.test(record.id)).length, 16);
+  assert.equal(catalogue.records.filter((record) => /^P\d{2}$/.test(record.id)).length, 76);
+  assert.equal(catalogue.records.filter((record) => /^X\d{2}$/.test(record.id)).length, 16);
   assert.equal(new Set(catalogue.records.map((record) => record.id)).size, 92);
   assert.equal(new Set(catalogue.records.filter((record) => record.legacyId).map((record) => record.legacyId)).size, 76);
 });
