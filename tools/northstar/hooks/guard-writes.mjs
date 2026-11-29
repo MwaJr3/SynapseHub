@@ -167,7 +167,8 @@ function inspectGit(args) {
     if (GIT_VALUE_OPTIONS.has(name)) {
       if (option.includes('=')) { index += 1; continue; }
       if (!args[index + 1]) return blocked('Git global option ' + name + ' requires a value');
-      index += 2; continue;
+      index += 2;
+      continue;
     }
     if (GIT_FLAG_OPTIONS.has(option)) { index += 1; continue; }
     if ((option.startsWith('-C') || option.startsWith('-c')) && option.length > 2) { index += 1; continue; }
@@ -175,18 +176,35 @@ function inspectGit(args) {
     if (option === '--exec-path') { index += 1; continue; }
     return blocked('unrecognised Git global option: ' + option);
   }
+
   const subcommand = args[index];
   if (!subcommand) return null;
-  if (subcommand.startsWith('
-  if (['commit', 'push', 'rebase', 'merge', 'cherry-pick', 'revert', 'am', 'filter-branch', 'filter-repo'].includes(subcommand)) return blocked('Git ' + subcommand + ' changes repository history or publishes changes and needs explicit authorisation');
+  const rest = args.slice(index + 1);
+  if (['commit', 'push', 'rebase', 'merge', 'cherry-pick', 'revert', 'am', 'filter-branch', 'filter-repo'].includes(subcommand)) {
+    return blocked('Git ' + subcommand + ' changes repository history or publishes changes and needs explicit authorisation');
+  }
   if (subcommand === 'reset') return blocked('Git reset changes the index or working tree and needs explicit authorisation');
-  if (subcommand === 'clean' && rest.some((arg) => arg === '--force' || (arg.startsWith('-') && !arg.startsWith('--') && arg.slice(1).includes('f')))) return blocked('forced Git clean can permanently delete untracked files');
-  if (subcommand === 'branch' && rest.some((arg) => arg === '-D' || arg === '--delete' && rest.includes('--force'))) return blocked('deleting a Git branch needs explicit authorisation');
-  if (subcommand === 'tag' && rest.some((arg) => ['-d', '--delete'].includes(arg))) return blocked('deleting a Git tag needs explicit authorisation');
-  if (subcommand === 'checkout' && rest[0] === '--') return blocked('discarding working-tree changes with Git checkout needs explicit authorisation');
-  if (subcommand === 'restore' || subcommand === 'rm') return blocked('Git ' + subcommand + ' changes or deletes working-tree files and needs explicit authorisation');
-  if (subcommand === 'stash' && ['drop', 'clear'].includes(rest[0])) return blocked('discarding Git stashes needs explicit authorisation');
-  if (subcommand === 'worktree' && rest[0] === 'remove') return blocked('removing a Git worktree needs explicit authorisation');
+  if (subcommand === 'clean' && rest.some((arg) => arg === '--force' || (arg.startsWith('-') && !arg.startsWith('--') && arg.slice(1).includes('f')))) {
+    return blocked('forced Git clean can permanently delete untracked files');
+  }
+  if (subcommand === 'branch' && rest.some((arg) => arg === '-D' || (arg === '--delete' && rest.includes('--force')))) {
+    return blocked('deleting a Git branch needs explicit authorisation');
+  }
+  if (subcommand === 'tag' && rest.some((arg) => ['-d', '--delete'].includes(arg))) {
+    return blocked('deleting a Git tag needs explicit authorisation');
+  }
+  if (subcommand === 'checkout' && rest[0] === '--') {
+    return blocked('discarding working-tree changes with Git checkout needs explicit authorisation');
+  }
+  if (subcommand === 'restore' || subcommand === 'rm') {
+    return blocked('Git ' + subcommand + ' changes or deletes working-tree files and needs explicit authorisation');
+  }
+  if (subcommand === 'stash' && ['drop', 'clear'].includes(rest[0])) {
+    return blocked('discarding Git stashes needs explicit authorisation');
+  }
+  if (subcommand === 'worktree' && rest[0] === 'remove') {
+    return blocked('removing a Git worktree needs explicit authorisation');
+  }
   if (!GIT_SAFE_SUBCOMMANDS.has(subcommand)) return blocked('unrecognised Git subcommand: ' + subcommand);
   return null;
 }
@@ -201,35 +219,52 @@ function inspectPackageManager(args, depth) {
     if (PACKAGE_VALUE_OPTIONS.has(name)) {
       if (option.includes('=')) { index += 1; continue; }
       if (!args[index + 1]) return blocked('package-manager option ' + name + ' requires a value');
-      index += 2; continue;
+      index += 2;
+      continue;
     }
     if (PACKAGE_FLAG_OPTIONS.has(option) || PACKAGE_FLAG_OPTIONS.has(name)) { index += 1; continue; }
     return blocked('unrecognised package-manager option: ' + option);
   }
+
   const subcommand = args[index];
   if (!subcommand) return null;
+  const dollar = String.fromCharCode(36);
+  if (subcommand.startsWith(dollar) || subcommand.includes('*')) {
+    return blocked('dynamic package-manager subcommands are not safe to classify');
+  }
   const rest = args.slice(index + 1);
-  if (['publish', 'deploy', 'release', 'ship'].includes(subcommand)) return blocked('package publishing or deployment needs explicit authorisation');
-  if (subcommand === 'version' && rest.some((arg) => arg === '--force' || arg === '-f')) return blocked('forcing a package version change needs explicit authorisation');
+  if (['publish', 'deploy', 'release', 'ship'].includes(subcommand)) {
+    return blocked('package publishing or deployment needs explicit authorisation');
+  }
+  if (subcommand === 'version' && rest.some((arg) => arg === '--force' || arg === '-f')) {
+    return blocked('forcing a package version change needs explicit authorisation');
+  }
   if (['exec', 'x'].includes(subcommand)) {
     const nested = rest[0] === '--' ? rest.slice(1) : rest;
     return nested.length ? inspectTokens(nested, depth + 1) : null;
   }
   if (subcommand === 'run' || subcommand === 'task') {
     const script = rest[0] ?? '';
-    if (script.startsWith(' return blocked('package script ' + script + ' may publish or deploy and needs explicit authorisation');
+    if (script.startsWith(dollar) || script.includes('*')) return blocked('dynamic package scripts are not safe to classify');
+    if (/(?:publish|deploy|release|ship|production)/i.test(script)) {
+      return blocked('package script ' + script + ' may publish or deploy and needs explicit authorisation');
+    }
   }
   return null;
 }
 
 function inspectCommand(command, args, depth = 0) {
   if (depth > 6) return blocked('nested command wrappers exceed the safe parsing limit');
-  if (command.startsWith('$') || command.includes('*')) return blocked('dynamic command names are not safe to classify');
+  const dollar = String.fromCharCode(36);
+  if (command.startsWith(dollar) || command.includes('*')) return blocked('dynamic command names are not safe to classify');
   if (command === 'git') return inspectGit(args);
   if (['npm', 'pnpm', 'yarn', 'bun', 'deno'].includes(command)) return inspectPackageManager(args, depth);
   if (DEPLOY_TOOLS.has(command)) {
     const subcommand = args.find((arg) => !arg.startsWith('-'));
-    if (subcommand?.startsWith('
+    if (subcommand && (subcommand.startsWith(dollar) || subcommand.includes('*'))) {
+      return blocked('dynamic deployment commands are not safe to classify');
+    }
+    if (args.includes('deploy') || args.includes('up') || args.includes('--prod') || args.includes('--production')) {
       return blocked('deployments need explicit authorisation');
     }
   }
@@ -237,7 +272,9 @@ function inspectCommand(command, args, depth = 0) {
     const recursive = args.some((arg) => arg === '--recursive' || (arg.startsWith('-') && !arg.startsWith('--') && arg.slice(1).includes('r')));
     const force = args.some((arg) => arg === '--force' || (arg.startsWith('-') && !arg.startsWith('--') && arg.slice(1).includes('f')));
     const paths = args.filter((arg) => arg !== '--' && !arg.startsWith('-'));
-    if (recursive && force && paths.some((target) => target.startsWith('
+    if (recursive && force && paths.some((target) => target.startsWith(dollar) || target.includes('*') || target === '/' || target.startsWith('/') || target === '~' || target.startsWith('~/') || target === '..' || target.startsWith('../'))) {
+      return blocked('recursive force delete outside or dynamically scoped from the working tree is never part of a UX fix');
+    }
   }
   return null;
 }
