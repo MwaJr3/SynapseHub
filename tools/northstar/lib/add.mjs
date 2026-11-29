@@ -25,21 +25,50 @@ export function vendoredNames(set) {
 }
 export const magicuiNames = () => vendoredNames('magicui');
 
-const copy = (from, to) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); };
-/** Third-party source keeps its own style, so the copy is marked for the app's linter (the code is otherwise unchanged). */
+/** Third-party source keeps its own style; the copied source is otherwise unchanged. */
 const HEADER = '/* eslint-disable -- vendored third-party component (MIT); see LICENSE in this folder */\n';
-const copySource = (from, to) => {
-  fs.mkdirSync(path.dirname(to), { recursive: true });
-  fs.writeFileSync(to, HEADER + fs.readFileSync(from, 'utf8'));
-};
+
+/**
+ * Apply a complete copy plan only after checking every destination. Existing
+ * identical files are safe to keep; differing files and symlinks are user-owned
+ * state and are never overwritten. This prevents partial installs.
+ */
+function applyCopyPlan(plan, log) {
+  const conflicts = [];
+  for (const item of plan) {
+    if (!fs.existsSync(item.to)) continue;
+    const stat = fs.lstatSync(item.to);
+    if (!stat.isFile() || stat.isSymbolicLink()) {
+      conflicts.push(item.to);
+      continue;
+    }
+    if (fs.readFileSync(item.to, 'utf8') !== item.content) conflicts.push(item.to);
+  }
+  if (conflicts.length) {
+    log('refusing to overwrite existing file(s): ' + conflicts.join(', '));
+    return false;
+  }
+  for (const item of plan) {
+    if (fs.existsSync(item.to)) continue;
+    fs.mkdirSync(path.dirname(item.to), { recursive: true });
+    fs.writeFileSync(item.to, item.content, 'utf8');
+  }
+  return true;
+}
+
+function copyPlan(from, to, transform = (value) => value) {
+  return { to, content: transform(fs.readFileSync(from, 'utf8')) };
+}
 
 export function add(args, log = (m) => process.stdout.write(`${m}\n`)) {
   const [set, ...rest] = args;
   if (set === 'decor') {
     const dir = rest[0];
     if (!dir) { log('usage: northstar add decor <srcDir>'); return 2; }
-    for (const f of ['index.tsx', 'decor.css']) copy(path.join(DECOR, f), path.join(dir, 'decor', f));
-    log(`copied the decor kit to ${path.join(dir, 'decor')}`);
+    const out = path.join(dir, 'decor');
+    const plan = ['index.tsx', 'decor.css'].map((f) => copyPlan(path.join(DECOR, f), path.join(out, f)));
+    if (!applyCopyPlan(plan, log)) return 2;
+    log(`copied the decor kit to ${out}`);
     log(`import './decor/decor.css';   // once, in your entry file`);
     return 0;
   }
@@ -53,8 +82,11 @@ export function add(args, log = (m) => process.stdout.write(`${m}\n`)) {
     const unknown = names.filter((n) => !known.includes(n));
     if (unknown.length) { log(`unknown component: ${unknown.join(', ')}. Known: ${known.join(', ')}`); return 2; }
     const out = path.join(dir, 'components', set);
-    for (const n of names) copySource(path.join(VENDOR, set, `${n}.tsx`), path.join(out, `${n}.tsx`));
-    for (const f of config.extra) copy(path.join(VENDOR, set, f), path.join(out, f));
+    const plan = [
+      ...names.map((n) => copyPlan(path.join(VENDOR, set, `${n}.tsx`), path.join(out, `${n}.tsx`), (source) => HEADER + source)),
+      ...config.extra.map((f) => copyPlan(path.join(VENDOR, set, f), path.join(out, f))),
+    ];
+    if (!applyCopyPlan(plan, log)) return 2;
     log(`copied ${names.join(', ')} to ${out}`);
     log(`npm i ${config.deps}     # peer packages these components use`);
     if (config.css) log(`@import "./components/${set}/${set}.css";   /* in your Tailwind 4 stylesheet, after @import "tailwindcss" */`);
