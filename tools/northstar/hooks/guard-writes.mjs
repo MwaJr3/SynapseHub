@@ -48,6 +48,7 @@ function tokenizeCommand(command) {
     if (character === "'" || character === '"') { quote = character; started = true; continue; }
     if (character.charCodeAt(0) === 96 || (character === '$' && command[index + 1] === '(')) return { malformed: true, tokens: [] };
     if (character === '\\') { escaped = true; started = true; continue; }
+    if (character === '\n' || character === '\r') { flush(); tokens.push(';'); continue; }
     if (/\s/.test(character)) { flush(); continue; }
     if (character === '&' || character === '|') {
       flush();
