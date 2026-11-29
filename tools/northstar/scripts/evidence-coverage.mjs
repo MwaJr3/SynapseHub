@@ -10,7 +10,7 @@ const manifestPath = path.join(root, 'assets', 'videos', 'manifest.json');
 const reportPath = path.join(repositoryRoot, 'docs', 'UX_PATTERN_EVIDENCE_COVERAGE.md');
 
 function normalizePatternId(id) {
-  const match = /^P(\\d{1,2})$/.exec(String(id ?? ''));
+  const match = /^P(\d{1,2})$/.exec(String(id ?? ''));
   return match ? 'P' + match[1].padStart(2, '0') : String(id ?? '');
 }
 
@@ -18,7 +18,7 @@ export function buildEvidenceCoverage({ patterns, manifest, ruleIds, assetExists
   const knownRules = new Set(ruleIds);
   const assets = new Map((manifest.assets ?? []).map((asset) => [normalizePatternId(asset.patternId), asset]));
   return patterns
-    .filter((pattern) => /^P\\d{2}$/.test(pattern.id))
+    .filter((pattern) => /^P\d{2}$/.test(pattern.id))
     .sort((a, b) => a.id.localeCompare(b.id))
     .map((pattern) => {
       const asset = assets.get(pattern.id);
@@ -91,7 +91,7 @@ export function renderEvidenceCoverage(rows) {
     `- Unresolved rule references: **${unresolved.reduce((sum, row) => sum + row.unresolvedRuleIds.length, 0)}**.`,
   );
   for (const row of unresolved) lines.push(`  - ${row.patternId}: ${row.unresolvedRuleIds.join(', ')}`);
-  return lines.join('\\n') + '\\n';
+  return lines.join('\n') + '\n';
 }
 
 export function generateEvidenceCoverage({ write = false, check = false } = {}) {
@@ -117,9 +117,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   try {
     const result = generateEvidenceCoverage({ write: process.argv.includes('--write'), check: process.argv.includes('--check') });
     if (!process.argv.includes('--write') && !process.argv.includes('--check')) process.stdout.write(result.rendered);
-    else process.stdout.write('Evidence coverage: ' + result.rows.length + ' patterns, ' + result.rows.filter((row) => row.videoAssetPresent).length + ' imported assets.\\n');
+    else process.stdout.write('Evidence coverage: ' + result.rows.length + ' patterns, ' + result.rows.filter((row) => row.videoAssetPresent).length + ' imported assets.\n');
   } catch (error) {
-    process.stderr.write(error.message + '\\n');
+    process.stderr.write(error.message + '\n');
     process.exitCode = 1;
   }
 }
