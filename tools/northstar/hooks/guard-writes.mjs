@@ -23,12 +23,12 @@ import fs from 'node:fs';
 
 const BLOCKED = [
   {
-    test: /\bgit\s+(commit|push|reset\s+--hard|clean\s+-[a-z]*f|rebase|merge|tag\s+-d|branch\s+-D)\b/,
+    test: /\bgit\s+(?:(?:-C|-c|--git-dir|--work-tree|--config-env)(?:=|\s+)[^\s;&|]+\s+)*(commit|push|reset\s+--hard|clean\s+-[a-z]*f|rebase|merge|tag\s+-d|branch\s+-D)\b/,
     reason:
       'commits, pushes and history rewrites need explicit authorisation — ask the user first, then run it yourself',
   },
   {
-    test: /\b(npm|pnpm|yarn)\s+(publish|version\s+\S+\s+--force)\b/,
+    test: /\b(npm|pnpm|yarn)\s+(?:(?:--prefix|--workspace|--dir|--cwd|--userconfig)(?:=|\s+)[^\s;&|]+\s+)*(publish|version\s+\S+\s+--force)\b/,
     reason: 'publishing a package needs explicit authorisation',
   },
   {
