@@ -38,7 +38,7 @@ function tokenizeCommand(command) {
   let escaped = false;
   const flush = () => { if (started) tokens.push(token); token = ''; started = false; };
   for (let index = 0; index < command.length; index += 1) {
-    const character = command[index]!;
+    const character = command[index];
     if (quote) {
       if (escaped) { token += character; escaped = false; continue; }
       if (quote !== "'" && character === '\\') { escaped = true; continue; }
@@ -83,12 +83,12 @@ function unwrapCommand(tokens, depth = 0) {
   if (depth > 6) return { blocked: true, reason: 'nested command wrappers exceed the safe parsing limit' };
   let index = 0;
   while (index < tokens.length) {
-    if (isAssignment(tokens[index]!)) { index += 1; continue; }
-    const executable = basename(tokens[index]!);
+    if (isAssignment(tokens[index])) { index += 1; continue; }
+    const executable = basename(tokens[index]);
     if (executable === 'sudo' || executable === 'doas') {
       index += 1;
-      while (index < tokens.length && tokens[index]!.startsWith('-')) {
-        const option = tokens[index]!;
+      while (index < tokens.length && tokens[index].startsWith('-')) {
+        const option = tokens[index];
         if (option === '--') { index += 1; break; }
         if (['-u', '-g', '-h', '-p', '-C', '-D', '-R', '-r', '-t', '--user', '--group', '--host', '--prompt', '--chdir'].includes(option)) index += 2;
         else if (/^(?:--[^=]+=|-[A-Za-z]{2,})/.test(option) || ['-H', '-n', '-E', '-S', '-b', '-s', '-k', '-K'].includes(option)) index += 1;
@@ -99,7 +99,7 @@ function unwrapCommand(tokens, depth = 0) {
     if (executable === 'env') {
       index += 1;
       while (index < tokens.length) {
-        const option = tokens[index]!;
+        const option = tokens[index];
         if (option === '--') { index += 1; break; }
         if (isAssignment(option) || ['-i', '--ignore-environment', '-0'].includes(option)) { index += 1; continue; }
         if (['-u', '--unset', '-C', '--chdir'].includes(option)) { index += 2; continue; }
@@ -118,15 +118,15 @@ function unwrapCommand(tokens, depth = 0) {
     if (['nohup', 'time', 'setsid'].includes(executable)) { index += 1; continue; }
     if (executable === 'timeout') {
       index += 1;
-      while (index < tokens.length && tokens[index]!.startsWith('-')) { const option = tokens[index]!; index += ['-k', '--kill-after', '-s', '--signal'].includes(option) ? 2 : 1; }
-      if (index < tokens.length && /^\d/.test(tokens[index]!)) index += 1;
+      while (index < tokens.length && tokens[index].startsWith('-')) { const option = tokens[index]; index += ['-k', '--kill-after', '-s', '--signal'].includes(option) ? 2 : 1; }
+      if (index < tokens.length && /^\d/.test(tokens[index])) index += 1;
       continue;
     }
-    if (executable === 'corepack') { index += 1; while (index < tokens.length && tokens[index]!.startsWith('--')) index += 1; continue; }
+    if (executable === 'corepack') { index += 1; while (index < tokens.length && tokens[index].startsWith('--')) index += 1; continue; }
     if (['npx', 'bunx'].includes(executable)) {
       index += 1;
       while (index < tokens.length) {
-        const option = tokens[index]!;
+        const option = tokens[index];
         if (['-y', '--yes'].includes(option)) { index += 1; continue; }
         if (['-p', '--package'].includes(option)) { index += 2; continue; }
         if (['-c', '--call'].includes(option)) { const nested = tokens[index + 1]; return nested ? { nested, depth: depth + 1 } : { blocked: true, reason: 'package runner call has no command to inspect' }; }
@@ -138,7 +138,7 @@ function unwrapCommand(tokens, depth = 0) {
     }
     if (executable === 'xargs') {
       index += 1;
-      while (index < tokens.length && tokens[index]!.startsWith('-')) { const option = tokens[index]!; index += ['-I', '-n', '-P', '-d', '-E'].includes(option) ? 2 : 1; }
+      while (index < tokens.length && tokens[index].startsWith('-')) { const option = tokens[index]; index += ['-I', '-n', '-P', '-d', '-E'].includes(option) ? 2 : 1; }
       continue;
     }
     if (['sh', 'bash', 'dash', 'zsh'].includes(executable)) {
@@ -158,7 +158,7 @@ function unwrapCommand(tokens, depth = 0) {
 function inspectGit(args) {
   let index = 0;
   while (index < args.length) {
-    const option = args[index]!;
+    const option = args[index];
     if (option === '--') { index += 1; break; }
     if (!option.startsWith('-')) break;
     const [name] = option.split('=', 1);
@@ -192,7 +192,7 @@ function inspectGit(args) {
 function inspectPackageManager(args, depth) {
   let index = 0;
   while (index < args.length) {
-    const option = args[index]!;
+    const option = args[index];
     if (option === '--') { index += 1; break; }
     if (!option.startsWith('-')) break;
     const [name] = option.split('=', 1);
