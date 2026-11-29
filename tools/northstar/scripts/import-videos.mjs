@@ -77,7 +77,7 @@ export function validateArchiveListing(manifest, archiveListings) {
       // The importer accepts only flat archive members. Extraction is streamed
       // to a manifest-derived destination, but nested, absolute and Windows-style
       // names are rejected rather than silently reduced to their basename.
-      if (entry !== filename || path.posix.isAbsolute(entry) || entry.includes('\\\\')) {
+      if (entry !== filename || path.posix.isAbsolute(entry) || entry.includes('\\')) {
         errors.push(archiveName + ': video member must be a root-level filename: ' + entry);
         continue;
       }
