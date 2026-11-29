@@ -252,14 +252,13 @@ function blankComments(source: string): string {
  * The replacement preserves offsets and line numbers for finding locations.
  */
 function blankMarkupStrings(source: string): string {
-  return source.replace(/(['"`])(?:\\.|(?!\\1)[^\\\\])*\\1/g, (literal, _quote, offset, whole) => {
+  return source.replace(/(['"])(?:\\.|(?!\1)[^\\])*\1/g, (literal, _quote, offset, whole) => {
     const prefix = whole.slice(0, offset);
     const insideTag = prefix.lastIndexOf('<') > prefix.lastIndexOf('>');
-    if (insideTag || !/<\\/?[A-Za-z][\\w.-]*\\b/.test(literal)) return literal;
-    return literal.replace(/[^\\n]/g, ' ');
+    if (insideTag || !/<\/?[A-Za-z][\w.-]*\b/.test(literal)) return literal;
+    return literal.replace(/[^\n]/g, ' ');
   });
 }
-
 function extractTags(source: string): TagSpan[] {
   const tags: TagSpan[] = [];
   const view = blankMarkupStrings(blankComments(source));
