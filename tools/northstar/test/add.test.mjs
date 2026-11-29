@@ -47,3 +47,50 @@ test('add cult-ui copies components with licence and helper, and lists its names
   assert.equal(add(['cult-ui', 'nope', dir], quiet), 2);
   assert.deepEqual(vendoredNames('cult-ui').length, 6);
 });
+
+
+test('component installation is idempotent and preserves identical existing files', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-idempotent-'));
+  assert.equal(add(['magicui', 'blur-fade', dir], quiet), 0);
+  const out = path.join(dir, 'components', 'magicui');
+  const before = fs.readFileSync(path.join(out, 'blur-fade.tsx'), 'utf8');
+  assert.equal(add(['magicui', 'blur-fade', dir], quiet), 0);
+  assert.equal(fs.readFileSync(path.join(out, 'blur-fade.tsx'), 'utf8'), before);
+});
+
+test('component installation refuses conflicts before writing any companion files', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-conflict-'));
+  const out = path.join(dir, 'components', 'magicui');
+  fs.mkdirSync(out, { recursive: true });
+  const conflict = path.join(out, 'marquee.tsx');
+  fs.writeFileSync(conflict, '/* user-owned component */\\n');
+  assert.equal(add(['magicui', 'blur-fade', 'marquee', dir], quiet), 2);
+  assert.equal(fs.readFileSync(conflict, 'utf8'), '/* user-owned component */\\n');
+  assert.ok(!fs.existsSync(path.join(out, 'blur-fade.tsx')), 'no earlier component is partially installed');
+  assert.ok(!fs.existsSync(path.join(out, 'utils.ts')), 'shared helper is not partially installed');
+  assert.ok(!fs.existsSync(path.join(out, 'LICENSE')), 'licence is not partially installed');
+});
+
+
+test('component installation refuses to follow a symlinked destination directory', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-symlink-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-outside-'));
+  fs.symlinkSync(outside, path.join(dir, 'components'), 'dir');
+  assert.equal(add(['magicui', 'blur-fade', dir], quiet), 2);
+  assert.ok(!fs.existsSync(path.join(outside, 'magicui', 'blur-fade.tsx')));
+  assert.ok(!fs.existsSync(path.join(outside, 'magicui', 'LICENSE')));
+});
+
+
+test('component installation rejects a symlink supplied as the target root', () => {
+  const link = path.join(os.tmpdir(), 'ns-add-root-link-' + process.pid);
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-root-outside-'));
+  try {
+    fs.symlinkSync(outside, link, 'dir');
+    assert.equal(add(['magicui', 'blur-fade', link], quiet), 2);
+    assert.ok(!fs.existsSync(path.join(outside, 'components', 'magicui', 'blur-fade.tsx')));
+  } finally {
+    fs.rmSync(link, { force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+});
