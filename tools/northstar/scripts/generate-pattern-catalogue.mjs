@@ -11,6 +11,7 @@ export function validateCatalogue(records) {
   const legacyIds = new Set();
   const canonical = records.filter((record) => /^P\d{2}$/.test(record?.id));
   const extensions = records.filter((record) => /^X\d{2}$/.test(record?.id));
+  const engineIds = new Set(records.filter((record) => record?.engine && typeof record.engine.id === 'string').map((record) => record.engine.id));
   if (canonical.length !== 76) errors.push('catalogue must contain exactly 76 canonical patterns');
   if (extensions.length !== 16) errors.push('catalogue must contain exactly 16 extensions');
   if (records.length !== 92) errors.push('catalogue must contain exactly 92 records');
@@ -34,6 +35,27 @@ export function validateCatalogue(records) {
       if (!engine || engine.id !== 'P' + number || engine.number !== number) errors.push(record.id + ' engine id/number mismatch');
       if (engine && (!engine.title || !engine.slug || !Array.isArray(engine.ruleIds) || !Array.isArray(engine.related) || !Array.isArray(engine.conflicts))) {
         errors.push(record.id + ' engine metadata is incomplete');
+      }
+      if (engine) {
+        if (typeof engine.slug !== 'string' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(engine.slug)) {
+          errors.push(record.id + ' engine slug must be lowercase kebab-case');
+        }
+        if (Array.isArray(engine.ruleIds)) {
+          if (engine.ruleIds.some((id) => typeof id !== 'string' || !id.trim())) errors.push(record.id + ' engine rule references must be non-empty strings');
+          if (new Set(engine.ruleIds).size !== engine.ruleIds.length) errors.push(record.id + ' has a duplicate engine rule reference');
+        }
+        for (const field of ['related', 'conflicts']) {
+          const references = engine[field];
+          if (!Array.isArray(references)) continue;
+          if (references.some((id) => typeof id !== 'string' || !/^P(?:[1-9]|[1-6][0-9]|7[0-6])$/.test(id))) {
+            errors.push(record.id + ' engine ' + field + ' references must use valid P1–P76 engine IDs');
+          }
+          if (new Set(references).size !== references.length) errors.push(record.id + ' has duplicate ' + field + ' pattern references');
+          for (const id of references) {
+            if (id === engine.id) errors.push(record.id + ' engine ' + field + ' cannot reference itself');
+            else if (!engineIds.has(id)) errors.push(record.id + ' engine ' + field + ' references unknown related pattern ' + id);
+          }
+        }
       }
     } else if (record.engine !== undefined) errors.push(record.id + ' extension must not declare an engine pattern');
   }
