@@ -51,7 +51,7 @@ test('vendored component inventories, peer dependencies and licences stay aligne
     const license = fs.readFileSync(path.join(directory, 'LICENSE'), 'utf8');
     assert.match(license, /MIT License/);
     for (const dependency of expectation.dependencies) assert.ok(readme.includes(dependency.toLowerCase()), set + ' must document ' + dependency);
-    const inventory = readme.split('components:')[1]?.split(String.fromCharCode(10))[0] ?? '';
+    const inventory = readme.match(/components:\\s*([\\s\\S]*?)\\./i)?.[1] ?? '';
     const documented = inventory.split(',').map((name) => name.trim().replace(/[.]+$/, '')).filter(Boolean).map((name) => name + '.tsx').sort();
     assert.deepEqual(documented, componentFiles(set), set + ' README component inventory');
   }
@@ -79,7 +79,7 @@ test('accessible consumer examples type-check in a clean React fixture', () => {
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     jsx: ts.JsxEmit.ReactJSX,
-    lib: ['es2022', 'dom'],
+    lib: ['ES2022', 'DOM'],
     typeRoots: [path.resolve(root, '../../node_modules/@types')],
   });
   const errors = ts.getPreEmitDiagnostics(program)
