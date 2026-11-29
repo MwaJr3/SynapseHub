@@ -67,3 +67,37 @@ test('the magicui stylesheet parses and retains its reduced-motion fallback', ()
   assert.equal(reducedMotion.length, 1);
   assert.match(reducedMotion[0].toString(), /animation:\s*none\s*!important/);
 });
+
+
+test('accessible consumer examples type-check in a clean React fixture', () => {
+  const examplePath = path.join(root, 'examples', 'component-patterns.tsx');
+  const program = ts.createProgram([examplePath], {
+    noEmit: true,
+    strict: true,
+    skipLibCheck: true,
+    target: ts.ScriptTarget.ES2022,
+    module: ts.ModuleKind.ESNext,
+    moduleResolution: ts.ModuleResolutionKind.Bundler,
+    jsx: ts.JsxEmit.ReactJSX,
+    lib: ['ES2022', 'DOM'],
+    typeRoots: [path.resolve(root, '../../node_modules/@types')],
+  });
+  const errors = ts.getPreEmitDiagnostics(program)
+    .filter((diagnostic) => diagnostic.category === ts.DiagnosticCategory.Error)
+    .map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\\n'));
+  assert.deepEqual(errors, []);
+  const source = fs.readFileSync(examplePath, 'utf8');
+  for (const contract of ['aria-label', 'aria-current', 'scope="col"', 'role="dialog"', 'role="status"', 'role="alert"', 'aria-busy']) {
+    assert.ok(source.includes(contract), 'consumer examples must cover ' + contract);
+  }
+});
+
+test('consumer example styles include responsive, focus and reduced-motion states', () => {
+  const css = fs.readFileSync(path.join(root, 'examples', 'component-patterns.css'), 'utf8');
+  const stylesheet = postcss.parse(css, { from: 'component-patterns.css' });
+  const media = [];
+  stylesheet.walkAtRules('media', (rule) => media.push(rule.params));
+  assert.ok(media.some((params) => params.includes('max-width')));
+  assert.ok(media.some((params) => params.includes('prefers-reduced-motion: reduce')));
+  assert.match(css, /:focus-visible/);
+});
