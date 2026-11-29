@@ -176,8 +176,6 @@ const detectCssTargets: Detector = ({ filePath, source }) => {
 
 interface TagSpan {
   tag: string;
-  /** Source offset where the opening tag begins. */
-  start: number;
   line: number;
   /** Full tag text including multiline attributes. */
   text: string;
@@ -291,7 +289,6 @@ function extractTags(source: string): TagSpan[] {
     const text = view.slice(match.index, i + 1);
     tags.push({
       tag,
-      start: match.index,
       line: view.slice(0, match.index).split('\n').length,
       text,
       end: i + 1,
