@@ -207,6 +207,8 @@ test('the command parser handles quoted package paths and npm -C shorthand', () 
     'yarn --cwd "package dir" publish',
     'bun --cwd "package dir" publish',
     'deno --config "deno config.json" publish',
+    'deno --allow-net publish',
+    'deno --allow-read publish',
     'sudo env GIT_DIR=repo/.git git -C "repo with spaces" push origin main',
   ]) {
     assert.equal(run(command).status, 2, `${command} is blocked`);
