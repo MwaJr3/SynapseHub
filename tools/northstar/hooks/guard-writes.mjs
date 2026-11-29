@@ -226,8 +226,9 @@ function inspectCommand(command, args, depth = 0) {
   if (command === 'git') return inspectGit(args);
   if (['npm', 'pnpm', 'yarn', 'bun', 'deno'].includes(command)) return inspectPackageManager(args, depth);
   if (DEPLOY_TOOLS.has(command)) {
-    const subcommand = args.find((arg) => !arg.startsWith('-'));
-    if (subcommand === 'deploy' || args.includes('--prod') || args.includes('--production')) return blocked('deployments need explicit authorisation');
+    if (args.includes('deploy') || args.includes('up') || args.includes('--prod') || args.includes('--production')) {
+      return blocked('deployments need explicit authorisation');
+    }
   }
   if (command === 'rm') {
     const recursive = args.some((arg) => arg === '--recursive' || (arg.startsWith('-') && !arg.startsWith('--') && arg.slice(1).includes('r')));
