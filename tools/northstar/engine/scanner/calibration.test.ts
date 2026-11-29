@@ -63,6 +63,7 @@ const fixtures: CalibrationFixture[] = [
     ],
     negative: [
       tsx('<button aria-label="Search"><SearchIcon /></button>'),
+      tsx('<img src="/chart.png" alt="" />'),
     ],
   },
   {
