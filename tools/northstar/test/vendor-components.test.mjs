@@ -87,7 +87,7 @@ test('accessible consumer examples type-check in a clean React fixture', () => {
     .map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\\n'));
   assert.deepEqual(errors, []);
   const source = fs.readFileSync(examplePath, 'utf8');
-  for (const contract of ['aria-label', 'aria-current', 'scope="col"', 'role="dialog"', 'role="status"', 'role="alert"', 'aria-busy']) {
+  for (const contract of ['aria-label', 'aria-current', 'scope="col"', 'aria-modal="true"', 'role="status"', 'role="alert"', 'aria-busy']) {
     assert.ok(source.includes(contract), 'consumer examples must cover ' + contract);
   }
 });
