@@ -50,3 +50,32 @@ test('catalogue validation rejects duplicate IDs and mismatched engine identitie
   mismatch[0].engine.id = 'P99';
   assert.ok(validateCatalogue(mismatch).some((error) => error.includes('engine id')));
 });
+
+
+test('catalogue validation rejects unknown, self-referential, duplicate and contradictory relationships', () => {
+  const unknown = structuredClone(catalogue.records);
+  unknown[0].engine.related.push('P999');
+  assert.ok(validateCatalogue(unknown).some((error) => error.includes('unknown related pattern')));
+
+  const self = structuredClone(catalogue.records);
+  self[0].engine.related.push(self[0].engine.id);
+  assert.ok(validateCatalogue(self).some((error) => error.includes('cannot reference itself')));
+
+  const duplicate = structuredClone(catalogue.records);
+  duplicate[0].engine.related.push(duplicate[0].engine.related[0]);
+  assert.ok(validateCatalogue(duplicate).some((error) => error.includes('duplicate related pattern')));
+
+  const contradictory = structuredClone(catalogue.records);
+  contradictory[0].engine.conflicts.push(contradictory[0].engine.related[0]);
+  assert.ok(validateCatalogue(contradictory).some((error) => error.includes('both related and conflicting')));
+});
+
+test('catalogue validation rejects malformed pattern slugs and duplicate rule references', () => {
+  const badSlug = structuredClone(catalogue.records);
+  badSlug[0].engine.slug = '../escape';
+  assert.ok(validateCatalogue(badSlug).some((error) => error.includes('slug')));
+
+  const duplicateRule = structuredClone(catalogue.records);
+  duplicateRule[0].engine.ruleIds.push(duplicateRule[0].engine.ruleIds[0]);
+  assert.ok(validateCatalogue(duplicateRule).some((error) => error.includes('duplicate engine rule')));
+});
