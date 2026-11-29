@@ -70,3 +70,13 @@ test('component installation refuses conflicts before writing any companion file
   assert.ok(!fs.existsSync(path.join(out, 'utils.ts')), 'shared helper is not partially installed');
   assert.ok(!fs.existsSync(path.join(out, 'LICENSE')), 'licence is not partially installed');
 });
+
+
+test('component installation refuses to follow a symlinked destination directory', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-symlink-'));
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-outside-'));
+  fs.symlinkSync(outside, path.join(dir, 'components'), 'dir');
+  assert.equal(add(['magicui', 'blur-fade', dir], quiet), 2);
+  assert.ok(!fs.existsSync(path.join(outside, 'magicui', 'blur-fade.tsx')));
+  assert.ok(!fs.existsSync(path.join(outside, 'magicui', 'LICENSE')));
+});
