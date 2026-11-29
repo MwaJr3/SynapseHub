@@ -52,10 +52,14 @@ function applyCopyPlan(plan, log, rootDir) {
       conflicts.push(destination);
       continue;
     }
-    let parent = root;
-    for (const segment of path.dirname(relative).split(path.sep).filter(Boolean)) {
-      parent = path.join(parent, segment);
-      if (lstatOrNull(parent)?.isSymbolicLink()) conflicts.push(parent);
+    // Check every existing path component, including the caller-supplied root
+    // and its ancestors. A symlinked target root must not silently redirect writes.
+    let current = destination;
+    while (true) {
+      if (lstatOrNull(current)?.isSymbolicLink()) conflicts.push(current);
+      const parent = path.dirname(current);
+      if (parent === current) break;
+      current = parent;
     }
     const stat = lstatOrNull(destination);
     if (!stat) continue;
@@ -73,7 +77,7 @@ function applyCopyPlan(plan, log, rootDir) {
     const destination = path.resolve(item.to);
     if (lstatOrNull(destination)) continue;
     fs.mkdirSync(path.dirname(destination), { recursive: true });
-    fs.writeFileSync(destination, item.content, 'utf8');
+    fs.writeFileSync(destination, item.content, { encoding: 'utf8', flag: 'wx' });
   }
   return true;
 }
