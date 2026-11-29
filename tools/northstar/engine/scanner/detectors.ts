@@ -245,9 +245,24 @@ function blankComments(source: string): string {
   return out;
 }
 
+/**
+ * Blank string literals that contain markup-like text outside JSX tag
+ * attributes. This prevents examples such as const markup = "<button>" from
+ * being interpreted as rendered UI while preserving aria-label and alt values.
+ * The replacement preserves offsets and line numbers for finding locations.
+ */
+function blankMarkupStrings(source: string): string {
+  return source.replace(/(['"`])(?:\\.|(?!\\1)[^\\\\])*\\1/g, (literal, _quote, offset, whole) => {
+    const prefix = whole.slice(0, offset);
+    const insideTag = prefix.lastIndexOf('<') > prefix.lastIndexOf('>');
+    if (insideTag || !/<\\/?[A-Za-z][\\w.-]*\\b/.test(literal)) return literal;
+    return literal.replace(/[^\\n]/g, ' ');
+  });
+}
+
 function extractTags(source: string): TagSpan[] {
   const tags: TagSpan[] = [];
-  const view = blankComments(source);
+  const view = blankMarkupStrings(blankComments(source));
   const opener = /<(\/)?([A-Za-z][\w.-]*)\b/g;
   let match: RegExpExecArray | null;
   while ((match = opener.exec(view)) !== null) {
