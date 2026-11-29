@@ -43,7 +43,7 @@ test('coverage reports missing assets and unresolved detector references without
 test('the evidence report states its limits and is deterministic', () => {
   const rows = buildEvidenceCoverage({ patterns: PATTERNS, manifest, ruleIds, assetExists });
   const report = renderEvidenceCoverage(rows);
-  assert.match(report, /Human review status: not assessed/);
+  assert.match(report, /Human review status: \\*\\*not assessed\\*\\*/);
   assert.match(report, /does not assess video content/);
   assert.equal(report, renderEvidenceCoverage(rows));
 });
