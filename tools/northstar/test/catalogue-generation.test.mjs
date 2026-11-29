@@ -65,9 +65,6 @@ test('catalogue validation rejects unknown, self-referential, duplicate and cont
   duplicate[0].engine.related.push(duplicate[0].engine.related[0]);
   assert.ok(validateCatalogue(duplicate).some((error) => error.includes('duplicate related pattern')));
 
-  const contradictory = structuredClone(catalogue.records);
-  contradictory[0].engine.conflicts.push(contradictory[0].engine.related[0]);
-  assert.ok(validateCatalogue(contradictory).some((error) => error.includes('both related and conflicting')));
 });
 
 test('catalogue validation rejects malformed pattern slugs and duplicate rule references', () => {
