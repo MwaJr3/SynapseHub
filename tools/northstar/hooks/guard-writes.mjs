@@ -28,7 +28,7 @@ const BLOCKED = [
       'commits, pushes and history rewrites need explicit authorisation — ask the user first, then run it yourself',
   },
   {
-    test: /\b(npm|pnpm|yarn)\s+(?:(?:--prefix|--workspace|--dir|--cwd|--userconfig)(?:=|\s+)[^\s;&|]+\s+)*(publish|version\s+\S+\s+--force)\b/,
+    test: /\b(npm|pnpm|yarn|bun|deno)\s+(?:(?:--prefix|--workspace|--dir|--cwd|--userconfig|--config|--filter)(?:=|\s+)[^\s;&|]+\s+)*(publish|version\s+\S+\s+--force)\b/,
     reason: 'publishing a package needs explicit authorisation',
   },
   {
