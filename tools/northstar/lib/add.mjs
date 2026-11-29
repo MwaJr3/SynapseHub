@@ -33,25 +33,47 @@ const HEADER = '/* eslint-disable -- vendored third-party component (MIT); see L
  * identical files are safe to keep; differing files and symlinks are user-owned
  * state and are never overwritten. This prevents partial installs.
  */
-function applyCopyPlan(plan, log) {
+function lstatOrNull(target) {
+  try {
+    return fs.lstatSync(target);
+  } catch (error) {
+    if (error.code === 'ENOENT') return null;
+    throw error;
+  }
+}
+
+function applyCopyPlan(plan, log, rootDir) {
+  const root = path.resolve(rootDir);
   const conflicts = [];
   for (const item of plan) {
-    if (!fs.existsSync(item.to)) continue;
-    const stat = fs.lstatSync(item.to);
-    if (!stat.isFile() || stat.isSymbolicLink()) {
-      conflicts.push(item.to);
+    const destination = path.resolve(item.to);
+    const relative = path.relative(root, destination);
+    if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
+      conflicts.push(destination);
       continue;
     }
-    if (fs.readFileSync(item.to, 'utf8') !== item.content) conflicts.push(item.to);
+    let parent = root;
+    for (const segment of path.dirname(relative).split(path.sep).filter(Boolean)) {
+      parent = path.join(parent, segment);
+      if (lstatOrNull(parent)?.isSymbolicLink()) conflicts.push(parent);
+    }
+    const stat = lstatOrNull(destination);
+    if (!stat) continue;
+    if (!stat.isFile() || stat.isSymbolicLink()) {
+      conflicts.push(destination);
+      continue;
+    }
+    if (fs.readFileSync(destination, 'utf8') !== item.content) conflicts.push(destination);
   }
   if (conflicts.length) {
     log('refusing to overwrite existing file(s): ' + conflicts.join(', '));
     return false;
   }
   for (const item of plan) {
-    if (fs.existsSync(item.to)) continue;
-    fs.mkdirSync(path.dirname(item.to), { recursive: true });
-    fs.writeFileSync(item.to, item.content, 'utf8');
+    const destination = path.resolve(item.to);
+    if (lstatOrNull(destination)) continue;
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.writeFileSync(destination, item.content, 'utf8');
   }
   return true;
 }
@@ -67,7 +89,7 @@ export function add(args, log = (m) => process.stdout.write(`${m}\n`)) {
     if (!dir) { log('usage: northstar add decor <srcDir>'); return 2; }
     const out = path.join(dir, 'decor');
     const plan = ['index.tsx', 'decor.css'].map((f) => copyPlan(path.join(DECOR, f), path.join(out, f)));
-    if (!applyCopyPlan(plan, log)) return 2;
+    if (!applyCopyPlan(plan, log, dir)) return 2;
     log(`copied the decor kit to ${out}`);
     log(`import './decor/decor.css';   // once, in your entry file`);
     return 0;
@@ -86,7 +108,7 @@ export function add(args, log = (m) => process.stdout.write(`${m}\n`)) {
       ...names.map((n) => copyPlan(path.join(VENDOR, set, `${n}.tsx`), path.join(out, `${n}.tsx`), (source) => HEADER + source)),
       ...config.extra.map((f) => copyPlan(path.join(VENDOR, set, f), path.join(out, f))),
     ];
-    if (!applyCopyPlan(plan, log)) return 2;
+    if (!applyCopyPlan(plan, log, dir)) return 2;
     log(`copied ${names.join(', ')} to ${out}`);
     log(`npm i ${config.deps}     # peer packages these components use`);
     if (config.css) log(`@import "./components/${set}/${set}.css";   /* in your Tailwind 4 stylesheet, after @import "tailwindcss" */`);
