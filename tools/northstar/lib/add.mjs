@@ -52,10 +52,11 @@ function applyCopyPlan(plan, log, rootDir) {
       conflicts.push(destination);
       continue;
     }
-    // Check every existing path component, including the caller-supplied root
-    // and its ancestors. A symlinked target root must not silently redirect writes.
+    // Reject a symlink at the requested root or below it, but do not
+    // inspect ancestors above the caller's root (e.g. macOS /var -> /private/var).
+    if (lstatOrNull(root)?.isSymbolicLink()) conflicts.push(root);
     let current = destination;
-    while (true) {
+    while (current !== root) {
       if (lstatOrNull(current)?.isSymbolicLink()) conflicts.push(current);
       const parent = path.dirname(current);
       if (parent === current) break;
@@ -75,9 +76,28 @@ function applyCopyPlan(plan, log, rootDir) {
   }
   for (const item of plan) {
     const destination = path.resolve(item.to);
-    if (lstatOrNull(destination)) continue;
+    const existing = lstatOrNull(destination);
+    if (existing) {
+      if (!existing.isFile() || existing.isSymbolicLink() || fs.readFileSync(destination, 'utf8') !== item.content) {
+        log('refusing to overwrite existing file: ' + destination);
+        return false;
+      }
+      continue;
+    }
     fs.mkdirSync(path.dirname(destination), { recursive: true });
-    fs.writeFileSync(destination, item.content, { encoding: 'utf8', flag: 'wx' });
+    try {
+      fs.writeFileSync(destination, item.content, { encoding: 'utf8', flag: 'wx' });
+    } catch (error) {
+      // Another process may have created the destination after preflight. Treat
+      // an identical file as an idempotent concurrent install, never a conflict.
+      if (error.code === 'EEXIST') {
+        const raced = lstatOrNull(destination);
+        if (raced?.isFile() && !raced.isSymbolicLink() && fs.readFileSync(destination, 'utf8') === item.content) continue;
+        log('refusing to overwrite existing file: ' + destination);
+        return false;
+      }
+      throw error;
+    }
   }
   return true;
 }

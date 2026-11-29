@@ -94,3 +94,18 @@ test('component installation rejects a symlink supplied as the target root', () 
     fs.rmSync(outside, { recursive: true, force: true });
   }
 });
+
+test('component installation allows a symlinked ancestor outside the requested root', () => {
+  const realParent = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-real-parent-'));
+  const alias = path.join(os.tmpdir(), 'ns-add-parent-alias-' + process.pid);
+  const targetRoot = path.join(alias, 'project');
+  try {
+    fs.symlinkSync(realParent, alias, 'dir');
+    assert.equal(add(['magicui', 'blur-fade', targetRoot], quiet), 0);
+    assert.ok(fs.existsSync(path.join(realParent, 'project', 'components', 'magicui', 'blur-fade.tsx')));
+  } finally {
+    fs.rmSync(alias, { force: true });
+    fs.rmSync(realParent, { recursive: true, force: true });
+  }
+});
+
