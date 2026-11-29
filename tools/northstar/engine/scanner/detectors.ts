@@ -243,12 +243,68 @@ function blankComments(source: string): string {
   return out;
 }
 
+/**
+ * Blank string literals that contain markup-like text outside JSX tag
+ * attributes. This prevents examples such as const markup = "<button>" from
+ * being interpreted as rendered UI while preserving aria-label and alt values.
+ * The replacement preserves offsets and line numbers for finding locations.
+ */
+function blankMarkupStrings(source: string): string {
+  const output = source.split('');
+  let lastOpenTag = -1;
+  let lastCloseTag = -1;
+
+  for (let index = 0; index < source.length;) {
+    const character = source[index]!;
+    if (character === "'" || character === '"' || character === '`') {
+      const insideTag = lastOpenTag > lastCloseTag;
+      let end = index + 1;
+      let escaped = false;
+      while (end < source.length) {
+        const next = source[end]!;
+        if (escaped) {
+          escaped = false;
+          end += 1;
+          continue;
+        }
+        if (next === '\\') {
+          escaped = true;
+          end += 1;
+          continue;
+        }
+        if (next === character) {
+          end += 1;
+          break;
+        }
+        end += 1;
+      }
+      const literal = source.slice(index, end);
+      if (!insideTag && /<\/?[A-Za-z][\w.-]*\b/.test(literal)) {
+        for (let cursor = index; cursor < end; cursor += 1) {
+          if (output[cursor] !== '\n') output[cursor] = ' ';
+        }
+      }
+      index = end;
+      continue;
+    }
+
+    if (character === '<' && /[A-Za-z/!?]/.test(source[index + 1] ?? '')) {
+      lastOpenTag = index;
+    } else if (character === '>' && lastOpenTag > lastCloseTag) {
+      lastCloseTag = index;
+    }
+    index += 1;
+  }
+
+  return output.join('');
+}
 function extractTags(source: string): TagSpan[] {
   const tags: TagSpan[] = [];
-  const view = blankComments(source);
+  const view = blankMarkupStrings(blankComments(source));
   const opener = /<(\/)?([A-Za-z][\w.-]*)\b/g;
   let match: RegExpExecArray | null;
   while ((match = opener.exec(view)) !== null) {
+    if (isInsideJsStringOnLine(source, match.index)) continue;
     const isClose = Boolean(match[1]);
     const tag = match[2]!;
     let i = opener.lastIndex;
@@ -367,6 +423,29 @@ const detectUnlabelledInputs: Detector = ({ filePath, source }) => {
 // ---------------------------------------------------------------------------
 // A11Y-NAME-01 — icon-only interactive elements without an accessible name
 // ---------------------------------------------------------------------------
+
+/**
+ * Ignore JSX-looking text inside ordinary JavaScript string literals. This
+ * parser-free guard handles common assignment/argument/object-value strings
+ * without treating apostrophes in JSX text (for example, "Don't") as delimiters.
+ */
+function isInsideJsStringOnLine(source: string, offset: number): boolean {
+  const lineStart = source.lastIndexOf('\n', offset) + 1;
+  const before = source.slice(lineStart, offset);
+  let quote: '' | "'" | '"' | '\x60' = '';
+  for (let index = 0; index < before.length; index += 1) {
+    const character = before[index]!;
+    if (quote) {
+      if (character === '\\') { index += 1; continue; }
+      if (character === quote) quote = '';
+      continue;
+    }
+    if (character !== "'" && character !== '"' && character !== '\x60') continue;
+    const prefix = before.slice(0, index);
+    if (/(?:=|\(|\[|\{|,|:|\breturn)\s*$/.test(prefix)) quote = character;
+  }
+  return Boolean(quote);
+}
 
 const detectNamelessInteractive: Detector = ({ filePath, source }) => {
   const findings: ScanFinding[] = [];
