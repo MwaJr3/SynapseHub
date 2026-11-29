@@ -45,7 +45,8 @@ export function NavigationPatternExample() {
 
 export function TablePatternExample({ rows }: { rows: RecordRow[] }) {
   return (
-    {/* Focusable overflow region supports keyboard scrolling; it is intentionally tabbable. */}
+    <>
+      {/* Focusable overflow region supports keyboard scrolling; it is intentionally tabbable. */}
       {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex */}
       <div className="table-scroll" role="region" aria-label="Team members" tabIndex={0}>
       <table>
@@ -61,7 +62,8 @@ export function TablePatternExample({ rows }: { rows: RecordRow[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+      </div>
+    </>
   );
 }
 
