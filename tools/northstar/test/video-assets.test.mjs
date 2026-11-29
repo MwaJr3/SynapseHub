@@ -83,4 +83,20 @@ describe('streaming video import', () => {
       fs.rmSync(directory, { recursive: true, force: true });
     }
   });
+
+  it('accepts MP4 signatures split across stream chunks', async () => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'northstar-video-'));
+    const destination = path.join(directory, 'chunked.mp4');
+    try {
+      const result = await writeVideoStream(Readable.from([
+        Buffer.from([0, 0, 0, 24, 0]),
+        Buffer.from('ftypisom00000000'),
+      ]), destination);
+      assert.equal(result.bytes, 21);
+      assert.equal(fs.readFileSync(destination).toString('ascii', 4, 8), 'ftyp');
+    } finally {
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
 });
