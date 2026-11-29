@@ -80,3 +80,17 @@ test('component installation refuses to follow a symlinked destination directory
   assert.ok(!fs.existsSync(path.join(outside, 'magicui', 'blur-fade.tsx')));
   assert.ok(!fs.existsSync(path.join(outside, 'magicui', 'LICENSE')));
 });
+
+
+test('component installation rejects a symlink supplied as the target root', () => {
+  const link = path.join(os.tmpdir(), 'ns-add-root-link-' + process.pid);
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-root-outside-'));
+  try {
+    fs.symlinkSync(outside, link, 'dir');
+    assert.equal(add(['magicui', 'blur-fade', link], quiet), 2);
+    assert.ok(!fs.existsSync(path.join(outside, 'components', 'magicui', 'blur-fade.tsx')));
+  } finally {
+    fs.rmSync(link, { force: true });
+    fs.rmSync(outside, { recursive: true, force: true });
+  }
+});
