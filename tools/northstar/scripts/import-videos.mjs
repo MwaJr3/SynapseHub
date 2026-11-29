@@ -74,6 +74,13 @@ export function validateArchiveListing(manifest, archiveListings) {
     for (const entry of entries) {
       if (!/\.mp4$/i.test(entry)) continue;
       const filename = path.posix.basename(entry);
+      // The importer accepts only flat archive members. Extraction is streamed
+      // to a manifest-derived destination, but nested, absolute and Windows-style
+      // names are rejected rather than silently reduced to their basename.
+      if (entry !== filename || path.posix.isAbsolute(entry) || entry.includes('\\')) {
+        errors.push(archiveName + ': video member must be a root-level filename: ' + entry);
+        continue;
+      }
       if (!expected.has(filename)) errors.push(archiveName + ': unexpected video ' + entry);
       if (found.has(filename)) errors.push(filename + ': appears in more than one archive');
       found.set(filename, { archiveName, entry });

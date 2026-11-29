@@ -65,6 +65,17 @@ describe('76-pattern video evidence manifest', () => {
     const attributes = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
     assert.doesNotMatch(attributes, /assets\/videos\/\*\.mp4 filter=lfs/);
   });
+
+  it('rejects nested, absolute and backslash MP4 archive paths', () => {
+    const sample = { assets: [{ filename: 'a.mp4', sourceArchive: 'part1.zip' }] };
+    const result = validateArchiveListing(sample, [
+      ['part1.zip', ['nested/a.mp4', '../a.mp4', '/a.mp4', 'nested\\a.mp4']],
+    ]);
+    assert.ok(result.errors.some((error) => error.includes('must be a root-level filename')));
+    assert.ok(result.errors.some((error) => error.includes('missing video: a.mp4')));
+    assert.equal(result.found.has('a.mp4'), false);
+  });
+
 });
 
 
