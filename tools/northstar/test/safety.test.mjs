@@ -17,12 +17,15 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 
-const run = (command, env = {}) =>
-  spawnSync(process.execPath, [path.join(root, 'hooks', 'guard-writes.mjs')], {
+const run = (command, env = {}) => {
+  const result = spawnSync(process.execPath, [path.join(root, 'hooks', 'guard-writes.mjs')], {
     input: JSON.stringify({ tool_name: 'Bash', tool_input: { command } }),
     encoding: 'utf8',
     env: { ...process.env, NORTHSTAR_ALLOW_GIT: '', ...env },
   });
+  if (result.status === 1) process.stderr.write(result.stderr || String(result.error || 'guard exited 1 without stderr'));
+  return result;
+};
 
 test('the guard blocks commits, pushes and deploys', () => {
   for (const command of [
