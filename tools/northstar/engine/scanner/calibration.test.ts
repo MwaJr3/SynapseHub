@@ -183,6 +183,7 @@ describe('detector calibration matrix', () => {
     const adversarial = scan(tsx([
       '/* <img src="/commented.png" /> */',
       'const sample = "<button><Icon /></button><img src=/hidden.png /><input autoFocus />";',
+      '<div>{"<button><Icon /></button>"}</div>',
       '<button aria-label="Close"><XIcon /></button>',
     ].join('\n')));
     expect(adversarial).toEqual([]);
