@@ -70,4 +70,35 @@ test.describe('responsive browser verification', () => {
       });
     }
   }
+
+  test('mobile navigation opens with focus inside and Escape restores focus to the toggle', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const toggle = page.locator('button[aria-controls="mobile-navigation"]');
+    const menu = page.getByRole('navigation', { name: 'Mobile' });
+    const firstLink = menu.getByRole('link', { name: 'Home' });
+
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toBeHidden();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(firstLink).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(menu).toBeHidden();
+    await expect(toggle).toBeFocused();
+  });
+
+  test('mobile navigation closes after selecting a destination', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('navigation', { name: 'Mobile' }).locator('a[href="/projects"]').first().click();
+
+    await expect(page).toHaveURL(/\/projects$/);
+    await expect(page.getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByRole('navigation', { name: 'Mobile' })).toBeHidden();
+  });
+
 });
