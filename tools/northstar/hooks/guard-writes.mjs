@@ -23,7 +23,7 @@ import fs from 'node:fs';
 
 const BLOCKED = [
   {
-    test: /\bgit\s+(?:(?:-C|-c|--git-dir|--work-tree|--config-env)(?:=|\s+)[^\s;&|]+\s+)*(commit|push|reset\s+--hard|clean\s+-[a-z]*f|rebase|merge|tag\s+-d|branch\s+-D)\b/,
+    test: /\bgit\s+(?:(?:-C|-c|--git-dir|--work-tree|--config-env|--exec-path|--namespace)(?:=|\s+)[^\s;&|]+\s+|(?:--no-pager|--paginate|--no-optional-locks|--no-replace-objects|--no-lazy-fetch)\s+)*(commit|push|reset\s+--hard|clean\s+-[a-z]*f|rebase|merge|tag\s+-d|branch\s+-D)\b/,
     reason:
       'commits, pushes and history rewrites need explicit authorisation — ask the user first, then run it yourself',
   },
