@@ -362,6 +362,7 @@ test('keyboard access and automated accessibility checks cover light and dark ho
           animations: 'disabled',
         })
       }
+      await settleVisualTransitions(page)
       report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
       expect(
         report.violations,
