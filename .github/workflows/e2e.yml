@@ -98,3 +98,107 @@ jobs:
             playwright-report/
             test-results/
           if-no-files-found: ignore
+
+  company-browser:
+    name: ${{ matrix.name }} browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: CyberAware Lab
+            app_dir: companies/tamuzi/cyberaware-lab/frontend
+            slug: cyberaware-lab
+            requirements: ../backend/requirements-dev.txt
+          - name: TranscriptWise
+            app_dir: companies/tamuzi/transcriptwise/frontend
+            port: 5311
+            python_backend: true
+          - name: AssetWatch
+            app_dir: companies/velaqori/assetwatch/frontend
+            slug: assetwatch
+            requirements: ../backend/requirements-dev.txt
+          - name: HashSight
+            app_dir: companies/velaqori/hashsight/frontend
+            slug: hashsight
+            requirements: ../backend/requirements-dev.txt
+          - name: IncidentFlow
+            app_dir: companies/velaqori/incidentflow/frontend
+            slug: incidentflow
+            requirements: ../backend/requirements.txt
+          - name: NetScope
+            app_dir: companies/velaqori/netscope/frontend
+            slug: netscope
+            requirements: ../backend/requirements.txt
+          - name: PhishLens
+            app_dir: companies/velaqori/phishlens/frontend
+            slug: phishlens
+            requirements: ../backend/requirements-dev.txt
+          - name: SecureCode Workbench
+            app_dir: companies/velaqori/securecode-workbench/frontend
+            slug: securecode-workbench
+            requirements: ../backend/requirements-dev.txt
+          - name: ThreatIntel Desk
+            app_dir: companies/velaqori/threatintel-desk/frontend
+            slug: threatintel-desk
+            requirements: ../backend/requirements.txt
+          - name: TenantCore
+            app_dir: coursework/cbu-assignments/tenantcore/frontend
+            slug: ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            companies/package-lock.json
+            coursework/cbu-assignments/tenantcore/frontend/package-lock.json
+      - name: Install shared company frontend workspace
+        if: ${{ startsWith(matrix.app_dir, 'companies/') }}
+        run: npm ci --prefix "$GITHUB_WORKSPACE/companies"
+      - name: Install TenantCore frontend dependencies
+        if: ${{ matrix.name == 'TenantCore' }}
+        run: npm ci --prefix "$GITHUB_WORKSPACE/coursework/cbu-assignments/tenantcore/frontend"
+      - name: Setup Python
+        if: ${{ matrix.python_backend == true || matrix.slug != '' }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install company-product backend dependencies
+        if: ${{ matrix.slug != '' }}
+        run: cd "$GITHUB_WORKSPACE/${{ matrix.app_dir }}" && python -m pip install -r "${{ matrix.requirements }}"
+      - name: Install shared Playwright Chromium
+        if: ${{ startsWith(matrix.app_dir, 'companies/') }}
+        run: "$GITHUB_WORKSPACE/companies/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Install TenantCore Chromium
+        if: ${{ matrix.name == 'TenantCore' }}
+        run: "$GITHUB_WORKSPACE/coursework/cbu-assignments/tenantcore/frontend/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run company-product E2E with real backend
+        if: ${{ matrix.slug != '' }}
+        run: "$GITHUB_WORKSPACE/scripts/run-e2e.sh" "${{ matrix.slug }}"
+      - name: Run TranscriptWise browser suite
+        if: ${{ matrix.name == 'TranscriptWise' }}
+        run: |
+          cd "$GITHUB_WORKSPACE/companies/tamuzi/transcriptwise/frontend"
+          python -m venv ../.venv
+          ../.venv/bin/pip install -r ../backend/requirements-dev.txt
+          "$GITHUB_WORKSPACE/companies/node_modules/.bin/playwright" test
+      - name: Run TenantCore browser suite
+        if: ${{ matrix.name == 'TenantCore' }}
+        env:
+          CI: 'true'
+          E2E_BASE_URL: http://127.0.0.1:5309
+        run: |
+          cd "$GITHUB_WORKSPACE/coursework/cbu-assignments/tenantcore/frontend"
+          "$GITHUB_WORKSPACE/coursework/cbu-assignments/tenantcore/frontend/node_modules/.bin/playwright" test
+      - name: Upload application Playwright reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-playwright
+          path: |
+            ${{ matrix.app_dir }}/playwright-report/
+            ${{ matrix.app_dir }}/test-results/
+          if-no-files-found: ignore
