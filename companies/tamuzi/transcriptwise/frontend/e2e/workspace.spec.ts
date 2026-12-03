@@ -159,7 +159,7 @@ test('register → save → organize → sign in → export all formats → dele
   await expect(page).toHaveURL(url)
   await page.goto('/settings')
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
-  await expect(page).toHaveURL('http://127.0.0.1:5174/')
+  await expect(page).toHaveURL(new URL('/', page.url()).toString())
   await page.goto('/library')
   await expect(page.getByRole('heading', { name: 'Your next discovery starts here.' })).toBeVisible()
   await page.getByRole('button', { name: 'Create an account', exact: true }).click()
