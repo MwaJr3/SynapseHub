@@ -74,30 +74,84 @@ function applyCopyPlan(plan, log, rootDir) {
     log('refusing to overwrite existing file(s): ' + conflicts.join(', '));
     return false;
   }
-  for (const item of plan) {
-    const destination = path.resolve(item.to);
-    const existing = lstatOrNull(destination);
-    if (existing) {
-      if (!existing.isFile() || existing.isSymbolicLink() || fs.readFileSync(destination, 'utf8') !== item.content) {
-        log('refusing to overwrite existing file: ' + destination);
-        return false;
+  const createdFiles = [];
+  const createdDirectories = [];
+
+  // Roll back only files that this invocation created and that still contain
+  // the exact bytes we wrote. A concurrent writer's replacement is user-owned
+  // state and must never be removed.
+  const rollback = () => {
+    for (const entry of createdFiles.reverse()) {
+      try {
+        const stat = lstatOrNull(entry.destination);
+        if (stat?.isFile() && !stat.isSymbolicLink()
+          && fs.readFileSync(entry.destination, 'utf8') === entry.content) {
+          fs.unlinkSync(entry.destination);
+        }
+      } catch {
+        // Preserve the original installation failure; cleanup is best-effort.
       }
-      continue;
     }
-    fs.mkdirSync(path.dirname(destination), { recursive: true });
-    try {
-      fs.writeFileSync(destination, item.content, { encoding: 'utf8', flag: 'wx' });
-    } catch (error) {
-      // Another process may have created the destination after preflight. Treat
-      // an identical file as an idempotent concurrent install, never a conflict.
-      if (error.code === 'EEXIST') {
-        const raced = lstatOrNull(destination);
-        if (raced?.isFile() && !raced.isSymbolicLink() && fs.readFileSync(destination, 'utf8') === item.content) continue;
-        log('refusing to overwrite existing file: ' + destination);
-        return false;
+    for (const directory of createdDirectories.reverse()) {
+      try { fs.rmdirSync(directory); } catch { /* non-empty or concurrently used */ }
+    }
+  };
+
+  const ensureParentDirectories = (parent) => {
+    const missing = [];
+    let current = parent;
+    while (current !== root && !lstatOrNull(current)) {
+      missing.push(current);
+      const next = path.dirname(current);
+      if (next === current) break;
+      current = next;
+    }
+    // Create one level at a time so rollback knows exactly which directories
+    // this invocation created. EEXIST means another process won the race.
+    for (const directory of missing.reverse()) {
+      try {
+        fs.mkdirSync(directory);
+        createdDirectories.push(directory);
+      } catch (error) {
+        if (error.code !== 'EEXIST' || !lstatOrNull(directory)?.isDirectory()) throw error;
       }
-      throw error;
     }
+  };
+
+  try {
+    for (const item of plan) {
+      const destination = path.resolve(item.to);
+      const existing = lstatOrNull(destination);
+      if (existing) {
+        if (!existing.isFile() || existing.isSymbolicLink() || fs.readFileSync(destination, 'utf8') !== item.content) {
+          log('refusing to overwrite existing file: ' + destination);
+          rollback();
+          return false;
+        }
+        continue;
+      }
+
+      ensureParentDirectories(path.dirname(destination));
+      try {
+        fs.writeFileSync(destination, item.content, { encoding: 'utf8', flag: 'wx' });
+        createdFiles.push({ destination, content: item.content });
+      } catch (error) {
+        // Another process may have created the destination after preflight. An
+        // identical file is an idempotent concurrent install; a different file
+        // aborts the whole operation and rolls back our earlier writes.
+        if (error.code === 'EEXIST') {
+          const raced = lstatOrNull(destination);
+          if (raced?.isFile() && !raced.isSymbolicLink() && fs.readFileSync(destination, 'utf8') === item.content) continue;
+          log('refusing to overwrite existing file: ' + destination);
+          rollback();
+          return false;
+        }
+        throw error;
+      }
+    }
+  } catch (error) {
+    rollback();
+    throw error;
   }
   return true;
 }
