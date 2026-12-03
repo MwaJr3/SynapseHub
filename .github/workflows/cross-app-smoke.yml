@@ -47,6 +47,8 @@ jobs:
           - { name: FrontPage, app_dir: companies/velaqori/frontpage/frontend, port: 5416 }
           - { name: SentinelCore, app_dir: companies/velaqori/sentinelcore/frontend, port: 5417 }
           - { name: SentinelLog, app_dir: companies/velaqori/sentinellog/frontend, port: 5418 }
+          - { name: Company Platform, app_dir: company-platform, port: 5419, framework: next }
+          - { name: WorkNiche, app_dir: workniche, port: 5420, framework: next }
 
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +66,22 @@ jobs:
         run: npm ci
 
       - name: Install shared company frontend workspace
+        if: ${{ startsWith(matrix.app_dir, 'companies/') }}
         run: npm ci --prefix "$GITHUB_WORKSPACE/companies"
+
+      - name: Install standalone Next.js application
+        if: ${{ matrix.framework == 'next' }}
+        run: npm ci --prefix "$GITHUB_WORKSPACE/${{ matrix.app_dir }}"
+
+      - name: Prepare isolated Next.js demo database
+        if: ${{ matrix.framework == 'next' }}
+        env:
+          AUTH_SECRET: synapsehub-ci-only-auth-secret-32-bytes-minimum
+          AUTH_TRUST_HOST: 'true'
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:${{ matrix.port }}
+        run: |
+          npm run db:migrate --prefix "$GITHUB_WORKSPACE/${{ matrix.app_dir }}"
+          npm run db:seed --prefix "$GITHUB_WORKSPACE/${{ matrix.app_dir }}"
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
@@ -73,16 +90,23 @@ jobs:
         env:
           APP_DIR: ${{ matrix.app_dir }}
           PORT: ${{ matrix.port }}
+          AUTH_SECRET: synapsehub-ci-only-auth-secret-32-bytes-minimum
+          AUTH_TRUST_HOST: 'true'
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:${{ matrix.port }}
         run: |
-          npm run dev --prefix "$APP_DIR" -- --host 127.0.0.1 --port "$PORT" > /tmp/cross-app-vite.log 2>&1 &
-          echo $! > /tmp/cross-app-vite.pid
+          if [ "${{ matrix.framework }}" = "next" ]; then
+            npm run dev --prefix "$APP_DIR" -- --port "$PORT" > /tmp/cross-app-next.log 2>&1 &
+          else
+            npm run dev --prefix "$APP_DIR" -- --host 127.0.0.1 --port "$PORT" > /tmp/cross-app-vite.log 2>&1 &
+          fi
+          echo $! > /tmp/cross-app-server.pid
           for attempt in $(seq 1 90); do
             if curl --fail --silent "http://127.0.0.1:$PORT/" > /dev/null; then
               exit 0
             fi
             sleep 1
           done
-          cat /tmp/cross-app-vite.log
+          cat /tmp/cross-app-vite.log /tmp/cross-app-next.log 2>/dev/null || true
           exit 1
 
       - name: Run shared browser smoke and accessibility checks
@@ -103,4 +127,4 @@ jobs:
 
       - name: Show frontend logs on failure
         if: failure()
-        run: cat /tmp/cross-app-vite.log
+        run: cat /tmp/cross-app-vite.log /tmp/cross-app-next.log 2>/dev/null || true
