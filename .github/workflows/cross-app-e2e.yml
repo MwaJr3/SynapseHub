@@ -76,7 +76,7 @@ jobs:
             ${{ matrix.app_dir }}/package-lock.json
 
       - name: Install repository Playwright runner
-        run: npm ci
+        run: npm ci --prefix ../../../../
 
       - name: Install application dependencies
         run: npm ci
