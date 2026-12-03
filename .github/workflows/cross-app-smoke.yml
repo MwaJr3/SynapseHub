@@ -63,8 +63,8 @@ jobs:
       - name: Install repository browser and accessibility tooling
         run: npm ci
 
-      - name: Install application dependencies
-        run: npm ci --prefix "${{ matrix.app_dir }}"
+      - name: Install shared company frontend workspace
+        run: npm ci --prefix "$GITHUB_WORKSPACE/companies"
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
