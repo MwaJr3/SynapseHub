@@ -103,6 +103,14 @@ jobs:
       - name: Audit report is up to date
         run: git diff --exit-code --ignore-matching-lines='^Generated ' docs/UX_ENGINE_REPO_AUDIT.md
 
+      - name: Upload generated UX audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: northstar-ux-audit-report
+          path: docs/UX_ENGINE_REPO_AUDIT.md
+          if-no-files-found: warn
+
   build:
     name: Production build
     runs-on: ubuntu-latest
