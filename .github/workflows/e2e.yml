@@ -171,13 +171,16 @@ jobs:
         run: cd "$GITHUB_WORKSPACE/${{ matrix.app_dir }}" && python -m pip install -r "${{ matrix.requirements }}"
       - name: Install shared Playwright Chromium
         if: ${{ startsWith(matrix.app_dir, 'companies/') }}
-        run: "$GITHUB_WORKSPACE/companies/node_modules/.bin/playwright" install --with-deps chromium
+        run: |
+          "$GITHUB_WORKSPACE/companies/node_modules/.bin/playwright" install --with-deps chromium
       - name: Install TenantCore Chromium
         if: ${{ matrix.name == 'TenantCore' }}
-        run: "$GITHUB_WORKSPACE/coursework/cbu-assignments/tenantcore/frontend/node_modules/.bin/playwright" install --with-deps chromium
+        run: |
+          "$GITHUB_WORKSPACE/coursework/cbu-assignments/tenantcore/frontend/node_modules/.bin/playwright" install --with-deps chromium
       - name: Run company-product E2E with real backend
         if: ${{ matrix.slug != '' }}
-        run: "$GITHUB_WORKSPACE/scripts/run-e2e.sh" "${{ matrix.slug }}"
+        run: |
+          "$GITHUB_WORKSPACE/scripts/run-e2e.sh" "${{ matrix.slug }}"
       - name: Run TranscriptWise browser suite
         if: ${{ matrix.name == 'TranscriptWise' }}
         run: |
