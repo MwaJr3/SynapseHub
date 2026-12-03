@@ -29,6 +29,9 @@ sleep 5
 if [[ -x "$ROOT/companies/${OWNER[$SLUG]}/$SLUG/frontend/node_modules/.bin/playwright" ]]; then
   SCREENSHOT_DIR="$SHOTS" E2E_BASE_URL="http://127.0.0.1:$FE" \
     "$ROOT/companies/${OWNER[$SLUG]}/$SLUG/frontend/node_modules/.bin/playwright" test
+elif [[ -x "$ROOT/companies/node_modules/.bin/playwright" ]]; then
+  SCREENSHOT_DIR="$SHOTS" E2E_BASE_URL="http://127.0.0.1:$FE" \
+    "$ROOT/companies/node_modules/.bin/playwright" test
 elif [[ -x "$ROOT/node_modules/.bin/playwright" ]]; then
   SCREENSHOT_DIR="$SHOTS" E2E_BASE_URL="http://127.0.0.1:$FE" \
     "$ROOT/node_modules/.bin/playwright" test
