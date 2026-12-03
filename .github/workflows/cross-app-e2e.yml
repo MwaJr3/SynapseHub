@@ -96,21 +96,21 @@ jobs:
             coursework/cbu-assignments/tenantcore/frontend/package-lock.json
 
       - name: Install shared company frontend workspace
-        if: startsWith(matrix.app_dir, 'companies/')
+        if: ${{ startsWith(matrix.app_dir, 'companies/') }}
         run: npm ci --prefix "$GITHUB_WORKSPACE/companies"
 
       - name: Install TenantCore frontend dependencies
-        if: matrix.name == 'TenantCore'
+        if: ${{ matrix.name == 'TenantCore' }}
         run: npm ci --prefix "$GITHUB_WORKSPACE/coursework/cbu-assignments/tenantcore/frontend"
 
       - name: Setup Python for company-product E2E backends
-        if: matrix.python_backend == true || matrix.slug != ''
+        if: ${{ matrix.python_backend == true || matrix.slug != '' }}
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: Install company-product E2E backend dependencies
-        if: matrix.slug != ''
+        if: ${{ matrix.slug != '' }}
         run: python -m pip install -r "${{ matrix.requirements }}"
 
       - name: Install Chromium
@@ -126,7 +126,7 @@ jobs:
         run: ../../../../scripts/run-e2e.sh "${{ matrix.slug }}"
 
       - name: Run TranscriptWise browser suite
-        if: matrix.name == 'TranscriptWise'
+        if: ${{ matrix.name == 'TranscriptWise' }}
         env:
           CI: 'true'
         run: |
@@ -152,6 +152,6 @@ jobs:
             ${{ matrix.app_dir }}/test-results/
           if-no-files-found: ignore
 
-      - name: Show company-product backend logs on failure
-        if: failure() && matrix.slug != ''
-        run: find "$GITHUB_WORKSPACE/companies" -path '*/backend/*.log' -type f -maxdepth 7 -print -exec tail -n 100 {} \;
+      - name: Note backend output on failure
+        if: ${{ failure() && matrix.slug != '' }}
+        run: echo "Backend startup logs are included in the preceding test output."
