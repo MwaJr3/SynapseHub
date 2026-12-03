@@ -7558,12 +7558,33 @@ details > summary::-webkit-details-marker {
   }
   :root,
   :root.dark {
+    /* Print uses a deliberately light, high-contrast palette in both app
+       themes. Do not carry dark-mode surfaces or pastel action colors onto
+       white paper, where they become unreadable. */
     --bg: #fff;
     --panel: #fff;
+    --sidebar: #fff;
     --text: #222;
     --muted: #555;
+    --subtle: #626b78;
     --border: #ddd;
     --line: #eee;
+    --soft: #f5f6f8;
+    --accent: #b54824;
+    --primary: #b54824;
+    --primary-hover: #963d20;
+    --on-primary: #fff;
+    --accent-soft: #fcf0e9;
+    --accent-line: #f4d1bf;
+    --green: #28604a;
+    --green-soft: #edf5f0;
+    --purple: #5f4c7a;
+    --purple-soft: #f0edf7;
+    --danger: #ba3b43;
+    --danger-soft: #fff0f1;
+  }
+  .dark .button.danger {
+    color: #fff;
   }
   body {
     background: #fff;
@@ -7624,4 +7645,14 @@ details > summary::-webkit-details-marker {
   .study-card-content > p {
     font-size: 13px;
   }
+}
+
+
+/* Keyboard users need a visible indicator on fields and dialog containers too. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.dialog:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
