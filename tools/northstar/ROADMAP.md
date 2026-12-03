@@ -1,6 +1,6 @@
 # Northstar continuous delivery roadmap
 
-**Baseline:** `Dev` at `9f8ceea9ab37ba963728e26bdb2e1e5a2952f720`  
+**Baseline:** `Dev` at `a8910e2dceeb984457359a2fba246f09794f12ad` (2026-12-03)  
 **Delivery model:** parallel workstreams with dependency gates; small reviewable PRs; no capability expansion that bypasses correctness, evidence, accessibility, security, or verification.
 
 ## Current baseline and closure checks
@@ -8,8 +8,8 @@
 - The 76 canonical pattern demonstration videos are present in `tools/northstar/assets/videos/`; the manifest is `imported` and records checksum verification.
 - Phase 1 reconciliation PR #155 is merged.
 - Phase 1 browser-verification PR #156 is merged; its reported browser suite was 34/34 passing on that PR head.
-- The older PR #151 remains open but overlaps work integrated through #155. Confirm its remaining unique diff before closing it; do not merge it blindly.
-- The repository audit report is dated 2026-11-25 and reports 757 findings across 32 frontends. Regenerate it from the current `Dev` head before using those counts as a current baseline.
+- PR #151 is closed without merging; its accepted provenance, catalogue, and quality-gate work was reconciled through #155 and browser follow-up #156. The remaining importer limitation was tracked separately rather than reintroducing stale snapshots.
+- The checked-in repository audit report was generated 2026-11-29 and reports 752 static findings across 32 frontends (30 critical, 43 major, 679 minor). These are source-analysis findings, not all confirmed runtime defects; regenerate after remediation before treating the counts as current.
 - Deployment status checks on the 2026-11-28 `Dev` head include unrelated Vercel deployment failures and pending deployments. Keep deployment health separate from Northstar quality gates and investigate each failing project independently.
 
 Phase 1 is considered closed only when the 76-video manifest and actual files pass the repository's checksum test, the current audit report is regenerated, the superseded PR #151 is reconciled, and all required Northstar CI jobs are green. The video manifest alone is not sufficient proof of CI or deployment health.
@@ -109,3 +109,14 @@ Acceptance:
 - Do not merge failing checks, suppress findings to make CI green, or report a test/deployment as successful without observed evidence.
 - Update this roadmap and the audit report from verified repository state at each milestone.
 - Defer new AI-assisted design generation or speculative scoring features until catalogue integrity, evidence coverage, component output, and browser verification meet their acceptance criteria.
+
+## Verified continuation — 2026-12-04
+
+Implementation is being carried in [PR #182](https://github.com/MwaJr3/SynapseHub/pull/182), based on the `Dev` baseline above. No new Northstar capability is included.
+
+- **Phase 4 regression:** the component installer now tracks files/directories created by an install, rolls back only files whose content still matches the install's write, preserves concurrent/user-owned replacements, and supports a not-yet-created target root. Regression tests cover the concurrent conflict and missing-root case. Do not close Phase 4 until the Northstar unit suite is green.
+- **Phase 5 browser coverage:** existing Playwright suites are wired into a 10-project matrix (nine company products plus TenantCore); a shared responsive/critical-axe smoke suite covers the other 18 Vite frontends plus Company Platform and WorkNiche. Existing portfolio, Vocal Separator, and ContextVault workflows remain in place. This is CI coverage, not proof of a passing run until the latest PR checks finish.
+- **Phase 5 accessibility:** TranscriptWise now waits for reveal transitions to settle before axe assertions, uses a port-independent sign-out assertion, applies high-contrast print tokens in both theme states, and adds focus-visible indicators for fields/dialogs. A print contrast regression test was added.
+- **Phase 6 evidence:** the PR publishes the generated audit report as a CI artifact. Remaining critical/high-confidence findings, dependency hygiene, deployment failures, and human assessments of P01–P76/X01–X16 remain open until evidence and owners are recorded.
+
+The PR's first browser run exposed a Vite-port mismatch and stale TranscriptWise test assumptions. Follow-up commits address those specific failures; the latest CI run must be green before these phase items are marked complete.
