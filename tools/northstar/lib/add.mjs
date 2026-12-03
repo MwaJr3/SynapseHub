@@ -102,8 +102,13 @@ function applyCopyPlan(plan, log, rootDir) {
     if (!rootStat) {
       // Preserve the CLI contract for a new project path. Ancestors above the
       // caller's root are deliberately not tracked or removed during rollback.
-      fs.mkdirSync(root, { recursive: true });
-      createdDirectories.push(root);
+      fs.mkdirSync(path.dirname(root), { recursive: true });
+      try {
+        fs.mkdirSync(root);
+        createdDirectories.push(root);
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+      }
       rootStat = lstatOrNull(root);
     }
     if (!rootStat?.isDirectory() || rootStat.isSymbolicLink()) {
