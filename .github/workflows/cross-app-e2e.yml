@@ -1,0 +1,143 @@
+name: Cross-application Playwright coverage
+
+on:
+  pull_request:
+    paths:
+      - 'companies/**'
+      - 'coursework/cbu-assignments/tenantcore/**'
+      - '.github/workflows/cross-app-e2e.yml'
+  push:
+    branches: [Dev, main]
+    paths:
+      - 'companies/**'
+      - 'coursework/cbu-assignments/tenantcore/**'
+      - '.github/workflows/cross-app-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: ${{ matrix.name }} browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: CyberAware Lab
+            app_dir: companies/tamuzi/cyberaware-lab/frontend
+            port: 5301
+          - name: TranscriptWise
+            app_dir: companies/tamuzi/transcriptwise/frontend
+            port: 5311
+            python_backend: true
+          - name: AssetWatch
+            app_dir: companies/velaqori/assetwatch/frontend
+            port: 5300
+          - name: HashSight
+            app_dir: companies/velaqori/hashsight/frontend
+            port: 5302
+          - name: IncidentFlow
+            app_dir: companies/velaqori/incidentflow/frontend
+            port: 5179
+          - name: NetScope
+            app_dir: companies/velaqori/netscope/frontend
+            port: 5304
+          - name: PhishLens
+            app_dir: companies/velaqori/phishlens/frontend
+            port: 5305
+          - name: SecureCode Workbench
+            app_dir: companies/velaqori/securecode-workbench/frontend
+            port: 5306
+          - name: ThreatIntel Desk
+            app_dir: companies/velaqori/threatintel-desk/frontend
+            port: 5179
+          - name: TenantCore
+            app_dir: coursework/cbu-assignments/tenantcore/frontend
+            port: 5309
+            python_backend: false
+
+    defaults:
+      run:
+        working-directory: ${{ matrix.app_dir }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ${{ matrix.app_dir }}/package-lock.json
+
+      - name: Install repository Playwright runner
+        run: npm ci
+
+      - name: Install application dependencies
+        run: npm ci
+
+      - name: Setup Python for TranscriptWise E2E backend
+        if: matrix.python_backend == true
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install TranscriptWise E2E backend dependencies
+        if: matrix.python_backend == true
+        run: |
+          python -m venv ../.venv
+          ../.venv/bin/pip install -r ../backend/requirements-dev.txt
+
+      - name: Install Chromium
+        run: |
+          if [ -x node_modules/.bin/playwright ]; then
+            ./node_modules/.bin/playwright install --with-deps chromium
+          else
+            ../../../../node_modules/.bin/playwright install --with-deps chromium
+          fi
+
+      - name: Start application server
+        if: matrix.python_backend != true
+        env:
+          PORT: ${{ matrix.port }}
+        run: |
+          npm run dev -- --host 127.0.0.1 --port "$PORT" > /tmp/synapsehub-e2e-server.log 2>&1 &
+          echo $! > /tmp/synapsehub-e2e-server.pid
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent "http://127.0.0.1:$PORT/" > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/synapsehub-e2e-server.log
+          exit 1
+
+      - name: Run existing Playwright suite
+        env:
+          CI: 'true'
+          E2E_BASE_URL: http://127.0.0.1:${{ matrix.port }}
+        run: |
+          if [ -x node_modules/.bin/playwright ]; then
+            ./node_modules/.bin/playwright test
+          else
+            ../../../../node_modules/.bin/playwright test
+          fi
+
+      - name: Upload Playwright report and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app_dir }}-playwright
+          path: |
+            ${{ matrix.app_dir }}/playwright-report/
+            ${{ matrix.app_dir }}/test-results/
+          if-no-files-found: ignore
+
+      - name: Show application logs on failure
+        if: failure() && matrix.python_backend != true
+        run: cat /tmp/synapsehub-e2e-server.log
