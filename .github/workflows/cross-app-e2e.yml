@@ -28,36 +28,54 @@ jobs:
         include:
           - name: CyberAware Lab
             app_dir: companies/tamuzi/cyberaware-lab/frontend
+            slug: cyberaware-lab
+            requirements: ../backend/requirements-dev.txt
             port: 5301
           - name: TranscriptWise
             app_dir: companies/tamuzi/transcriptwise/frontend
             port: 5311
             python_backend: true
+            requirements: ../backend/requirements-dev.txt
           - name: AssetWatch
             app_dir: companies/velaqori/assetwatch/frontend
+            slug: assetwatch
+            requirements: ../backend/requirements-dev.txt
             port: 5300
           - name: HashSight
             app_dir: companies/velaqori/hashsight/frontend
+            slug: hashsight
+            requirements: ../backend/requirements-dev.txt
             port: 5302
           - name: IncidentFlow
             app_dir: companies/velaqori/incidentflow/frontend
+            slug: incidentflow
+            requirements: ../backend/requirements.txt
             port: 5179
           - name: NetScope
             app_dir: companies/velaqori/netscope/frontend
+            slug: netscope
+            requirements: ../backend/requirements.txt
             port: 5304
           - name: PhishLens
             app_dir: companies/velaqori/phishlens/frontend
+            slug: phishlens
+            requirements: ../backend/requirements-dev.txt
             port: 5305
           - name: SecureCode Workbench
             app_dir: companies/velaqori/securecode-workbench/frontend
+            slug: securecode-workbench
+            requirements: ../backend/requirements-dev.txt
             port: 5306
           - name: ThreatIntel Desk
             app_dir: companies/velaqori/threatintel-desk/frontend
+            slug: threatintel-desk
+            requirements: ../backend/requirements.txt
             port: 5179
           - name: TenantCore
             app_dir: coursework/cbu-assignments/tenantcore/frontend
             port: 5309
             python_backend: false
+            slug: ''
 
     defaults:
       run:
@@ -81,17 +99,15 @@ jobs:
       - name: Install application dependencies
         run: npm ci
 
-      - name: Setup Python for TranscriptWise E2E backend
-        if: matrix.python_backend == true
+      - name: Setup Python for company-product E2E backends
+        if: matrix.python_backend == true || matrix.slug != ''
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install TranscriptWise E2E backend dependencies
-        if: matrix.python_backend == true
-        run: |
-          python -m venv ../.venv
-          ../.venv/bin/pip install -r ../backend/requirements-dev.txt
+      - name: Install company-product E2E backend dependencies
+        if: matrix.slug != ''
+        run: python -m pip install -r "${{ matrix.requirements }}"
 
       - name: Install Chromium
         run: |
@@ -101,32 +117,26 @@ jobs:
             ../../../../node_modules/.bin/playwright install --with-deps chromium
           fi
 
-      - name: Start application server
-        if: matrix.python_backend != true
-        env:
-          PORT: ${{ matrix.port }}
-        run: |
-          npm run dev -- --host 127.0.0.1 --port "$PORT" > /tmp/synapsehub-e2e-server.log 2>&1 &
-          echo $! > /tmp/synapsehub-e2e-server.pid
-          for attempt in $(seq 1 90); do
-            if curl --fail --silent "http://127.0.0.1:$PORT/" > /dev/null; then
-              exit 0
-            fi
-            sleep 1
-          done
-          cat /tmp/synapsehub-e2e-server.log
-          exit 1
+      - name: Run company-product browser suite with its real API backend
+        if: matrix.slug != ''
+        run: ../../../../scripts/run-e2e.sh "${{ matrix.slug }}"
 
-      - name: Run existing Playwright suite
+      - name: Run TranscriptWise browser suite
+        if: matrix.name == 'TranscriptWise'
         env:
           CI: 'true'
-          E2E_BASE_URL: http://127.0.0.1:${{ matrix.port }}
         run: |
-          if [ -x node_modules/.bin/playwright ]; then
-            ./node_modules/.bin/playwright test
-          else
-            ../../../../node_modules/.bin/playwright test
-          fi
+          python -m venv ../.venv
+          ../.venv/bin/pip install -r ../backend/requirements-dev.txt
+          ./node_modules/.bin/playwright test
+
+      - name: Run TenantCore browser suite
+        if: matrix.name == 'TenantCore'
+        env:
+          CI: 'true'
+          E2E_BASE_URL: http://127.0.0.1:5309
+        run: |
+          ./node_modules/.bin/playwright test
 
       - name: Upload Playwright report and traces
         if: always()
@@ -138,6 +148,6 @@ jobs:
             ${{ matrix.app_dir }}/test-results/
           if-no-files-found: ignore
 
-      - name: Show application logs on failure
-        if: failure() && matrix.python_backend != true
-        run: cat /tmp/synapsehub-e2e-server.log
+      - name: Show company-product backend logs on failure
+        if: failure() && matrix.slug != ''
+        run: find companies -path '*/backend/*.log' -type f -maxdepth 7 -print -exec tail -n 100 {} \;
