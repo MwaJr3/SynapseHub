@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'companies/**'
+      - 'company-platform/**'
+      - 'workniche/**'
       - 'playwright.cross-app.config.ts'
       - 'scripts/e2e/cross-app-smoke.spec.ts'
       - '.github/workflows/cross-app-smoke.yml'
