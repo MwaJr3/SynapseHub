@@ -5,6 +5,7 @@ on:
     paths:
       - 'companies/**'
       - 'coursework/cbu-assignments/tenantcore/**'
+      - 'scripts/run-e2e.sh'
       - '.github/workflows/cross-app-e2e.yml'
   push:
     branches: [Dev, main]
