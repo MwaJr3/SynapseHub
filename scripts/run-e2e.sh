@@ -21,7 +21,7 @@ export DATABASE_URL="sqlite:///./data/e2e-$SLUG.db"
 uvicorn app.main:app --port "$BE" &
 BE_PID=$!
 cd "$ROOT/companies/${OWNER[$SLUG]}/$SLUG/frontend"
-VITE_API_TARGET="http://127.0.0.1:$BE" npm run dev &
+VITE_API_TARGET="http://127.0.0.1:$BE" npm run dev -- --port "$FE" &
 FE_PID=$!
 trap 'kill $BE_PID $FE_PID 2>/dev/null || true' EXIT
 sleep 5
