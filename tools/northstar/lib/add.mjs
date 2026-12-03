@@ -98,14 +98,36 @@ function applyCopyPlan(plan, log, rootDir) {
   };
 
   const ensureParentDirectories = (parent) => {
+    let rootStat = lstatOrNull(root);
+    if (!rootStat) {
+      // Preserve the CLI contract for a new project path. Ancestors above the
+      // caller's root are deliberately not tracked or removed during rollback.
+      fs.mkdirSync(root, { recursive: true });
+      createdDirectories.push(root);
+      rootStat = lstatOrNull(root);
+    }
+    if (!rootStat?.isDirectory() || rootStat.isSymbolicLink()) {
+      log('refusing to write through non-directory or symlink root: ' + root);
+      return false;
+    }
+
     const missing = [];
     let current = parent;
-    while (current !== root && !lstatOrNull(current)) {
+    while (current !== root) {
+      const stat = lstatOrNull(current);
+      if (stat) {
+        if (!stat.isDirectory() || stat.isSymbolicLink()) {
+          log('refusing to write through non-directory or symlink path: ' + current);
+          return false;
+        }
+        break;
+      }
       missing.push(current);
       const next = path.dirname(current);
       if (next === current) break;
       current = next;
     }
+
     // Create one level at a time so rollback knows exactly which directories
     // this invocation created. EEXIST means another process won the race.
     for (const directory of missing.reverse()) {
@@ -113,9 +135,11 @@ function applyCopyPlan(plan, log, rootDir) {
         fs.mkdirSync(directory);
         createdDirectories.push(directory);
       } catch (error) {
-        if (error.code !== 'EEXIST' || !lstatOrNull(directory)?.isDirectory()) throw error;
+        const raced = error.code === 'EEXIST' ? lstatOrNull(directory) : null;
+        if (!raced?.isDirectory() || raced.isSymbolicLink()) throw error;
       }
     }
+    return true;
   };
 
   try {
@@ -131,7 +155,10 @@ function applyCopyPlan(plan, log, rootDir) {
         continue;
       }
 
-      ensureParentDirectories(path.dirname(destination));
+      if (!ensureParentDirectories(path.dirname(destination))) {
+        rollback();
+        return false;
+      }
       try {
         fs.writeFileSync(destination, item.content, { encoding: 'utf8', flag: 'wx' });
         createdFiles.push({ destination, content: item.content });
