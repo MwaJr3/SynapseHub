@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('text fields retain a visible keyboard focus indicator', async ({ page }) => {
   await page.goto('/login');
-  const email = page.getByRole('textbox', { name: 'Email address' });
+  const email = page.locator('input[type="email"]').first();
   await email.focus();
 
   const focusStyle = await email.evaluate((element) => {
