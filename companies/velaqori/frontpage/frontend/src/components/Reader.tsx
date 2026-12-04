@@ -105,7 +105,7 @@ export function Reader({ item, prefs, mode, hasPrev, hasNext, position, onPrev, 
         {item.url && <a className="btn btn-sm btn-primary reader-original" href={item.url} target="_blank" rel="noopener noreferrer" onClick={() => onOriginal(live)}>Original <ExternalLink size={14} aria-hidden /></a>}
       </header>
 
-      <div className="reader-scroll" ref={scrollRef}>
+      <div className="reader-scroll" ref={scrollRef} tabIndex={0} aria-label="Article content">
         <article className="reader-article">
           <div className="reader-source"><FeedIcon id={item.feed_id} title={item.feed_title} src={item.feed_icon} size={18} /><span>{item.feed_title}</span></div>
           <h1 className="reader-title">{item.title}</h1>
