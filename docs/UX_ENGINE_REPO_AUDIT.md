@@ -931,9 +931,10 @@ Root: `companies/velaqori/threatintel-desk/frontend/src` — 1 findings.
 
 ## Triage decisions and deferred findings
 
-- **Fixed in this pass (all critical and major defects):** removed focus outlines without replacement, sub-44px touch targets, unlabelled controls, z-index escalation past the named layers, off-vocabulary motion durations, missing reduced-motion fallbacks, skipped heading levels, key handlers on non-interactive containers and a theme-aware contrast failure in the company platform (white text on light accent fills; replaced with a per-theme `--accent-contrast` foreground token). Every fix is re-verified by this scan and by the regression gate in `src/features/ux-engine/scanner/repoScan.test.ts`.
-- **Deferred `TOKEN-SPACING-01` (minor token hygiene):** 75 findings on literal spacing inside the hand-tuned vocal-separator stylesheet. They are convention deviations rather than user-facing defects. Normalising them means choosing between the two nearest scale tokens at each site, which changes rendered geometry; the Playwright visual-regression suite (`e2e/`) now gates that change with committed screenshot baselines, so the cleanup is tracked separately rather than applied blind.
-- **Review cues `A11Y-SCROLL-01` (low confidence):** 9 CSS rules create `overflow: auto/scroll` regions. CSS cannot see rendered overflow or tab order, so each is a review cue rather than a defect claim; the Playwright axe run (`e2e/`) executes `scrollable-region-focusable` against the rendered DOM to confirm or clear every cue, and the pinned location inventory in `repoScan.test.ts` fails the gate on any new cue.
+- **Blocking findings:** all discovered UI targets are in the strict gate. Any remaining critical finding fails CI; there is no temporary product-wide exclusion list.
+- **High-confidence findings:** the independent repository gate fails on any high-confidence finding, including minor-severity items. Remaining medium/low-confidence review cues require a contextual browser or human assessment and a location-pinned triage record.
+- **Deferred `TOKEN-SPACING-01`:** minor scale deviations remain visible in the detailed report. Changes are batched by product and token family, and are accepted only after responsive visual-regression review; no blind mass replacement is applied.
+- **Review cues `A11Y-SCROLL-01`:** low-confidence overflow cues require browser verification of rendered overflow and keyboard reachability. The pinned location inventory in `repoScan.test.ts` fails when a new unreviewed cue appears.
 
 | Frontend | Location | Off-scale values |
 | --- | --- | --- |
