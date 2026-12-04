@@ -34,7 +34,7 @@ export default function CasesPage() {
       </table>
       {selected !== null && (
         <div className="card">
-          <h3 style={{ marginTop: 0 }}>Case #{selected} notes</h3>
+          <h2 style={{ marginTop: 0 }}>Case #{selected} notes</h2>
           <ul>
             {notes.map((n) => <li key={n.id}><strong>{n.author}</strong>: {n.body} <em style={{ color: "var(--muted)" }}>{n.created_at}</em></li>)}
           </ul>
