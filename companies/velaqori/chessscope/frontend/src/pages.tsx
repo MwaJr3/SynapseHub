@@ -249,6 +249,8 @@ function AnalysisView({ analysis, pgn, gameId }: { analysis: Analysis; pgn: stri
   );
 }
 
+import { NumberTicker } from './components/ui/number-ticker';
+
 export function InsightsPage() {
   const [data, setData] = useState<import('./api').Insights | null>(null);
   const [error, setError] = useState('');
@@ -264,10 +266,10 @@ export function InsightsPage() {
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Insights</h1>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Games" value={data.games} />
-        <StatCard label="White wins" value={data.results.white_wins} />
-        <StatCard label="Black wins" value={data.results.black_wins} />
-        <StatCard label="Draws" value={data.results.draws} />
+        <StatCard label="Games" value={<NumberTicker value={data.games} />} />
+        <StatCard label="White wins" value={<NumberTicker value={data.results.white_wins} />} />
+        <StatCard label="Black wins" value={<NumberTicker value={data.results.black_wins} />} />
+        <StatCard label="Draws" value={<NumberTicker value={data.results.draws} />} />
       </div>
       <Card title="Openings (from PGN labels)">
         {data.openings.length === 0 ? (

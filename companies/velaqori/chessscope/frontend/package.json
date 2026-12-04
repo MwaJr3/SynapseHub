@@ -13,9 +13,12 @@
   },
   "dependencies": {
     "chess.js": "1.4.0",
+    "clsx": "^2.1.1",
+    "motion": "^14.14.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "stockfish": "18.0.5"
+    "stockfish": "18.0.5",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",
