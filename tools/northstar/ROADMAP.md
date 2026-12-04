@@ -1,6 +1,6 @@
 # Northstar continuous delivery roadmap
 
-**Baseline:** `Dev` at `a8910e2dceeb984457359a2fba246f09794f12ad` (2026-12-03)  
+**Baseline:** `Dev` at `98596c944a7c8e95aaa6f4717687e0fd2872f83c` (2026-12-04)  
 **Delivery model:** parallel workstreams with dependency gates; small reviewable PRs; no capability expansion that bypasses correctness, evidence, accessibility, security, or verification.
 
 ## Current baseline and closure checks
@@ -9,7 +9,7 @@
 - Phase 1 reconciliation PR #155 is merged.
 - Phase 1 browser-verification PR #156 is merged; its reported browser suite was 34/34 passing on that PR head.
 - PR #151 is closed without merging; its accepted provenance, catalogue, and quality-gate work was reconciled through #155 and browser follow-up #156. The remaining importer limitation was tracked separately rather than reintroducing stale snapshots.
-- The checked-in repository audit report was generated 2026-11-29 and reports 752 static findings across 32 frontends (30 critical, 43 major, 679 minor). These are source-analysis findings, not all confirmed runtime defects; regenerate after remediation before treating the counts as current.
+- The generated repository audit report for 2026-12-04 covers 32 frontends and 690 source files with 662 findings: 0 critical, 0 major and 662 minor. Confidence is 0 high, 645 medium and 17 low. The 644 spacing-token items remain a visual-consistency backlog; 17 scroll-region items are low-confidence review cues; one Company Platform heading item is a composition-dependent static false positive (the shared Section renders an h2). See `docs/UX_ENGINE_REPO_AUDIT_TRIAGE.md`.
 - Deployment status checks on the 2026-11-28 `Dev` head include unrelated Vercel deployment failures and pending deployments. Keep deployment health separate from Northstar quality gates and investigate each failing project independently.
 
 Phase 1 is considered closed only when the 76-video manifest and actual files pass the repository's checksum test, the current audit report is regenerated, the superseded PR #151 is reconciled, and all required Northstar CI jobs are green. The video manifest alone is not sufficient proof of CI or deployment health.
@@ -133,7 +133,8 @@ Follow-up work is tracked in [PR #184](https://github.com/MwaJr3/SynapseHub/pull
 - Root dependency audit still reports four high/critical advisories across cross-spawn, React Router, and ws. Resolve through patched compatible versions and a regenerated lockfile; do not lower the audit threshold.
 - The complete generated audit artifact must be committed/refreshed after the latest remediation changes. The summary-only update in this branch is provisional and does not satisfy the detailed audit freshness gate.
 
-- Additional high-confidence form-label findings were addressed across AssetWatch, IncidentFlow, NetScope, PhishLens, SecureCode Workbench, ThreatIntel Desk, and CyberAware Lab using explicit accessible names. The scanner must confirm the count reduction; do not infer it from source edits alone.
+- Added explicit accessible names to form controls in AssetWatch, IncidentFlow, NetScope, PhishLens, SecureCode Workbench, ThreatIntel Desk, CyberAware Lab and HashSight; the refreshed scan reports no remaining FORM-LABEL findings.
+- Corrected the heading hierarchy issues exposed by the newly comprehensive scan across CyberAware Lab, SimulationPage, AssetWatch, HashSight, IncidentFlow, NetScope, PhishLens, SecureCode Workbench and ThreatIntel Desk. The final scan reports no critical, major or high-confidence defect-class findings.
 - Same-repository PR CI now refreshes and publishes the generated audit report and compatible root lockfile only after the respective strict checks pass; fork PRs do not receive write permissions. Pushes are rebased/retried to avoid concurrent generated-file updates racing each other.
 
 Phase 5 remains in progress until the refreshed report, critical/high-confidence remediation, responsive/browser suites, and manual keyboard/screen-reader checks are evidenced. Phase 6 remains open until supply-chain, release, clean-install, and security checks are green.
@@ -173,3 +174,16 @@ The design and adoption work is carried on branch `design/system-motion-phase5-p
 - Mark Phase 6 complete only after every gate has a successful run against the final release candidate and all remaining platform limitations are explicitly accepted by maintainers.
 
 **Status at branch creation:** implementation is in progress; no test or release is yet claimed successful. Phase 5 and Phase 6 remain open until the acceptance evidence above is attached to the final PR/release commit.
+
+
+## Latest verification — 2026-12-04 (PR #185)
+
+The latest checked branch head at the time of this update is under PR #185. Evidence observed:
+- Northstar quality gate: all 8 jobs pass, including strict repository scan/report freshness, unit/component/detector tests, typecheck, lint, production build, high-severity dependency audit, and Node 20/22 clean-install/performance.
+- Connected SynapseHub workspace: backend, web and mobile jobs pass. Mobile lockfile now resolves all websocket packages to patched ws 7.5.14 / 8.23.1; `npm audit --audit-level=high` reports zero vulnerabilities and Expo Android/iOS exports pass.
+- Root Playwright browser suite: latest revision is still running at last observation; earlier revision passed its root e2e including scrollability checks.
+- Cross-app smoke: 3 of 20 matrix jobs have passed at last observation; remaining jobs queued/running with no failures reported on the latest revision yet.
+- Detailed company Playwright suite: running at last observation; no completed results yet on latest revision.
+- External Vercel deployment status contexts remain blocked by the platform's build-rate limits. These checks are not application test failures, but there is no deployment-success evidence on this branch.
+
+Phase 5 remains open until all 20 cross-app smoke jobs and all detailed company browser jobs are green, the low-confidence scroll cues and 644 token-spacing review items are appropriately addressed or accepted with owners, and representative manual keyboard/screen-reader review is documented. Phase 6 automated Node/security/build/mobile checks are green on the observed head, but release is not closed until final-head CI completes, platform limitations are accepted, and release/tag approval is recorded. Windows/macOS CI remains unverified.
