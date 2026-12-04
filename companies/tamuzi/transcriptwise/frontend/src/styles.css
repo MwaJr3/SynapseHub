@@ -167,7 +167,7 @@ select {
   color: var(--text);
   font-size: 13px;
   line-height: 1.6;
-  
+
 }
 input:focus,
 textarea:focus,
@@ -355,7 +355,8 @@ input[type='radio'] {
   flex-shrink: 0;
 
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
 .icon-button:hover:not(:disabled) {
   background: var(--soft);
   color: var(--text);
@@ -1403,7 +1404,8 @@ input[type='radio'] {
   flex: 1;
 
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
 .url-entry .button {
   min-width: 154px;
   min-height: 39px;
@@ -1802,7 +1804,8 @@ details > summary::-webkit-details-marker {
   background: var(--soft);
 
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
 .dropdown-menu {
   position: absolute;
   right: 0;
@@ -1827,7 +1830,6 @@ details > summary::-webkit-details-marker {
   min-height: 44px;
   border-radius: var(--radius-sm);
   white-space: nowrap;
-  min-height: 33px;
 }
 .dropdown-menu > button:hover,
 .dropdown-menu > a:hover,
@@ -1879,7 +1881,7 @@ details > summary::-webkit-details-marker {
   border-radius: var(--radius-xl);
   background: var(--panel);
   box-shadow: 0 20px 80px #0a142733;
-  
+
   animation: fadein 0.17s ease-out;
 }
 .dialog.wide {
@@ -1909,7 +1911,8 @@ details > summary::-webkit-details-marker {
   height: 28px;
 
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
 .dialog-footer {
   display: flex;
   align-items: center;
@@ -2222,7 +2225,8 @@ details > summary::-webkit-details-marker {
   height: 26px;
 
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
 .segment-editor {
   padding: 7px 8px 5px;
   max-height: 630px;
@@ -2256,7 +2260,8 @@ details > summary::-webkit-details-marker {
   color: var(--subtle);
 
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
 .edit-segment textarea {
   border-color: transparent;
   border-radius: var(--radius-sm);
@@ -2786,7 +2791,8 @@ details > summary::-webkit-details-marker {
   height: 28px;
 
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
 .mobile-guide-nav {
   display: none;
 }
@@ -3968,14 +3974,15 @@ details > summary::-webkit-details-marker {
 .search-box > input {
   border: 0;
   box-shadow: none !important;
-  
+
   padding: 10px 0;
   background: none;
   font-size: 11px;
   height: 37px;
 
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
 .search-box:focus-within {
   border-color: var(--accent);
 }
@@ -3984,7 +3991,8 @@ details > summary::-webkit-details-marker {
   height: 24px;
 
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
 .library-filters {
   display: flex;
   align-items: center;
@@ -4001,7 +4009,8 @@ details > summary::-webkit-details-marker {
   min-width: 0;
 
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
 .select-with-icon {
   display: flex;
   align-items: center;
@@ -4111,7 +4120,8 @@ details > summary::-webkit-details-marker {
   height: 24px;
 
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
 .library-card-main {
   padding-top: 19px;
   flex: 1;
@@ -5907,9 +5917,10 @@ details > summary::-webkit-details-marker {
   .topbar .icon-button {
     width: 29px;
     height: 30px;
-  
+
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
   .mobile-menu-button {
     margin-right: 5px;
   }
@@ -6007,9 +6018,10 @@ details > summary::-webkit-details-marker {
     font-size: 11px;
     min-width: 0;
     height: 30px;
-  
+
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
   .url-entry > svg {
     width: 17px;
   }
@@ -6433,9 +6445,10 @@ details > summary::-webkit-details-marker {
   .guide-top-actions .dropdown > .icon-button {
     width: 25px;
     height: 28px;
-  
+
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
   .guide-topline > .text-button {
     font-size: 9px;
   }
@@ -6523,9 +6536,10 @@ details > summary::-webkit-details-marker {
   .section-controls > .icon-button {
     width: 25px;
     height: 26px;
-  
+
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
   .section-controls > .icon-button > svg {
     width: 14px;
   }
@@ -6896,9 +6910,10 @@ details > summary::-webkit-details-marker {
     padding: 8px 22px 8px 8px;
     height: 35px;
     background-position: right 5px center;
-  
+
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
   .select-with-icon > svg {
     display: none;
   }
@@ -7467,9 +7482,10 @@ details > summary::-webkit-details-marker {
   }
   .library-filters select {
     font-size: 9px;
-  
+
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
   .library-card-footer {
     font-size: 9px;
   }
@@ -7493,9 +7509,10 @@ details > summary::-webkit-details-marker {
   }
   .section-controls > .icon-button {
     width: 24px;
-  
+
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
   .section-controls {
     margin-top: 13px;
   }
@@ -7535,9 +7552,10 @@ details > summary::-webkit-details-marker {
   }
   .topbar-end > .icon-button {
     display: none;
-  
+
   min-height: 44px;
-  min-width: 44px;}
+  min-width: 44px;
+}
   .landing-header .brand {
     font-size: 15px;
   }
