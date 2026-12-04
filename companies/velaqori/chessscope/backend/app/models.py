@@ -104,3 +104,12 @@ class ItemProgress(Base):
     due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     last_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     last_result: Mapped[str] = mapped_column(String(8), default="")
+
+
+class LoginAttempt(Base):
+    """Failed-login log used for DB-backed rate limiting (works across serverless instances)."""
+    __tablename__ = "login_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    key: Mapped[str] = mapped_column(String(128), index=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

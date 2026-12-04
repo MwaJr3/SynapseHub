@@ -67,10 +67,14 @@ def register(body: RegisterBody, response: Response, db: Session = Depends(get_d
 
 
 @router.post("/api/auth/login")
-def login(body: LoginBody, response: Response, db: Session = Depends(get_db)):
+def login(body: LoginBody, request: Request, response: Response, db: Session = Depends(get_db)):
+    ip = request.client.host if request.client else "unknown"
+    security.check_login_allowed(db, body.email, ip)
     user = db.query(User).filter(User.email == body.email.lower()).first()
     if not user or not security.verify_password(body.password, user.password_hash):
+        security.record_login_failure(db, body.email, ip)
         raise HTTPException(status_code=401, detail="Incorrect email or password.")
+    security.clear_login_failures(db, body.email, ip)
     token = security.create_session(db, user)
     response.set_cookie(config.SESSION_COOKIE, token, httponly=True, samesite="lax", max_age=config.SESSION_MAX_AGE_SECONDS)
     return {"id": user.id, "email": user.email, "display_name": user.display_name}

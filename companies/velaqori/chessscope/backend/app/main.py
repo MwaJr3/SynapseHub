@@ -26,6 +26,24 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+CSP = ("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; "
+       "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; "
+       "frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
+
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("Content-Security-Policy", CSP)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    return response
+
+
 app.include_router(router)
 from .openings_routes import games_router, router as openings_router  # noqa: E402
 app.include_router(openings_router)
@@ -36,6 +54,8 @@ from .strategy_routes import router as strategy_router  # noqa: E402
 app.include_router(strategy_router)
 from .tactics_routes import router as tactics_router  # noqa: E402
 app.include_router(tactics_router)
+from .profile_routes import router as profile_router  # noqa: E402
+app.include_router(profile_router)
 
 
 @app.get("/api/engine/status")
