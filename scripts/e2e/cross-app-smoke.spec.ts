@@ -70,6 +70,13 @@ test('shared motion foundation respects reduced-motion preferences', async ({ pa
 
 test('keyboard navigation exposes a visible focus indicator', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const firstControl = page
+    .locator('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')
+    .filter({ visible: true })
+    .first();
+  // Wait for client-rendered applications to hydrate their first interactive
+  // control before testing the browser's actual Tab sequence.
+  await expect(firstControl).toBeVisible();
   await page.keyboard.press('Tab');
   const focus = await page.evaluate(() => {
     const element = document.activeElement as HTMLElement | null;
