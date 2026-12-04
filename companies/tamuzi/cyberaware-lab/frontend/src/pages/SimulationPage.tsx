@@ -93,7 +93,7 @@ export default function SimulationPage() {
       )}
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
         <h3 style={{ margin: 0 }}>Reflection</h3>
-        <textarea className="input" rows={3} placeholder="What signals helped you recognize this simulation?"
+        <textarea aria-label="Simulation reflection" className="input" rows={3} placeholder="What signals helped you recognize this simulation?"
           value={reflection} onChange={(e) => setReflection(e.target.value)} />
         {saved && <p role="status" style={{ margin: 0, fontSize: "0.85rem", color: "var(--muted)" }}>{saved}. You can leave and come back.</p>}
         <button className="btn" onClick={finish}>Complete exercise</button>
