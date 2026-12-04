@@ -89,3 +89,17 @@ test('keyboard navigation exposes a visible focus indicator', async ({ page }) =
     `focused ${focus!.tag} should have a visible focus treatment`,
   ).toBe(true);
 });
+
+test('scrollable regions are reachable using the keyboard', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const results = await new AxeBuilder({ page })
+    .withRules(['scrollable-region-focusable'])
+    .analyze();
+  expect(
+    results.violations.map((violation) => ({
+      id: violation.id,
+      help: violation.help,
+      elements: violation.nodes.map((node) => node.target),
+    })),
+  ).toEqual([]);
+});
