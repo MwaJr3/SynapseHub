@@ -175,6 +175,14 @@ select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.dialog:focus-visible,
+.search-box > input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
 input::placeholder,
 textarea::placeholder {
   color: var(--subtle);
@@ -7655,4 +7663,18 @@ select:focus-visible,
 .dialog:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* Keep compact visual controls usable at the WCAG 2.2 target-size threshold. */
+.icon-button,
+.main-nav a,
+.secondary-nav a,
+.dropdown-menu > a,
+.guide-navigation nav > button,
+.input-tabs > button,
+.url-entry input,
+.search-box > input,
+.library-filters select {
+  min-width: 44px;
+  min-height: 44px;
 }

@@ -30,7 +30,7 @@ export default function HistoryPage() {
       <h1>Analysis history</h1>
       <div style={{ display: "flex", gap: "0.75rem" }}>
         <input aria-label="Search subject or sender" className="input" placeholder="search subject or sender" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input" style={{ maxWidth: "13rem" }} value={severity} onChange={(e) => setSeverity(e.target.value)}>
+        <select aria-label="Filter by severity" className="input" style={{ maxWidth: "13rem" }} value={severity} onChange={(e) => setSeverity(e.target.value)}>
           <option value="">all severities</option>
           <option>high</option><option>medium</option><option>low</option><option>informational</option>
         </select>
