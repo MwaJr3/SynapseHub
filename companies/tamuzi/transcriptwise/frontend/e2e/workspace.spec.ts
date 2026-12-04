@@ -222,7 +222,7 @@ test('register → save → organize → sign in → export all formats → dele
   ).toBeVisible()
   await deletion.getByLabel('Current password').fill('test-only-long-password-123')
   await deletion.getByRole('button', { name: 'Permanently delete' }).click()
-  await expect(page).toHaveURL('http://127.0.0.1:5174/')
+  await expect(page).toHaveURL(new URL('/', page.url()).toString())
   await expect(page.getByRole('heading', { name: 'What will you learn today?' })).toBeVisible()
   const sessionResponse = await page.request.get('/api/v1/session')
   expect((await sessionResponse.json()).user.is_guest).toBe(true)
