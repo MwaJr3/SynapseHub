@@ -4,6 +4,7 @@ import App from './App';
 import { OfflineBanner, RequestStatus } from "./decor"
 import './styles.css';
 import './decor/decor.css';
+import './decor/design-system.css';
 
 const rootElement = document.getElementById('root');
 
