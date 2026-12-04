@@ -9,23 +9,22 @@ MFA**, **failed-attempt lockout + rate limiting**, **role-based access**, and
 **security headers**.
 
 ## Security engineering (tested)
-- Passwords: PBKDF2-SHA256 (200,000 iterations), per-user random salts;
-  verified with `hmac.compare_digest`.
-- **Generic sign-in errors** for unknown user and wrong password (identical
-  responses) — avoids username enumeration.
-- **Lockout** after N failures with expiry timestamp; **fixed-window rate
-  limiting** per IP and per username (bounded in-memory table).
-- **CSP** `default-src 'none'` with inline styles only; `frame-ancestors 'none'`
-  / X-Frame-Options DENY; nosniff; no-referrer; `no-store`.
-- **HSTS** only behind HTTPS — emitted via `security_headers(include_hsts=True)`
-  and documented in `.env.example` (mixed-content rule noted).
-- Sessions are server-side with expiry; logout deletes the session row.
-- Role checks return **403** (not a redirect) for wrong-role access.
-
-## DSA/performance note
-Password hashing is deliberately expensive (`PBKDF2_ITERATIONS = 200_000`) —
-the cost is the security feature; login rate limiting bounds repeated hashing.
-Session lookup is an indexed SQLite primary-key read `O(1)`.
+- Passwords: **scrypt** (N=2^15, r=8, p=1), per-user salts, `hmac.compare_digest`; legacy PBKDF2 rows verify and are
+  upgraded on next login. A dummy hash runs for unknown users so timing does not reveal account existence.
+- **Generic sign-in errors**; lockout with expiry; per-IP and per-username rate limit (bounded, fails closed).
+- **CSRF** token on every POST (session-bound after login, double-submit cookie before); login CSRF covered.
+- **XSS**: all user data HTML-escaped; usernames validated (`[A-Za-z0-9_.-]{3,32}`).
+- **MFA**: TOTP secrets **encrypted at rest** (Fernet; key from `AUTHGATE_SECRET_KEY` or a 0600 key file), each
+  30 s step accepted once (**replay protection**), 8 single-use hashed **recovery codes**, enrolment secret is
+  server-issued and tamper-proof (10 min TTL).
+- **Sessions**: tokens stored as SHA-256 hashes, rotated on login, 30 min idle / 8 h absolute timeout, all other
+  sessions revoked on password change. Cookies are `HttpOnly`, `SameSite=Strict`, `Secure` (set
+  `AUTHGATE_INSECURE_COOKIES=1` for plain-http local dev).
+- **Admin controls**: unlock, change role (cannot demote yourself/last admin), revoke sessions, issue one-time
+  password-reset link (hashed, 30 min, single use). Password change requires the current password.
+- **Audit log** of auth events (never stores secrets), shown on the admin page.
+- Headers: CSP `default-src 'none'`, frame-ancestors none, nosniff, no-referrer, COOP, Permissions-Policy, no-store;
+  HSTS with `AUTHGATE_HSTS=1` behind HTTPS.
 
 ## Run
 ```bash
@@ -37,9 +36,4 @@ uvicorn app.main:app --port 8016     # http://localhost:8016
 errors, lockout, MFA gates, role 403s, headers, session invalidation.
 
 ## Limitations
-Single-process demo (rate limiter in memory); no password reset flow; MFA
-secret displayed at enable time for demo convenience.
-
-## Future improvements
-WebAuthn, password reset with single-use tokens, audit log export, session
-listing/revocation UI.
+Single-process demo (rate limiter in memory, SQLite). Reset links are shown to an admin rather than emailed.
