@@ -269,6 +269,11 @@ test('FrontPage guest workspace and article reader scroll regions are keyboard r
   await expect(paletteDialog).toBeVisible();
   const paletteInput = paletteDialog.getByRole('combobox', { name: 'Type a command, category or feed' });
   await expect(paletteInput).toBeFocused();
+  await paletteInput.fill('category');
+  const paletteList = paletteDialog.getByRole('listbox', { name: 'Commands' });
+  await expect(paletteList.getByRole('option')).toHaveCount(19);
+  for (let index = 0; index < 18; index += 1) await page.keyboard.press('ArrowDown');
+  await expect.poll(() => paletteList.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
   await page.keyboard.press('Escape');
   await expect(paletteDialog).toBeHidden();
   await expect(paletteLauncher).toBeFocused();
