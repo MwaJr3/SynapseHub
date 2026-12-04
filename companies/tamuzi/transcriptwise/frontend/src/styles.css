@@ -167,7 +167,6 @@ select {
   color: var(--text);
   font-size: 13px;
   line-height: 1.6;
-  outline: none;
 }
 input:focus,
 textarea:focus,
@@ -348,8 +347,8 @@ input[type='radio'] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 31px;
-  height: 31px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius);
   color: var(--muted);
   flex-shrink: 0;
@@ -704,6 +703,7 @@ input[type='radio'] {
 }
 .main-nav a {
   display: flex;
+  min-height: 44px;
   align-items: center;
   gap: 11px;
   padding: 11px 13px;
@@ -789,7 +789,7 @@ input[type='radio'] {
   font-size: 11px;
   padding-top: 8px;
   padding-bottom: 8px;
-  min-height: 35px;
+  min-height: 44px;
 }
 .sidebar-profile {
   border-top: 1px solid var(--border);
@@ -1396,7 +1396,7 @@ input[type='radio'] {
   box-shadow: none !important;
   padding: 8px 6px;
   font-size: 12px;
-  height: 39px;
+  height: 44px;
   background: none;
   flex: 1;
 }
@@ -1820,7 +1820,7 @@ details > summary::-webkit-details-marker {
   font-size: 11px;
   border-radius: var(--radius-sm);
   white-space: nowrap;
-  min-height: 33px;
+  min-height: 44px;
 }
 .dropdown-menu > button:hover,
 .dropdown-menu > a:hover,
@@ -1872,7 +1872,6 @@ details > summary::-webkit-details-marker {
   border-radius: var(--radius-xl);
   background: var(--panel);
   box-shadow: 0 20px 80px #0a142733;
-  outline: none;
   animation: fadein 0.17s ease-out;
 }
 .dialog.wide {
@@ -1898,8 +1897,8 @@ details > summary::-webkit-details-marker {
 .dialog-heading > .icon-button {
   margin-right: -7px;
   margin-top: -5px;
-  width: 28px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
 }
 .dialog-footer {
   display: flex;
@@ -2209,8 +2208,8 @@ details > summary::-webkit-details-marker {
   font-size: 9px;
 }
 .editor-actions .icon-button {
-  width: 26px;
-  height: 26px;
+  width: 44px;
+  height: 44px;
 }
 .segment-editor {
   padding: 7px 8px 5px;
@@ -2240,8 +2239,8 @@ details > summary::-webkit-details-marker {
   color: var(--subtle);
 }
 .segment-gutter > .icon-button {
-  width: 25px;
-  height: 25px;
+  width: 44px;
+  height: 44px;
   color: var(--subtle);
 }
 .edit-segment textarea {
@@ -2676,7 +2675,7 @@ details > summary::-webkit-details-marker {
   align-items: center;
   gap: 8px;
   border-radius: var(--radius-sm);
-  min-height: 34px;
+  min-height: 44px;
   padding: 9px;
   font-size: 10px;
   color: var(--muted);
@@ -2769,8 +2768,8 @@ details > summary::-webkit-details-marker {
   margin-top: 18px;
 }
 .section-controls > .icon-button {
-  width: 27px;
-  height: 28px;
+  width: 44px;
+  height: 44px;
 }
 .mobile-guide-nav {
   display: none;
@@ -3345,8 +3344,8 @@ details > summary::-webkit-details-marker {
 }
 .quiz-options input {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: 44px;
+  height: 44px;
   opacity: 0;
 }
 .quiz-options label:focus-within {
@@ -3952,18 +3951,17 @@ details > summary::-webkit-details-marker {
 .search-box > input {
   border: 0;
   box-shadow: none !important;
-  outline: none;
   padding: 10px 0;
   background: none;
   font-size: 11px;
-  height: 37px;
+  height: 44px;
 }
 .search-box:focus-within {
   border-color: var(--accent);
 }
 .search-box > .icon-button {
-  width: 20px;
-  height: 24px;
+  width: 44px;
+  height: 44px;
 }
 .library-filters {
   display: flex;
@@ -3977,7 +3975,7 @@ details > summary::-webkit-details-marker {
 .library-filters select {
   font-size: 9px;
   padding: 9px 27px 9px 10px;
-  height: 38px;
+  height: 44px;
   min-width: 0;
 }
 .select-with-icon {
@@ -4085,8 +4083,8 @@ details > summary::-webkit-details-marker {
   padding: 4px 5px;
 }
 .library-card-badges .icon-button {
-  width: 24px;
-  height: 24px;
+  width: 44px;
+  height: 44px;
 }
 .library-card-main {
   padding-top: 19px;
@@ -5881,8 +5879,8 @@ details > summary::-webkit-details-marker {
     height: 25px;
   }
   .topbar .icon-button {
-    width: 29px;
-    height: 30px;
+    width: 44px;
+    height: 44px;
   }
   .mobile-menu-button {
     margin-right: 5px;
@@ -5958,6 +5956,7 @@ details > summary::-webkit-details-marker {
     justify-content: space-between;
   }
   .input-tabs > button {
+    min-height: 44px;
     font-size: 9px;
     gap: 5px;
     padding-bottom: 11px;
@@ -5980,7 +5979,7 @@ details > summary::-webkit-details-marker {
     padding: 5px 0;
     font-size: 11px;
     min-width: 0;
-    height: 30px;
+    height: 44px;
   }
   .url-entry > svg {
     width: 17px;
@@ -6398,13 +6397,13 @@ details > summary::-webkit-details-marker {
   .export-dropdown > .button {
     font-size: 9px;
     padding: 7px 9px;
-    min-height: 32px;
+    min-height: 44px;
     gap: 5px;
   }
   .guide-top-actions > .icon-button,
   .guide-top-actions .dropdown > .icon-button {
-    width: 25px;
-    height: 28px;
+    width: 44px;
+    height: 44px;
   }
   .guide-topline > .text-button {
     font-size: 9px;
@@ -6491,8 +6490,8 @@ details > summary::-webkit-details-marker {
     margin-top: 16px;
   }
   .section-controls > .icon-button {
-    width: 25px;
-    height: 26px;
+    width: 44px;
+    height: 44px;
   }
   .section-controls > .icon-button > svg {
     width: 14px;
@@ -6862,7 +6861,7 @@ details > summary::-webkit-details-marker {
   .library-filters select {
     font-size: 8px;
     padding: 8px 22px 8px 8px;
-    height: 35px;
+    height: 44px;
     background-position: right 5px center;
   }
   .select-with-icon > svg {
@@ -7596,6 +7595,18 @@ details > summary::-webkit-details-marker {
   }
   body {
     background: #fff;
+  }
+  /* Print can be invoked from the public landing page as well as saved guides.
+     Normalize foreground/surface pairs so decorative badges and reveal copy
+     remain legible on paper in either app theme. */
+  body,
+  body * {
+    color: #222 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+  a {
+    text-decoration: underline;
   }
   .rich-text pre {
     white-space: pre-wrap;

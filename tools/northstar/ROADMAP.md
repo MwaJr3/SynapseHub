@@ -112,13 +112,14 @@ Acceptance:
 
 ## Verified continuation — 2026-12-04
 
-Implementation is being carried in [PR #182](https://github.com/MwaJr3/SynapseHub/pull/182), based on the `Dev` baseline above. No new Northstar capability is included.
+The installer and first browser-matrix implementation were merged through [PR #182](https://github.com/MwaJr3/SynapseHub/pull/182), based on the `Dev` baseline above. Follow-up remediation is tracked in a separate PR; no new Northstar capability is included.
 
 - **Phase 4 regression:** the component installer now tracks files/directories created by an install, rolls back only files whose content still matches the install's write, preserves concurrent/user-owned replacements, and supports a not-yet-created target root. Regression tests cover the concurrent conflict and missing-root case. Do not close Phase 4 until the Northstar unit suite is green.
 - **Phase 5 browser coverage:** existing Playwright suites are wired into a 10-project matrix (nine company products plus TenantCore); a shared responsive/critical-axe smoke suite covers the other 18 Vite frontends plus Company Platform and WorkNiche. Existing portfolio, Vocal Separator, and ContextVault workflows remain in place. This is CI coverage, not proof of a passing run until the latest PR checks finish.
 - **Phase 5 accessibility:** TranscriptWise now waits for reveal transitions to settle before axe assertions, uses a port-independent sign-out assertion, applies high-contrast print tokens in both theme states, and adds focus-visible indicators for fields/dialogs. A print contrast regression test was added.
 - **Phase 6 evidence:** the PR publishes the generated audit report as a CI artifact. Remaining critical/high-confidence findings, dependency hygiene, deployment failures, and human assessments of P01–P76/X01–X16 remain open until evidence and owners are recorded.
 
+The first browser run exposed a Vite-port mismatch and stale TranscriptWise assumptions; subsequent CI also exposed registration-mode test setup errors, a TenantCore server-port mismatch, print-mode contrast failures, WorkNiche's TypeScript/Next.js incompatibility, invalid smoke-artifact names, and a stale audit report. These are tracked as remediation work; phase items remain open until fresh CI and regenerated evidence verify them.
 The PR's first browser run exposed a Vite-port mismatch and stale TranscriptWise test assumptions. Follow-up commits address those specific failures; the latest CI run must be green before these phase items are marked complete.
 
 

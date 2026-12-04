@@ -181,9 +181,19 @@ jobs:
       - name: Install dependencies from refreshed lockfile
         run: npm ci
 
+      - name: Apply compatible dependency security updates
+        run: npm audit fix
+
       - name: Audit dependency vulnerabilities
         run: npm audit --audit-level=high
 
+      - name: Upload patched dependency lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: root-patched-package-lock
+          path: package-lock.json
+          if-no-files-found: error
       - name: Commit patched lockfile to same-repository PR
         if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
         env:
