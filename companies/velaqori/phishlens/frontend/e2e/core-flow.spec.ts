@@ -9,6 +9,6 @@ test("account, analysis workflow, screenshots", async ({ page }) => {
   await page.getByPlaceholder("email").fill("e2e-phishlens@training.example")
   await page.getByPlaceholder(/password/).fill("demo-password-123")
   await page.getByRole("button", { name: /register/i }).last().click()
-  await expect(page).toHaveURL(/\/$|/)
+  await expect(page).toHaveURL(/\/$/)
   await page.screenshot({ path: `${SHOTS}/02-dashboard.png`, fullPage: true })
 })
