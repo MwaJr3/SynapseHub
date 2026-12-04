@@ -30,6 +30,22 @@ async function noOverflow(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow).toBeLessThanOrEqual(0)
 }
+async function settleVisualTransitions(page: Page) {
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll('.dx-reveal')).every(
+      (element) => element.getAttribute('data-visible') === 'true',
+    ),
+  )
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    )
+    const transitions = Array.from(document.querySelectorAll('.dx-reveal')).flatMap((element) =>
+      element.getAnimations(),
+    )
+    await Promise.all(transitions.map((animation) => animation.finished.catch(() => undefined)))
+  })
+}
 const pageErrors = new WeakMap<Page, string[]>()
 test.beforeEach(async ({ page }) => {
   const errors: string[] = []
@@ -143,7 +159,7 @@ test('register → save → organize → sign in → export all formats → dele
   await expect(page).toHaveURL(url)
   await page.goto('/settings')
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
-  await expect(page).toHaveURL('http://127.0.0.1:5174/')
+  await expect(page).toHaveURL(new URL('/', page.url()).toString())
   await page.goto('/library')
   await expect(page.getByRole('heading', { name: 'Your next discovery starts here.' })).toBeVisible()
   await page.getByRole('button', { name: 'Create an account', exact: true }).click()
@@ -307,6 +323,7 @@ test('keyboard access and automated accessibility checks cover light and dark ho
         animations: 'disabled',
       })
     }
+    await settleVisualTransitions(page)
     const report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
     expect(
       report.violations,
@@ -316,6 +333,7 @@ test('keyboard access and automated accessibility checks cover light and dark ho
   await page.goto('/new?sample=1')
   await page.getByRole('button', { name: 'Review transcript', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Review your transcript' })).toBeVisible()
+  await settleVisualTransitions(page)
   let report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(
     report.violations,
@@ -344,6 +362,7 @@ test('keyboard access and automated accessibility checks cover light and dark ho
           animations: 'disabled',
         })
       }
+      await settleVisualTransitions(page)
       report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
       expect(
         report.violations,

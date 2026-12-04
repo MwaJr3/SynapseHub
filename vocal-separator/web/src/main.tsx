@@ -1,7 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { OfflineBanner, RequestStatus } from "./decor"
 import './styles.css';
+import './decor/decor.css';
 
 const rootElement = document.getElementById('root');
 
@@ -11,6 +13,8 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
+    <OfflineBanner />
+    <RequestStatus />
     <App />
   </StrictMode>,
 );
