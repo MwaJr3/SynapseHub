@@ -217,7 +217,17 @@ test('FrontPage guest workspace and article reader scroll regions are keyboard r
   await expect(page).toHaveURL(/\/app$/);
   const primaryNav = page.getByRole('navigation', { name: 'Primary' });
   await expect(primaryNav).toBeVisible();
-  await expect(page.locator('.sidebar-scroll')).toBeVisible();
+  const sidebarScroll = page.locator('.sidebar-scroll');
+  await expect(sidebarScroll).toHaveAttribute('tabindex', '0');
+  const sidebarMetrics = await sidebarScroll.evaluate((element) => ({
+    client: element.clientHeight,
+    scroll: element.scrollHeight,
+  }));
+  expect(sidebarMetrics.scroll).toBeGreaterThan(sidebarMetrics.client);
+  await sidebarScroll.focus();
+  await expect(sidebarScroll).toBeFocused();
+  await page.keyboard.press('PageDown');
+  await expect.poll(() => sidebarScroll.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
 
   const firstArticle = page.locator('.item[data-item-id="1"]');
   await expect(firstArticle).toBeVisible();
@@ -238,6 +248,16 @@ test('FrontPage guest workspace and article reader scroll regions are keyboard r
   const before = await reader.evaluate((element) => element.scrollTop);
   await page.keyboard.press('PageDown');
   await expect.poll(() => reader.evaluate((element) => element.scrollTop)).toBeGreaterThan(before);
+
+  const paletteLauncher = page.getByRole('button', { name: 'Open command palette' });
+  await paletteLauncher.click();
+  const paletteDialog = page.getByRole('dialog', { name: 'Command palette' });
+  await expect(paletteDialog).toBeVisible();
+  const paletteInput = paletteDialog.getByRole('combobox', { name: 'Type a command, category or feed' });
+  await expect(paletteInput).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(paletteDialog).toBeHidden();
+  await expect(paletteLauncher).toBeFocused();
 
   const results = await new AxeBuilder({ page })
     .withRules(['scrollable-region-focusable'])
