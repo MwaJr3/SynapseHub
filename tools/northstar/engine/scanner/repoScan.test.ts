@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { scanRoot, type ScanTarget } from './walk';
@@ -9,6 +9,7 @@ const repoRoot = process.cwd();
 function discoverTargets(): ScanTarget[] {
   const targets: ScanTarget[] = [
     { label: 'Portfolio website', root: join(repoRoot, 'src') },
+    { label: 'Challenge collection', root: join(repoRoot, 'challenges/src') },
     {
       label: 'Company platform (Next.js)',
       root: join(repoRoot, 'company-platform/src'),
@@ -19,37 +20,24 @@ function discoverTargets(): ScanTarget[] {
       root: join(repoRoot, 'vocal-separator/web/src'),
     },
   ];
-  // Every product is filed under the company that publishes it (2026-10-29).
-  const companies: Record<string, string[]> = {
-    velaqori: [
-      'chessscope',
-      'circuitlab-calc',
-      'dependsecure',
-      'fileguard',
-      'frontpage',
-      'sentinelcore',
-      'sentinellog',
-    ],
-    tamuzi: [
-      'campusflow',
-      'classconnect',
-      'eduaccess',
-      'learnbridge',
-      'learnpulse',
-      'openlearn-commons',
-      'pathwise',
-      'reachlearn',
-      'teachcraft',
-      'tutorspring',
-    ],
-  };
+
+  // Discover all deployed company UI packages instead of maintaining a
+  // partial list that silently drops products added after the inventory.
   const companiesRoot = join(repoRoot, 'companies');
   if (existsSync(companiesRoot)) {
-    for (const [company, names] of Object.entries(companies)) {
-      for (const name of names) {
+    for (const company of readdirSync(companiesRoot, { withFileTypes: true })) {
+      if (!company.isDirectory()) continue;
+      const companyPath = join(companiesRoot, company.name);
+      for (const app of readdirSync(companyPath, { withFileTypes: true })) {
+        if (!app.isDirectory()) continue;
         for (const candidate of ['frontend/src', 'web/src']) {
-          const root = join(companiesRoot, company, name, candidate);
-          if (existsSync(root)) targets.push({ label: `companies/${company}/${name}`, root });
+          const root = join(companyPath, app.name, candidate);
+          if (existsSync(root)) {
+            targets.push({
+              label: `companies/${company.name}/${app.name}`,
+              root,
+            });
+          }
         }
       }
     }
