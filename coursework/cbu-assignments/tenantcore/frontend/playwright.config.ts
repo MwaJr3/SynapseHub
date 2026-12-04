@@ -11,7 +11,7 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
   },
   webServer: process.env.E2E_EXTERNAL_SERVER ? undefined : {
-    command: 'npm run dev -- --host 0.0.0.0',
+    command: 'npm run dev -- --host 0.0.0.0 --port 5309',
     url: 'http://127.0.0.1:5309',
     reuseExistingServer: !process.env.CI,
   },
