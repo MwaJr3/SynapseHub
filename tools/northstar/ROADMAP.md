@@ -133,4 +133,7 @@ Follow-up work is tracked in [PR #184](https://github.com/MwaJr3/SynapseHub/pull
 - Root dependency audit still reports four high/critical advisories across cross-spawn, React Router, and ws. Resolve through patched compatible versions and a regenerated lockfile; do not lower the audit threshold.
 - The complete generated audit artifact must be committed/refreshed after the latest remediation changes. The summary-only update in this branch is provisional and does not satisfy the detailed audit freshness gate.
 
+- Additional high-confidence form-label findings were addressed across AssetWatch, IncidentFlow, NetScope, PhishLens, SecureCode Workbench, ThreatIntel Desk, and CyberAware Lab using explicit accessible names. The scanner must confirm the count reduction; do not infer it from source edits alone.
+- Same-repository PR CI now refreshes and publishes the generated audit report and compatible root lockfile only after the respective strict checks pass; fork PRs do not receive write permissions. Pushes are rebased/retried to avoid concurrent generated-file updates racing each other.
+
 Phase 5 remains in progress until the refreshed report, critical/high-confidence remediation, responsive/browser suites, and manual keyboard/screen-reader checks are evidenced. Phase 6 remains open until supply-chain, release, clean-install, and security checks are green.
