@@ -3,6 +3,11 @@ import AxeBuilder from '@axe-core/playwright';
 
 test('print theme keeps text and controls readable in light and dark app themes', async ({ page }) => {
   await page.goto('/');
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    const transitions = Array.from(document.querySelectorAll('.dx-reveal')).flatMap((element) => element.getAnimations());
+    await Promise.all(transitions.map((animation) => animation.finished.catch(() => undefined)));
+  });
 
   for (const theme of ['light', 'dark'] as const) {
     await page.emulateMedia({ media: 'screen' });

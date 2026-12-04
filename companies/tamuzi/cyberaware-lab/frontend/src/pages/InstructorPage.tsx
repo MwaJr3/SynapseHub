@@ -37,6 +37,10 @@ export default function InstructorPage() {
         <h3 style={{ margin: 0 }}>Scenario-safe content editor</h3>
         <input aria-label="Title" className="input" placeholder="title" value={title} onChange={(e) => setTitle(e.target.value)} />
         <select aria-label="Scenario type" className="input" value={kind} onChange={(e) => setKind(e.target.value)}>
+        <label htmlFor="template-title">Template title</label>
+        <input id="template-title" aria-label="Title" className="input" placeholder="title" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <label htmlFor="template-kind">Content type</label>
+        <select id="template-kind" aria-label="Content type" className="input" value={kind} onChange={(e) => setKind(e.target.value)}>
           <option value="phishing_email">Phishing email simulation</option>
           <option value="incident_briefing">Incident briefing</option>
           <option value="quiz">Quiz</option>
@@ -44,6 +48,11 @@ export default function InstructorPage() {
         <textarea aria-label="Fictional scenario content" className="input" rows={6} placeholder="fictional scenario content (use .example/.test/.invalid domains)"
           value={content} onChange={(e) => setContent(e.target.value)} />
         <textarea aria-label="Quiz JSON" className="input" rows={2} placeholder='quiz JSON, e.g. [{"prompt":"Real?","choices":["Yes","No"],"correct":1}]'
+        <label htmlFor="template-content">Fictional scenario content</label>
+        <textarea id="template-content" aria-label="Fictional scenario content" className="input" rows={6} placeholder="fictional scenario content (use .example/.test/.invalid domains)"
+          value={content} onChange={(e) => setContent(e.target.value)} />
+        <label htmlFor="template-quiz">Quiz JSON (optional)</label>
+        <textarea id="template-quiz" aria-label="Quiz JSON" className="input" rows={2} placeholder='quiz JSON, e.g. [{"prompt":"Real?","choices":["Yes","No"],"correct":1}]'
           value={quizJson} onChange={(e) => setQuizJson(e.target.value)} />
         <button aria-describedby="instructor-cyberaware-lab-1-hint" className="btn" disabled={!title.trim() || !content.trim()} onClick={async () => {
           setError(""); setFlash("")
@@ -58,6 +67,7 @@ export default function InstructorPage() {
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
         <h3 style={{ margin: 0 }}>Groups &amp; assignments</h3>
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+          <label htmlFor="gname">New group name</label>
           <input aria-label="New group name" className="input" placeholder="new group name" id="gname" style={{ maxWidth: "16rem" }} />
           <button className="btn secondary" onClick={async () => {
             const el = document.getElementById("gname") as HTMLInputElement
@@ -65,6 +75,10 @@ export default function InstructorPage() {
           }}>Create group</button>
           <input aria-label="Member email" className="input" placeholder="member email" value={memberEmail} onChange={(e) => setMemberEmail(e.target.value)} style={{ maxWidth: "16rem" }} />
           <select aria-label="Group" className="input" style={{ maxWidth: "12rem" }} value={groupId} onChange={(e) => setGroupId(e.target.value)}>
+          <label htmlFor="member-email">Member email</label>
+          <input id="member-email" aria-label="Member email" className="input" placeholder="member email" value={memberEmail} onChange={(e) => setMemberEmail(e.target.value)} style={{ maxWidth: "16rem" }} />
+          <label htmlFor="member-group">Member group</label>
+          <select id="member-group" aria-label="Member group" className="input" style={{ maxWidth: "12rem" }} value={groupId} onChange={(e) => setGroupId(e.target.value)}>
             <option value="">group…</option>
             {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
           </select>
@@ -76,6 +90,8 @@ export default function InstructorPage() {
         </div>
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
           <select aria-label="Template" className="input" style={{ maxWidth: "16rem" }} value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
+          <label htmlFor="assignment-template">Assignment template</label>
+          <select id="assignment-template" aria-label="Assignment template" className="input" style={{ maxWidth: "16rem" }} value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
             <option value="">template…</option>
             {templates.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
           </select>

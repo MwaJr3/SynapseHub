@@ -28,7 +28,7 @@ export default function AssetsPage() {
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
           <input aria-label="Hostname or IP (must be authorized)" className="input" placeholder="hostname or IP (must be authorized)" value={hostname} onChange={(e) => setHostname(e.target.value)} />
           <input aria-label="Owner team" className="input" placeholder="owner team" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} style={{ maxWidth: "12rem" }} />
-          <select className="input" style={{ maxWidth: "10rem" }} value={importance} onChange={(e) => setImportance(e.target.value)}>
+          <select aria-label="Asset importance" className="input" style={{ maxWidth: "10rem" }} value={importance} onChange={(e) => setImportance(e.target.value)}>
             <option>low</option><option>medium</option><option>high</option><option>critical</option>
           </select>
           <button aria-describedby="assets-assetwatch-1-hint" className="btn" disabled={!hostname.trim()} onClick={async () => {

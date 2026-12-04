@@ -89,8 +89,12 @@ jobs:
   scan:
     name: UX scan and audit report
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -103,6 +107,28 @@ jobs:
 
       - name: UX engine repository scan (strict)
         run: npm run ux:scan -- --strict
+
+      - name: Commit regenerated audit report to same-repository PR
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/UX_ENGINE_REPO_AUDIT.md
+          if git diff --cached --quiet; then
+            echo "Audit report is already current"
+            exit 0
+          fi
+          git commit -m "docs(ux): regenerate repository audit report"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$TARGET_BRANCH"
+            if git push origin "HEAD:$TARGET_BRANCH"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
 
       - name: Audit report is up to date
         run: git diff --exit-code --ignore-matching-lines='^Generated ' docs/UX_ENGINE_REPO_AUDIT.md
@@ -136,8 +162,12 @@ jobs:
   supply_chain:
     name: Dependency and release hygiene
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -145,7 +175,10 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies
+      - name: Resolve compatible dependency advisories
+        run: npm audit fix --package-lock-only --ignore-scripts
+
+      - name: Install dependencies from refreshed lockfile
         run: npm ci
 
       - name: Apply compatible dependency security updates
@@ -161,6 +194,27 @@ jobs:
           name: root-patched-package-lock
           path: package-lock.json
           if-no-files-found: error
+      - name: Commit patched lockfile to same-repository PR
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Dependency lockfile is already current"
+            exit 0
+          fi
+          git commit -m "chore(deps): remediate compatible npm advisories"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$TARGET_BRANCH"
+            if git push origin "HEAD:$TARGET_BRANCH"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
 
       - name: Verify Northstar release contract
         run: node --test tools/northstar/test/release-readiness.test.mjs

@@ -120,3 +120,21 @@ The installer and first browser-matrix implementation were merged through [PR #1
 - **Phase 6 evidence:** the PR publishes the generated audit report as a CI artifact. Remaining critical/high-confidence findings, dependency hygiene, deployment failures, and human assessments of P01–P76/X01–X16 remain open until evidence and owners are recorded.
 
 The first browser run exposed a Vite-port mismatch and stale TranscriptWise assumptions; subsequent CI also exposed registration-mode test setup errors, a TenantCore server-port mismatch, print-mode contrast failures, WorkNiche's TypeScript/Next.js incompatibility, invalid smoke-artifact names, and a stale audit report. These are tracked as remediation work; phase items remain open until fresh CI and regenerated evidence verify them.
+The PR's first browser run exposed a Vite-port mismatch and stale TranscriptWise test assumptions. Follow-up commits address those specific failures; the latest CI run must be green before these phase items are marked complete.
+
+
+## Follow-up remediation — 2026-12-04
+
+Follow-up work is tracked in [PR #184](https://github.com/MwaJr3/SynapseHub/pull/184) after PR #182 was merged with failing checks. The merge is the current baseline, not a verification milestone.
+
+- Corrected invalid artifact names, TenantCore's configured E2E port, WorkNiche's unsupported TypeScript 7 compiler selection, and registration-mode assumptions in NetScope, IncidentFlow, ThreatIntel Desk, and PhishLens browser tests.
+- Removed the remaining hard-coded TranscriptWise port assertion and added transition settling before print contrast scans.
+- Phase 5 remediation now also targets the refreshed static findings: CyberAware Lab's badge text is darkened to exceed AA contrast; instructor and simulation controls receive explicit labels; TranscriptWise receives explicit focus-visible rings and 44px minimum targets for compact interactive controls, with browser regression coverage.
+- The generated scan artifact on the PR #182 merge commit reported 726 findings across 32 frontends (4 critical, 43 major, 679 minor). It identified one high-confidence critical contrast finding in CyberAware Lab and three medium-confidence focus-removal findings in TranscriptWise. These are triage inputs, not a declaration that all findings are runtime defects.
+- Root dependency audit still reports four high/critical advisories across cross-spawn, React Router, and ws. Resolve through patched compatible versions and a regenerated lockfile; do not lower the audit threshold.
+- The complete generated audit artifact must be committed/refreshed after the latest remediation changes. The summary-only update in this branch is provisional and does not satisfy the detailed audit freshness gate.
+
+- Additional high-confidence form-label findings were addressed across AssetWatch, IncidentFlow, NetScope, PhishLens, SecureCode Workbench, ThreatIntel Desk, and CyberAware Lab using explicit accessible names. The scanner must confirm the count reduction; do not infer it from source edits alone.
+- Same-repository PR CI now refreshes and publishes the generated audit report and compatible root lockfile only after the respective strict checks pass; fork PRs do not receive write permissions. Pushes are rebased/retried to avoid concurrent generated-file updates racing each other.
+
+Phase 5 remains in progress until the refreshed report, critical/high-confidence remediation, responsive/browser suites, and manual keyboard/screen-reader checks are evidenced. Phase 6 remains open until supply-chain, release, clean-install, and security checks are green.

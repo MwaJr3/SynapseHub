@@ -45,7 +45,7 @@ export default function MessagePage() {
       </div>
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
         <h3 style={{ margin: 0 }}>Review</h3>
-        <select className="input" style={{ maxWidth: "14rem" }} value={rec.disposition}
+        <select aria-label="Review disposition" className="input" style={{ maxWidth: "14rem" }} value={rec.disposition}
           onChange={async (e) => { await api.setDisposition(rec!.id, e.target.value); load() }}>
           {DISPOSITIONS.map((d) => <option key={d}>{d}</option>)}
         </select>
