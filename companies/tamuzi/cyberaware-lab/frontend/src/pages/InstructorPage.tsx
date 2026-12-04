@@ -34,7 +34,7 @@ export default function InstructorPage() {
       <div className="notice">{BANNER_HINT}</div>
       {flash && <p role="status" style={{ color: "#1b5e34" }}>{flash}</p>}
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
-        <h3 style={{ margin: 0 }}>Scenario-safe content editor</h3>
+        <h2 style={{ margin: 0 }}>Scenario-safe content editor</h2>
         <label htmlFor="template-title">Template title</label>
         <input id="template-title" aria-label="Title" className="input" placeholder="title" value={title} onChange={(e) => setTitle(e.target.value)} />
         <label htmlFor="template-kind">Content type</label>
