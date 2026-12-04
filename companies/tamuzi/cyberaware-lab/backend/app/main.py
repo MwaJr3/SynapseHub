@@ -33,7 +33,10 @@ def _init_schema() -> None:
 
 
 _init_schema()
-app = FastAPI(title="CyberAware Lab", version="0.1.0")
+# Keep the app's standard logging; FastAPI 0.165's native OTel log bridge
+# passes its provider to the module-level get_logger proxy and raises a
+# TypeError with the current OpenTelemetry API. Traces/metrics remain enabled.
+app = FastAPI(title="CyberAware Lab", version="0.1.0", telemetry={"logs": False})
 def _extra_origins() -> list[str]:
     """Origins added at deployment time via ALLOWED_ORIGINS (comma-separated)."""
     raw = os.environ.get("ALLOWED_ORIGINS", "")
