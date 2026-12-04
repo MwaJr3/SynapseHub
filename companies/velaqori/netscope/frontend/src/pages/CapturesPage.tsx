@@ -33,7 +33,7 @@ export default function CapturesPage() {
         captures are analyzed in the background — the row updates when processing completes.
       </div></BlurFade>
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
-        <h3 style={{ margin: 0 }}>Upload capture</h3>
+        <h2 style={{ margin: 0 }}>Upload capture</h2>
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
           <input className="input" type="file" accept=".pcap" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           <input aria-label="Label (optional)" className="input" placeholder="label (optional)" value={label} onChange={(e) => setLabel(e.target.value)} style={{ maxWidth: "14rem" }} />
