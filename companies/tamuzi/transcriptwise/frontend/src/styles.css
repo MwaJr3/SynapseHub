@@ -167,7 +167,7 @@ select {
   color: var(--text);
   font-size: 13px;
   line-height: 1.6;
-  outline: none;
+  
 }
 input:focus,
 textarea:focus,
@@ -353,7 +353,9 @@ input[type='radio'] {
   border-radius: var(--radius);
   color: var(--muted);
   flex-shrink: 0;
-}
+
+  min-height: 44px;
+  min-width: 44px;}
 .icon-button:hover:not(:disabled) {
   background: var(--soft);
   color: var(--text);
@@ -712,7 +714,7 @@ input[type='radio'] {
   color: var(--muted);
   font-size: 12px;
   font-weight: 500;
-  min-height: 40px;
+  min-height: 44px;
 }
 .main-nav a:hover {
   color: var(--text);
@@ -789,7 +791,7 @@ input[type='radio'] {
   font-size: 11px;
   padding-top: 8px;
   padding-bottom: 8px;
-  min-height: 35px;
+  min-height: 44px;
 }
 .sidebar-profile {
   border-top: 1px solid var(--border);
@@ -1399,7 +1401,9 @@ input[type='radio'] {
   height: 39px;
   background: none;
   flex: 1;
-}
+
+  min-height: 44px;
+  min-width: 44px;}
 .url-entry .button {
   min-width: 154px;
   min-height: 39px;
@@ -1796,7 +1800,9 @@ details > summary::-webkit-details-marker {
 }
 .dropdown[open] > .icon-button {
   background: var(--soft);
-}
+
+  min-height: 44px;
+  min-width: 44px;}
 .dropdown-menu {
   position: absolute;
   right: 0;
@@ -1818,6 +1824,7 @@ details > summary::-webkit-details-marker {
   text-align: left;
   padding: 10px 9px;
   font-size: 11px;
+  min-height: 44px;
   border-radius: var(--radius-sm);
   white-space: nowrap;
   min-height: 33px;
@@ -1872,7 +1879,7 @@ details > summary::-webkit-details-marker {
   border-radius: var(--radius-xl);
   background: var(--panel);
   box-shadow: 0 20px 80px #0a142733;
-  outline: none;
+  
   animation: fadein 0.17s ease-out;
 }
 .dialog.wide {
@@ -1900,7 +1907,9 @@ details > summary::-webkit-details-marker {
   margin-top: -5px;
   width: 28px;
   height: 28px;
-}
+
+  min-height: 44px;
+  min-width: 44px;}
 .dialog-footer {
   display: flex;
   align-items: center;
@@ -2211,7 +2220,9 @@ details > summary::-webkit-details-marker {
 .editor-actions .icon-button {
   width: 26px;
   height: 26px;
-}
+
+  min-height: 44px;
+  min-width: 44px;}
 .segment-editor {
   padding: 7px 8px 5px;
   max-height: 630px;
@@ -2243,7 +2254,9 @@ details > summary::-webkit-details-marker {
   width: 25px;
   height: 25px;
   color: var(--subtle);
-}
+
+  min-height: 44px;
+  min-width: 44px;}
 .edit-segment textarea {
   border-color: transparent;
   border-radius: var(--radius-sm);
@@ -2676,7 +2689,7 @@ details > summary::-webkit-details-marker {
   align-items: center;
   gap: 8px;
   border-radius: var(--radius-sm);
-  min-height: 34px;
+  min-height: 44px;
   padding: 9px;
   font-size: 10px;
   color: var(--muted);
@@ -2771,7 +2784,9 @@ details > summary::-webkit-details-marker {
 .section-controls > .icon-button {
   width: 27px;
   height: 28px;
-}
+
+  min-height: 44px;
+  min-width: 44px;}
 .mobile-guide-nav {
   display: none;
 }
@@ -3348,6 +3363,7 @@ details > summary::-webkit-details-marker {
   width: 1px;
   height: 1px;
   opacity: 0;
+  accent-color: var(--primary);
 }
 .quiz-options label:focus-within {
   outline: 2px solid var(--accent);
@@ -3952,19 +3968,23 @@ details > summary::-webkit-details-marker {
 .search-box > input {
   border: 0;
   box-shadow: none !important;
-  outline: none;
+  
   padding: 10px 0;
   background: none;
   font-size: 11px;
   height: 37px;
-}
+
+  min-height: 44px;
+  min-width: 44px;}
 .search-box:focus-within {
   border-color: var(--accent);
 }
 .search-box > .icon-button {
   width: 20px;
   height: 24px;
-}
+
+  min-height: 44px;
+  min-width: 44px;}
 .library-filters {
   display: flex;
   align-items: center;
@@ -3979,7 +3999,9 @@ details > summary::-webkit-details-marker {
   padding: 9px 27px 9px 10px;
   height: 38px;
   min-width: 0;
-}
+
+  min-height: 44px;
+  min-width: 44px;}
 .select-with-icon {
   display: flex;
   align-items: center;
@@ -4087,7 +4109,9 @@ details > summary::-webkit-details-marker {
 .library-card-badges .icon-button {
   width: 24px;
   height: 24px;
-}
+
+  min-height: 44px;
+  min-width: 44px;}
 .library-card-main {
   padding-top: 19px;
   flex: 1;
@@ -5883,7 +5907,9 @@ details > summary::-webkit-details-marker {
   .topbar .icon-button {
     width: 29px;
     height: 30px;
-  }
+  
+  min-height: 44px;
+  min-width: 44px;}
   .mobile-menu-button {
     margin-right: 5px;
   }
@@ -5981,7 +6007,9 @@ details > summary::-webkit-details-marker {
     font-size: 11px;
     min-width: 0;
     height: 30px;
-  }
+  
+  min-height: 44px;
+  min-width: 44px;}
   .url-entry > svg {
     width: 17px;
   }
@@ -6405,7 +6433,9 @@ details > summary::-webkit-details-marker {
   .guide-top-actions .dropdown > .icon-button {
     width: 25px;
     height: 28px;
-  }
+  
+  min-height: 44px;
+  min-width: 44px;}
   .guide-topline > .text-button {
     font-size: 9px;
   }
@@ -6493,7 +6523,9 @@ details > summary::-webkit-details-marker {
   .section-controls > .icon-button {
     width: 25px;
     height: 26px;
-  }
+  
+  min-height: 44px;
+  min-width: 44px;}
   .section-controls > .icon-button > svg {
     width: 14px;
   }
@@ -6864,7 +6896,9 @@ details > summary::-webkit-details-marker {
     padding: 8px 22px 8px 8px;
     height: 35px;
     background-position: right 5px center;
-  }
+  
+  min-height: 44px;
+  min-width: 44px;}
   .select-with-icon > svg {
     display: none;
   }
@@ -7433,7 +7467,9 @@ details > summary::-webkit-details-marker {
   }
   .library-filters select {
     font-size: 9px;
-  }
+  
+  min-height: 44px;
+  min-width: 44px;}
   .library-card-footer {
     font-size: 9px;
   }
@@ -7457,7 +7493,9 @@ details > summary::-webkit-details-marker {
   }
   .section-controls > .icon-button {
     width: 24px;
-  }
+  
+  min-height: 44px;
+  min-width: 44px;}
   .section-controls {
     margin-top: 13px;
   }
@@ -7497,7 +7535,9 @@ details > summary::-webkit-details-marker {
   }
   .topbar-end > .icon-button {
     display: none;
-  }
+  
+  min-height: 44px;
+  min-width: 44px;}
   .landing-header .brand {
     font-size: 15px;
   }
