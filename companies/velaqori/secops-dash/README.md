@@ -42,3 +42,17 @@ Simulated data; state resets on restart; no connectors (by design).
 ## Future improvements
 Optional allowlisted connectors with schema validation, correlation rules
 with documented heuristics, role-based analyst workspaces, report exports.
+
+## Capstone dashboard (`/api/capstone`, UI in `frontend/`)
+Composes sibling tools through **explicit CLI/JSON contracts** (subprocess, argv list, no shell, bounded time/output) —
+no cross-project imports. Modules: `secretscan`, `loginsense`, `hostwatch`, `headercheck`.
+- **Nothing runs until you press Run**: modules are disabled and scopes unauthorised by default; scopes must sit under
+  `allowed_roots` (symlink/`..` escapes rejected) and outside `excluded_paths`.
+- **Failed != clean**: statuses `clean | findings | partial | failed | cancelled | unavailable | skipped`. Only a
+  successful run with zero findings is `clean`; zero parsed events (loginsense) is `partial`; the overview verdict says
+  "coverage is incomplete" whenever any module did not complete.
+- Common `Finding` schema, fingerprint de-duplication, original observation preserved, status tracking
+  (open/acknowledged/in progress/resolved/accepted risk), run history + comparison, JSON and escaped HTML reports,
+  retention pruning. Mutating API calls require `X-Requested-With: secops-dash`.
+- Run: `uvicorn app.main:app --port 8020`; UI: `cd frontend && npm run build` (served at `/dashboard`) or `npm run dev`.
+- Not implemented (disabled by design): external integrations, scheduling.

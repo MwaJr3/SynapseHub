@@ -14,6 +14,10 @@ from app.triage import build_incident
 app = FastAPI(title="SecOps Dash", docs_url=None, redoc_url=None)
 from app.capstone.api import router as capstone_router  # noqa: E402
 app.include_router(capstone_router)
+_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if _DIST.is_dir():  # built capstone UI, served at /dashboard
+    from fastapi.staticfiles import StaticFiles
+    app.mount("/dashboard", StaticFiles(directory=_DIST, html=True), name="dashboard")
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>{title} · SecOps Dash</title>
 <style>
