@@ -253,7 +253,7 @@ test('FrontPage guest workspace and article reader scroll regions are keyboard r
   await expect(code).toHaveAttribute('tabindex', '0');
   const codeBefore = await code.evaluate((element) => element.scrollLeft);
   await code.focus();
-  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowRight');
   await expect.poll(() => code.evaluate((element) => element.scrollLeft)).toBeGreaterThan(codeBefore);
 
   const articleTable = page.getByLabel('Scrollable article table', { exact: true }).first();
