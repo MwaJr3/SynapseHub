@@ -250,3 +250,98 @@ test('FrontPage guest workspace and article reader scroll regions are keyboard r
     })),
   ).toEqual([]);
 });
+
+test('Company Platform OpenJarvis composed headings and contact form are accessible', async ({ page }) => {
+  test.skip(process.env.APP_NAME !== 'Company Platform', 'Company Platform route audit runs in its own matrix job');
+
+  await page.goto('/openjarvis', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  const outline = await page.locator('h1,h2,h3,h4,h5,h6').evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      level: Number(node.tagName.slice(1)),
+      text: (node.textContent || '').trim().slice(0, 100),
+    })),
+  );
+  expect(outline.length).toBeGreaterThan(5);
+  expect(outline[0]?.level).toBe(1);
+  for (let index = 1; index < outline.length; index += 1) {
+    const previous = outline[index - 1]!.level;
+    const current = outline[index]!.level;
+    expect(
+      current - previous,
+      `heading outline skips from h${previous} to h${current}: ${JSON.stringify(outline)}`,
+    ).toBeLessThanOrEqual(1);
+  }
+
+  await page.goto('/contact', { waitUntil: 'domcontentloaded' });
+  const form = page.getByRole('form', { name: 'Contact form' });
+  await expect(form).toBeVisible();
+  for (const label of ['Which company are you contacting?', 'Your name', 'Your email', 'Subject', 'Message']) {
+    await expect(form.getByLabel(label, { exact: true })).toBeVisible();
+  }
+  await expect(form.getByLabel('Your email', { exact: true })).toHaveAttribute('type', 'email');
+  await expect(form.getByLabel('Your name', { exact: true })).toHaveAttribute('required', '');
+  await expect(form.getByLabel('Message', { exact: true })).toHaveAttribute('minlength', '10');
+
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag22aa', 'best-practice'])
+    .analyze();
+  expect(
+    results.violations.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      targets: violation.nodes.map((node) => node.target),
+    })),
+  ).toEqual([]);
+});
+
+test('ChessScope board supports roving keyboard focus and promotion dialog focus return', async ({ page }) => {
+  test.skip(process.env.APP_NAME !== 'ChessScope', 'ChessScope board audit runs in its own matrix job');
+
+  await page.route('**/api/auth/me', (route) => route.fulfill({
+    json: { id: 901, email: 'a11y-fixture@example.test', display_name: 'A11y Fixture' },
+  }));
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+
+  const board = page.getByRole('grid', { name: 'Chess board' });
+  await expect(board).toBeVisible();
+  await expect(board.getByRole('gridcell')).toHaveCount(64);
+  await expect(board.locator('[role="gridcell"][tabindex="0"]')).toHaveCount(1);
+
+  const e2 = board.locator('[data-square="e2"]');
+  await e2.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(board.locator('[data-square="d2"]')).toBeFocused();
+
+  const fen = page.getByLabel('Load a FEN or PGN');
+  await fen.fill('7k/P7/8/8/8/8/8/7K w - - 0 1');
+  await page.getByRole('button', { name: 'Load', exact: true }).click();
+
+  const source = board.locator('[data-square="a7"]');
+  await source.click();
+  await board.locator('[data-square="a8"]').click();
+
+  const dialog = page.getByRole('dialog', { name: 'Choose promotion piece' });
+  await expect(dialog).toBeVisible();
+  const choices = dialog.getByRole('button');
+  await expect(choices).toHaveCount(5);
+  await expect(choices.first()).toBeFocused();
+
+  await page.keyboard.press('Shift+Tab');
+  await expect(choices.last()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(source).toBeFocused();
+
+  const axe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag22aa', 'best-practice'])
+    .analyze();
+  expect(
+    axe.violations.map((violation) => ({
+      id: violation.id,
+      impact: violation.impact,
+      targets: violation.nodes.map((node) => node.target),
+    })),
+  ).toEqual([]);
+});
