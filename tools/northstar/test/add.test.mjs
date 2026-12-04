@@ -38,6 +38,13 @@ test('add decor copies the dependency-free kit', () => {
   assert.ok(fs.existsSync(path.join(dir, 'decor', 'index.tsx')));
 });
 
+test('component installation creates a missing target root safely', () => {
+  const parent = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-missing-root-'));
+  const target = path.join(parent, 'new-project', 'nested');
+  assert.equal(add(['magicui', 'blur-fade', target], quiet), 0);
+  assert.ok(fs.existsSync(path.join(target, 'components', 'magicui', 'blur-fade.tsx')));
+});
+
 test('add cult-ui copies components with licence and helper, and lists its names', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-add-'));
   assert.equal(add(['cult-ui', 'texture-card', 'edge-blur', dir], quiet), 0);

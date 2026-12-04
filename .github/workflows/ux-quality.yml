@@ -1,5 +1,9 @@
 name: UX engine quality gate
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -102,6 +106,14 @@ jobs:
 
       - name: Audit report is up to date
         run: git diff --exit-code --ignore-matching-lines='^Generated ' docs/UX_ENGINE_REPO_AUDIT.md
+
+      - name: Upload generated UX audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: northstar-ux-audit-report
+          path: docs/UX_ENGINE_REPO_AUDIT.md
+          if-no-files-found: warn
 
   build:
     name: Production build

@@ -74,30 +74,116 @@ function applyCopyPlan(plan, log, rootDir) {
     log('refusing to overwrite existing file(s): ' + conflicts.join(', '));
     return false;
   }
-  for (const item of plan) {
-    const destination = path.resolve(item.to);
-    const existing = lstatOrNull(destination);
-    if (existing) {
-      if (!existing.isFile() || existing.isSymbolicLink() || fs.readFileSync(destination, 'utf8') !== item.content) {
-        log('refusing to overwrite existing file: ' + destination);
+  const createdFiles = [];
+  const createdDirectories = [];
+
+  // Roll back only files that this invocation created and that still contain
+  // the exact bytes we wrote. A concurrent writer's replacement is user-owned
+  // state and must never be removed.
+  const rollback = () => {
+    for (const entry of createdFiles.reverse()) {
+      try {
+        const stat = lstatOrNull(entry.destination);
+        if (stat?.isFile() && !stat.isSymbolicLink()
+          && fs.readFileSync(entry.destination, 'utf8') === entry.content) {
+          fs.unlinkSync(entry.destination);
+        }
+      } catch {
+        // Preserve the original installation failure; cleanup is best-effort.
+      }
+    }
+    for (const directory of createdDirectories.reverse()) {
+      try { fs.rmdirSync(directory); } catch { /* non-empty or concurrently used */ }
+    }
+  };
+
+  const ensureParentDirectories = (parent) => {
+    let rootStat = lstatOrNull(root);
+    if (!rootStat) {
+      // Preserve the CLI contract for a new project path. Ancestors above the
+      // caller's root are deliberately not tracked or removed during rollback.
+      fs.mkdirSync(path.dirname(root), { recursive: true });
+      try {
+        fs.mkdirSync(root);
+        createdDirectories.push(root);
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+      }
+      rootStat = lstatOrNull(root);
+    }
+    if (!rootStat?.isDirectory() || rootStat.isSymbolicLink()) {
+      log('refusing to write through non-directory or symlink root: ' + root);
+      return false;
+    }
+
+    const missing = [];
+    let current = parent;
+    while (current !== root) {
+      const stat = lstatOrNull(current);
+      if (stat) {
+        if (!stat.isDirectory() || stat.isSymbolicLink()) {
+          log('refusing to write through non-directory or symlink path: ' + current);
+          return false;
+        }
+        break;
+      }
+      missing.push(current);
+      const next = path.dirname(current);
+      if (next === current) break;
+      current = next;
+    }
+
+    // Create one level at a time so rollback knows exactly which directories
+    // this invocation created. EEXIST means another process won the race.
+    for (const directory of missing.reverse()) {
+      try {
+        fs.mkdirSync(directory);
+        createdDirectories.push(directory);
+      } catch (error) {
+        const raced = error.code === 'EEXIST' ? lstatOrNull(directory) : null;
+        if (!raced?.isDirectory() || raced.isSymbolicLink()) throw error;
+      }
+    }
+    return true;
+  };
+
+  try {
+    for (const item of plan) {
+      const destination = path.resolve(item.to);
+      const existing = lstatOrNull(destination);
+      if (existing) {
+        if (!existing.isFile() || existing.isSymbolicLink() || fs.readFileSync(destination, 'utf8') !== item.content) {
+          log('refusing to overwrite existing file: ' + destination);
+          rollback();
+          return false;
+        }
+        continue;
+      }
+
+      if (!ensureParentDirectories(path.dirname(destination))) {
+        rollback();
         return false;
       }
-      continue;
-    }
-    fs.mkdirSync(path.dirname(destination), { recursive: true });
-    try {
-      fs.writeFileSync(destination, item.content, { encoding: 'utf8', flag: 'wx' });
-    } catch (error) {
-      // Another process may have created the destination after preflight. Treat
-      // an identical file as an idempotent concurrent install, never a conflict.
-      if (error.code === 'EEXIST') {
-        const raced = lstatOrNull(destination);
-        if (raced?.isFile() && !raced.isSymbolicLink() && fs.readFileSync(destination, 'utf8') === item.content) continue;
-        log('refusing to overwrite existing file: ' + destination);
-        return false;
+      try {
+        fs.writeFileSync(destination, item.content, { encoding: 'utf8', flag: 'wx' });
+        createdFiles.push({ destination, content: item.content });
+      } catch (error) {
+        // Another process may have created the destination after preflight. An
+        // identical file is an idempotent concurrent install; a different file
+        // aborts the whole operation and rolls back our earlier writes.
+        if (error.code === 'EEXIST') {
+          const raced = lstatOrNull(destination);
+          if (raced?.isFile() && !raced.isSymbolicLink() && fs.readFileSync(destination, 'utf8') === item.content) continue;
+          log('refusing to overwrite existing file: ' + destination);
+          rollback();
+          return false;
+        }
+        throw error;
       }
-      throw error;
     }
+  } catch (error) {
+    rollback();
+    throw error;
   }
   return true;
 }

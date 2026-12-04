@@ -1,0 +1,138 @@
+name: Cross-application frontend smoke and accessibility
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    paths:
+      - 'companies/**'
+      - 'company-platform/**'
+      - 'workniche/**'
+      - 'playwright.cross-app.config.ts'
+      - 'scripts/e2e/cross-app-smoke.spec.ts'
+      - '.github/workflows/cross-app-smoke.yml'
+  push:
+    branches: [Dev, main]
+    paths:
+      - 'companies/**'
+      - 'company-platform/**'
+      - 'workniche/**'
+      - 'playwright.cross-app.config.ts'
+      - 'scripts/e2e/cross-app-smoke.spec.ts'
+      - '.github/workflows/cross-app-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: ${{ matrix.name }} frontend smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - { name: CampusFlow, app_dir: companies/tamuzi/campusflow/frontend, port: 5401 }
+          - { name: ClassConnect, app_dir: companies/tamuzi/classconnect/frontend, port: 5402 }
+          - { name: EduAccess, app_dir: companies/tamuzi/eduaccess/frontend, port: 5403 }
+          - { name: LearnBridge, app_dir: companies/tamuzi/learnbridge/frontend, port: 5404 }
+          - { name: LearnPulse, app_dir: companies/tamuzi/learnpulse/frontend, port: 5405 }
+          - { name: OpenLearn Commons, app_dir: companies/tamuzi/openlearn-commons/frontend, port: 5406 }
+          - { name: PathWise, app_dir: companies/tamuzi/pathwise/frontend, port: 5407 }
+          - { name: ReachLearn, app_dir: companies/tamuzi/reachlearn/frontend, port: 5408 }
+          - { name: TeachCraft, app_dir: companies/tamuzi/teachcraft/frontend, port: 5409 }
+          - { name: Tessera, app_dir: companies/tamuzi/tessera/frontend, port: 5410 }
+          - { name: TutorSpring, app_dir: companies/tamuzi/tutorspring/frontend, port: 5411 }
+          - { name: ChessScope, app_dir: companies/velaqori/chessscope/frontend, port: 5412 }
+          - { name: CircuitLab Calc, app_dir: companies/velaqori/circuitlab-calc/frontend, port: 5413 }
+          - { name: DependSecure, app_dir: companies/velaqori/dependsecure/frontend, port: 5414 }
+          - { name: FileGuard, app_dir: companies/velaqori/fileguard/frontend, port: 5415 }
+          - { name: FrontPage, app_dir: companies/velaqori/frontpage/frontend, port: 5416 }
+          - { name: SentinelCore, app_dir: companies/velaqori/sentinelcore/frontend, port: 5417 }
+          - { name: SentinelLog, app_dir: companies/velaqori/sentinellog/frontend, port: 5418 }
+          - { name: Company Platform, app_dir: company-platform, port: 5419, framework: next }
+          - { name: WorkNiche, app_dir: workniche, port: 5420, framework: next }
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ${{ matrix.app_dir }}/package-lock.json
+
+      - name: Install repository browser and accessibility tooling
+        run: npm ci
+
+      - name: Install shared company frontend workspace
+        if: ${{ startsWith(matrix.app_dir, 'companies/') }}
+        run: npm ci --prefix "$GITHUB_WORKSPACE/companies"
+
+      - name: Install standalone Next.js application
+        if: ${{ matrix.framework == 'next' }}
+        run: npm ci --prefix "$GITHUB_WORKSPACE/${{ matrix.app_dir }}"
+
+      - name: Prepare isolated Next.js demo database
+        if: ${{ matrix.framework == 'next' }}
+        env:
+          AUTH_SECRET: synapsehub-ci-only-auth-secret-32-bytes-minimum
+          AUTH_TRUST_HOST: 'true'
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:${{ matrix.port }}
+        run: |
+          npm run db:migrate --prefix "$GITHUB_WORKSPACE/${{ matrix.app_dir }}"
+          npm run db:seed --prefix "$GITHUB_WORKSPACE/${{ matrix.app_dir }}"
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Start frontend
+        env:
+          APP_DIR: ${{ matrix.app_dir }}
+          PORT: ${{ matrix.port }}
+          AUTH_SECRET: synapsehub-ci-only-auth-secret-32-bytes-minimum
+          AUTH_TRUST_HOST: 'true'
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:${{ matrix.port }}
+        run: |
+          if [ "${{ matrix.framework }}" = "next" ]; then
+            npm run dev --prefix "$APP_DIR" -- --port "$PORT" > /tmp/cross-app-next.log 2>&1 &
+          else
+            npm run dev --prefix "$APP_DIR" -- --host 127.0.0.1 --port "$PORT" > /tmp/cross-app-vite.log 2>&1 &
+          fi
+          echo $! > /tmp/cross-app-server.pid
+          for attempt in $(seq 1 90); do
+            if curl --fail --silent "http://127.0.0.1:$PORT/" > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/cross-app-vite.log /tmp/cross-app-next.log 2>/dev/null || true
+          exit 1
+
+      - name: Run shared browser smoke and accessibility checks
+        env:
+          CI: 'true'
+          APP_BASE_URL: http://127.0.0.1:${{ matrix.port }}
+        run: npx playwright test --config playwright.cross-app.config.ts
+
+      - name: Upload Playwright report and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app_dir }}-smoke
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+
+      - name: Show frontend logs on failure
+        if: failure()
+        run: cat /tmp/cross-app-vite.log /tmp/cross-app-next.log 2>/dev/null || true
