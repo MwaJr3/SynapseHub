@@ -98,16 +98,25 @@ describe('UX engine repository gate', () => {
       'company-platform/src/app/openjarvis/page.tsx:113',
     ]);
 
-    // The scrollable-region inventory is pinned by location. The CSS detector
-    // cannot see rendered overflow or tab order, so each cue is a low-confidence
-    // review item verified by the Playwright axe suite; a new cue fails this
-    // gate until it has been reviewed and consciously added here.
+    // The scrollable-region inventory is pinned by location. CSS cannot confirm
+    // rendered overflow or tab order, so these are low-confidence review cues.
+    // TranscriptWise's keyboard journey explicitly runs axe's
+    // scrollable-region-focusable rule across home, review, guide and study
+    // sections; a new cue fails this gate until it has been browser-reviewed.
     const scrollCues = remaining
       .filter((finding) => finding.ruleId === 'A11Y-SCROLL-01')
       .map((finding) => finding.location)
       .sort();
     expect(scrollCues).toEqual(
       [
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:580',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:927',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:1868',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:1977',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:2229',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:2281',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:2879',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:2916',
         'companies/velaqori/frontpage/frontend/src/styles/app.css:65',
         'companies/velaqori/frontpage/frontend/src/styles/app.css:104',
         'companies/velaqori/frontpage/frontend/src/styles/app.css:114',
