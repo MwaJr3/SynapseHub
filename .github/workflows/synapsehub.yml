@@ -70,8 +70,10 @@ jobs:
             cache: npm,
             cache-dependency-path: native/mobile/package-lock.json,
           }
+      - name: Regenerate the mobile lockfile with patched websocket overrides
+        run: npm install --package-lock-only --ignore-scripts
       - run: npm ci
-      - name: Resolve compatible dependency advisories
+      - name: Resolve remaining compatible dependency advisories
         run: npm audit fix --ignore-scripts
       - name: Install from the refreshed lockfile
         run: npm ci
