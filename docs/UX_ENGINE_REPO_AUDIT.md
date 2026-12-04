@@ -2,7 +2,7 @@
 
 Generated 2026-12-04 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
 
-Scope: **32 frontends**, **670 source files**, **704 findings**.
+Scope: **32 frontends**, **687 source files**, **705 findings**.
 
 ## Method and limitations
 
@@ -36,7 +36,7 @@ Scope: **32 frontends**, **670 source files**, **704 findings**.
 | companies/tamuzi/transcriptwise | 30 | 3 | 21 | 581 | 0 | 4 | 593 | 8 |
 | companies/tamuzi/tutorspring | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/assetwatch | 15 | 0 | 0 | 2 | 0 | 0 | 2 | 0 |
-| companies/velaqori/chessscope | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| companies/velaqori/chessscope | 28 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
 | companies/velaqori/circuitlab-calc | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/dependsecure | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/fileguard | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -857,9 +857,11 @@ Root: `companies/velaqori/assetwatch/frontend/src` — 2 findings.
 
 ## companies/velaqori/chessscope
 
-Root: `companies/velaqori/chessscope/frontend/src` — 0 findings.
+Root: `companies/velaqori/chessscope/frontend/src` — 1 findings.
 
-No findings — every static detector passed.
+| # | Severity | Conf. | Rule | Location | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| 1 | major | medium | A11Y-KEYBOARD-01 (P46/P10/P19/P20) | `companies/velaqori/chessscope/frontend/src/board/Board.tsx:153` | autoFocus moves focus when the component mounts; move focus deliberately (ref + effect) after a user action instead. |
 
 ## companies/velaqori/circuitlab-calc
 
