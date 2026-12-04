@@ -19,7 +19,7 @@ test('application boots, renders content, and has no uncaught browser exceptions
 test('application remains usable at mobile and desktop widths', async ({ page }) => {
   await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  for (const viewport of [{ width: 320, height: 740 }, { width: 768, height: 900 }, { width: 1280, height: 900 }]) {
     await page.setViewportSize(viewport);
     await page.evaluate(() => document.fonts.ready.then(() => true));
     const dimensions = await page.evaluate(() => ({
@@ -39,7 +39,7 @@ test('application has no critical WCAG A/AA violations on its initial route', as
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
 
-  const critical = results.violations.filter((violation) => violation.impact === 'critical');
+  const critical = results.violations.filter((violation) => violation.impact === 'critical' || violation.impact === 'serious');
   expect(
     critical.map(({ id, help, nodes }) => ({
       id,
@@ -47,4 +47,45 @@ test('application has no critical WCAG A/AA violations on its initial route', as
       elements: nodes.map((node) => node.target),
     })),
   ).toEqual([]);
+});
+
+
+test('shared motion foundation respects reduced-motion preferences', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  const motion = await page.evaluate(() => {
+    const nodes = Array.from(document.querySelectorAll('body, body *'));
+    return nodes.flatMap((element) => {
+      const style = getComputedStyle(element);
+      const durations = [style.animationDuration, style.transitionDuration]
+        .flatMap((value) => value.split(','))
+        .map((value) => value.trim())
+        .map((value) => value.endsWith('ms') ? Number.parseFloat(value) / 1000 : Number.parseFloat(value));
+      const largest = Math.max(0, ...durations.filter(Number.isFinite));
+      return largest > 0.00001 ? [{ element: element.tagName.toLowerCase(), className: (element as HTMLElement).className?.toString?.() ?? '', largest }] : [];
+    });
+  });
+  expect(motion, 'non-essential motion should be suppressed when the user requests reduced motion').toEqual([]);
+});
+
+test('keyboard navigation exposes a visible focus indicator', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await page.keyboard.press('Tab');
+  const focus = await page.evaluate(() => {
+    const element = document.activeElement as HTMLElement | null;
+    if (!element || element === document.body) return null;
+    const style = getComputedStyle(element);
+    return {
+      tag: element.tagName.toLowerCase(),
+      outlineStyle: style.outlineStyle,
+      outlineWidth: style.outlineWidth,
+      boxShadow: style.boxShadow,
+    };
+  });
+  expect(focus, 'the initial page should expose a keyboard-focusable control').not.toBeNull();
+  expect(
+    focus!.outlineStyle !== 'none' && Number.parseFloat(focus!.outlineWidth) > 0 ||
+      focus!.boxShadow !== 'none',
+    `focused ${focus!.tag} should have a visible focus treatment`,
+  ).toBe(true);
 });
