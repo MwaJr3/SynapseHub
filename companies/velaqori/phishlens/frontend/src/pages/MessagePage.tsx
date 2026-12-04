@@ -33,7 +33,7 @@ export default function MessagePage() {
       <div className="notice">{rec.disclaimer}</div>
       {SEVERITY_MEANING[rec.worst_severity] && <p className="hint">What “{rec.worst_severity}” means: {SEVERITY_MEANING[rec.worst_severity]}</p>}
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Findings ({rec.findings.length})</h3>
+        <h2 style={{ marginTop: 0 }}>Findings ({rec.findings.length})</h2>
         {rec.findings.length === 0 && <p style={{ color: "var(--muted)" }}>No suspicious patterns matched. That is not proof the message is safe.</p>}
         {rec.findings.map((f, i) => (
           <div key={i} style={{ borderLeft: "4px solid var(--accent)", paddingLeft: "0.75rem", marginBottom: "0.85rem" }}>
