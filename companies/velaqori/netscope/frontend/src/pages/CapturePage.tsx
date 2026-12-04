@@ -77,7 +77,7 @@ export default function CapturePage() {
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
         <h3 style={{ margin: 0 }}>Compare with another capture</h3>
         <div style={{ display: "flex", gap: "0.75rem" }}>
-          <select className="input" style={{ maxWidth: "20rem" }} value={compareId} onChange={(e) => setCompareId(e.target.value)}>
+          <select aria-label="Capture to compare" className="input" style={{ maxWidth: "20rem" }} value={compareId} onChange={(e) => setCompareId(e.target.value)}>
             <option value="">select capture…</option>
             {others.map((o) => <option key={o.id} value={o.id}>#{o.id} {o.filename} ({o.status})</option>)}
           </select>
