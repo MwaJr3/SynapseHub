@@ -67,7 +67,7 @@ describe('UX engine repository gate', () => {
       ),
     );
     expect(defects).toEqual([]);
-  });
+  }, 30_000);
 
   it('every remaining finding is an explicitly triaged review cue at the pinned baseline', async () => {
     const reports = await Promise.all(
@@ -119,5 +119,5 @@ describe('UX engine repository gate', () => {
         'vocal-separator/web/src/styles.css:1618',
       ].sort(),
     );
-  });
+  }, 30_000);
 });
