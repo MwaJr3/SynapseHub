@@ -81,6 +81,10 @@ jobs:
         if: ${{ matrix.framework == 'next' }}
         run: npm ci --prefix "$GITHUB_WORKSPACE/${{ matrix.app_dir }}"
 
+      - name: Install Next.js-compatible TypeScript
+        if: ${{ matrix.name == 'WorkNiche' }}
+        run: npm install --no-save --package-lock=false typescript@^6
+
       - name: Prepare isolated Next.js demo database
         if: ${{ matrix.framework == 'next' }}
         env:
@@ -127,6 +131,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
+          name: ${{ matrix.name }}-smoke
           name: ${{ matrix.name }}-frontend-smoke
           path: |
             playwright-report/

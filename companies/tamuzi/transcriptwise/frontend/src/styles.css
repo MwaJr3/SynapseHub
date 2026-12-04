@@ -348,8 +348,8 @@ input[type='radio'] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 31px;
-  height: 31px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius);
   color: var(--muted);
   flex-shrink: 0;
@@ -707,6 +707,7 @@ input[type='radio'] {
 }
 .main-nav a {
   display: flex;
+  min-height: 44px;
   align-items: center;
   gap: 11px;
   padding: 11px 13px;
@@ -1399,7 +1400,7 @@ input[type='radio'] {
   box-shadow: none !important;
   padding: 8px 6px;
   font-size: 12px;
-  height: 39px;
+  height: 44px;
   background: none;
   flex: 1;
 
@@ -1830,6 +1831,7 @@ details > summary::-webkit-details-marker {
   min-height: 44px;
   border-radius: var(--radius-sm);
   white-space: nowrap;
+  min-height: 44px;
 }
 .dropdown-menu > button:hover,
 .dropdown-menu > a:hover,
@@ -1912,6 +1914,8 @@ details > summary::-webkit-details-marker {
 
   min-height: 44px;
   min-width: 44px;
+  width: 44px;
+  height: 44px;
 }
 .dialog-footer {
   display: flex;
@@ -2226,6 +2230,8 @@ details > summary::-webkit-details-marker {
 
   min-height: 44px;
   min-width: 44px;
+  width: 44px;
+  height: 44px;
 }
 .segment-editor {
   padding: 7px 8px 5px;
@@ -2255,8 +2261,8 @@ details > summary::-webkit-details-marker {
   color: var(--subtle);
 }
 .segment-gutter > .icon-button {
-  width: 25px;
-  height: 25px;
+  width: 44px;
+  height: 44px;
   color: var(--subtle);
 
   min-height: 44px;
@@ -2792,6 +2798,8 @@ details > summary::-webkit-details-marker {
 
   min-height: 44px;
   min-width: 44px;
+  width: 44px;
+  height: 44px;
 }
 .mobile-guide-nav {
   display: none;
@@ -3366,8 +3374,8 @@ details > summary::-webkit-details-marker {
 }
 .quiz-options input {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: 44px;
+  height: 44px;
   opacity: 0;
   accent-color: var(--primary);
 }
@@ -3982,6 +3990,10 @@ details > summary::-webkit-details-marker {
 
   min-height: 44px;
   min-width: 44px;
+  padding: 10px 0;
+  background: none;
+  font-size: 11px;
+  height: 44px;
 }
 .search-box:focus-within {
   border-color: var(--accent);
@@ -3992,6 +4004,8 @@ details > summary::-webkit-details-marker {
 
   min-height: 44px;
   min-width: 44px;
+  width: 44px;
+  height: 44px;
 }
 .library-filters {
   display: flex;
@@ -4005,7 +4019,7 @@ details > summary::-webkit-details-marker {
 .library-filters select {
   font-size: 9px;
   padding: 9px 27px 9px 10px;
-  height: 38px;
+  height: 44px;
   min-width: 0;
 
   min-height: 44px;
@@ -4121,6 +4135,8 @@ details > summary::-webkit-details-marker {
 
   min-height: 44px;
   min-width: 44px;
+  width: 44px;
+  height: 44px;
 }
 .library-card-main {
   padding-top: 19px;
@@ -5921,6 +5937,9 @@ details > summary::-webkit-details-marker {
   min-height: 44px;
   min-width: 44px;
 }
+    width: 44px;
+    height: 44px;
+  }
   .mobile-menu-button {
     margin-right: 5px;
   }
@@ -5995,6 +6014,7 @@ details > summary::-webkit-details-marker {
     justify-content: space-between;
   }
   .input-tabs > button {
+    min-height: 44px;
     font-size: 9px;
     gap: 5px;
     padding-bottom: 11px;
@@ -6022,6 +6042,8 @@ details > summary::-webkit-details-marker {
   min-height: 44px;
   min-width: 44px;
 }
+    height: 44px;
+  }
   .url-entry > svg {
     width: 17px;
   }
@@ -6438,7 +6460,7 @@ details > summary::-webkit-details-marker {
   .export-dropdown > .button {
     font-size: 9px;
     padding: 7px 9px;
-    min-height: 32px;
+    min-height: 44px;
     gap: 5px;
   }
   .guide-top-actions > .icon-button,
@@ -6449,6 +6471,9 @@ details > summary::-webkit-details-marker {
   min-height: 44px;
   min-width: 44px;
 }
+    width: 44px;
+    height: 44px;
+  }
   .guide-topline > .text-button {
     font-size: 9px;
   }
@@ -6534,12 +6559,15 @@ details > summary::-webkit-details-marker {
     margin-top: 16px;
   }
   .section-controls > .icon-button {
-    width: 25px;
+2    width: 25px;
     height: 26px;
 
   min-height: 44px;
   min-width: 44px;
 }
+    width: 44px;
+    height: 44px;
+  }
   .section-controls > .icon-button > svg {
     width: 14px;
   }
@@ -6908,7 +6936,7 @@ details > summary::-webkit-details-marker {
   .library-filters select {
     font-size: 8px;
     padding: 8px 22px 8px 8px;
-    height: 35px;
+    height: 44px;
     background-position: right 5px center;
 
   min-height: 44px;
@@ -7654,6 +7682,18 @@ details > summary::-webkit-details-marker {
   }
   body {
     background: #fff;
+  }
+  /* Print can be invoked from the public landing page as well as saved guides.
+     Normalize foreground/surface pairs so decorative badges and reveal copy
+     remain legible on paper in either app theme. */
+  body,
+  body * {
+    color: #222 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+  a {
+    text-decoration: underline;
   }
   .rich-text pre {
     white-space: pre-wrap;

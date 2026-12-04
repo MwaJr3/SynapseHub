@@ -35,6 +35,9 @@ export default function InstructorPage() {
       {flash && <p role="status" style={{ color: "#1b5e34" }}>{flash}</p>}
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
         <h2 style={{ margin: 0 }}>Scenario-safe content editor</h2>
+        <h3 style={{ margin: 0 }}>Scenario-safe content editor</h3>
+        <input aria-label="Title" className="input" placeholder="title" value={title} onChange={(e) => setTitle(e.target.value)} />
+        <select aria-label="Scenario type" className="input" value={kind} onChange={(e) => setKind(e.target.value)}>
         <label htmlFor="template-title">Template title</label>
         <input id="template-title" aria-label="Title" className="input" placeholder="title" value={title} onChange={(e) => setTitle(e.target.value)} />
         <label htmlFor="template-kind">Content type</label>
@@ -43,6 +46,9 @@ export default function InstructorPage() {
           <option value="incident_briefing">Incident briefing</option>
           <option value="quiz">Quiz</option>
         </select>
+        <textarea aria-label="Fictional scenario content" className="input" rows={6} placeholder="fictional scenario content (use .example/.test/.invalid domains)"
+          value={content} onChange={(e) => setContent(e.target.value)} />
+        <textarea aria-label="Quiz JSON" className="input" rows={2} placeholder='quiz JSON, e.g. [{"prompt":"Real?","choices":["Yes","No"],"correct":1}]'
         <label htmlFor="template-content">Fictional scenario content</label>
         <textarea id="template-content" aria-label="Fictional scenario content" className="input" rows={6} placeholder="fictional scenario content (use .example/.test/.invalid domains)"
           value={content} onChange={(e) => setContent(e.target.value)} />
@@ -68,6 +74,8 @@ export default function InstructorPage() {
             const el = document.getElementById("gname") as HTMLInputElement
             if (el?.value) { await api.createGroup(el.value); el.value = ""; load() }
           }}>Create group</button>
+          <input aria-label="Member email" className="input" placeholder="member email" value={memberEmail} onChange={(e) => setMemberEmail(e.target.value)} style={{ maxWidth: "16rem" }} />
+          <select aria-label="Group" className="input" style={{ maxWidth: "12rem" }} value={groupId} onChange={(e) => setGroupId(e.target.value)}>
           <label htmlFor="member-email">Member email</label>
           <input id="member-email" aria-label="Member email" className="input" placeholder="member email" value={memberEmail} onChange={(e) => setMemberEmail(e.target.value)} style={{ maxWidth: "16rem" }} />
           <label htmlFor="member-group">Member group</label>
@@ -82,6 +90,7 @@ export default function InstructorPage() {
           <span id="instructor-cyberaware-lab-2-hint" className="hint">Fill in the field above to enable this.</span>
         </div>
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
+          <select aria-label="Template" className="input" style={{ maxWidth: "16rem" }} value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
           <label htmlFor="assignment-template">Assignment template</label>
           <select id="assignment-template" aria-label="Assignment template" className="input" style={{ maxWidth: "16rem" }} value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
             <option value="">template…</option>
