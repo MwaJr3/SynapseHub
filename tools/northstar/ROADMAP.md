@@ -137,3 +137,39 @@ Follow-up work is tracked in [PR #184](https://github.com/MwaJr3/SynapseHub/pull
 - Same-repository PR CI now refreshes and publishes the generated audit report and compatible root lockfile only after the respective strict checks pass; fork PRs do not receive write permissions. Pushes are rebased/retried to avoid concurrent generated-file updates racing each other.
 
 Phase 5 remains in progress until the refreshed report, critical/high-confidence remediation, responsive/browser suites, and manual keyboard/screen-reader checks are evidenced. Phase 6 remains open until supply-chain, release, clean-install, and security checks are green.
+
+
+## Design-system and release-readiness continuation — 2026-12-04
+
+The design and adoption work is carried on branch `design/system-motion-phase5-phase6`, based on the latest `Dev` head after PR #184 merged. This work does not introduce new Northstar product capabilities.
+
+### Product design and adoption
+- Added `docs/design/UI_UX_DESIGN_STANDARDS.md` with an evidence-led design-thinking loop, NN/g usability review checklist, WCAG 2.2 AA rules, Core Web Vitals targets, motion constraints, browser evidence requirements and an open-source library/licence policy.
+- Added a shared interaction layer in `companies/shared/design-system.css` and adopted it across all 27 company-product frontends. Portfolio/challenge, Company Platform, WorkNiche and Vocal Separator use equivalent entry points/local copies because they have isolated build roots.
+- The shared layer leaves each product's palette, information hierarchy and component geometry under product ownership. It applies visible keyboard focus, restrained feedback transitions, optional initial/hover movement and reduced-motion overrides.
+- ChessScope uses its existing MIT Motion for React dependency for a small staggered Insights reveal. The motion duration becomes zero when reduced motion is requested. No paid Motion+ resources were introduced.
+- The selected policy prefers existing Tailwind foundations, Radix primitives for complex interactive controls, shadcn/ui source patterns, Motion (MIT), Lucide (ISC) and Tabler (MIT). Libraries are not added wholesale to all apps; package/version, licence and bundle impact must be checked before app-specific adoption.
+
+### Defect and CI remediation
+- ChessScope's duplicate `NumberTicker` import and repeated Insights metrics were removed. Its promotion chooser now manages initial focus, Escape, keyboard wrapping and focus restoration; a regression test was added.
+- TenantCore's browser test selects the Acme demo identity. Its browser job now starts isolated PostgreSQL and Redis services, creates the restricted runtime role, migrates and seeds fictional demo tenants, starts the API, waits for readiness and executes the real tenant workflows.
+- TranscriptWise's three focus-outline removals were removed, global focus-visible feedback was added, and compact control hit areas were raised to 44px where appropriate. The scanner-reported HashSight verdict selector now has a programmatic name.
+- The Northstar CSS target-size detector no longer treats SVG icons inside a button/link as separate touch targets. A regression fixture verifies this.
+- The repository scan test dynamically discovers all product frontends under `companies/*/*/frontend/src` or `web/src`, and explicitly includes the challenge collection. This prevents a static list from omitting new app directories.
+- The cross-app browser smoke suite now checks 320px, 768px and 1280px reflow, reduced-motion settings, keyboard focus visibility and serious/critical axe issues, in addition to boot/content/exception checks.
+
+### Phase 5 acceptance still required
+- Regenerate and review the detailed audit report and matching triage ledger from the branch's new dynamic repository scan.
+- Resolve or record each remaining critical/high-confidence finding with product owner, evidence, reason and revisit date; no rule-wide suppressions.
+- Verify representative journeys in keyboard-only and reduced-motion modes, at the recorded viewports. Run screen-reader checks on critical flows and record the assistive technology/version; automation does not replace this.
+- Review screenshot changes only after intentional UI updates; no baseline is accepted until the visual diff is inspected.
+- Confirm all cross-app smoke and detailed browser jobs are green on the final PR head.
+
+### Phase 6 acceptance still required
+- Verify Northstar CLI argument validation, path containment, installer rollback, hooks and subprocess boundaries with the full unit/regression suite.
+- Verify clean consumer install, Node 20/22 compatibility and the 512-file performance budget on CI.
+- Run dependency security audits and license checks at the root and product-workspace levels; commit only tested patched lockfiles. Never lower audit thresholds to obtain a green check.
+- Confirm MIT release metadata, changelog, compatibility matrix, internal-only distribution, semantic tag procedure and rollback instructions. Windows/macOS remain explicitly unverified unless separate CI runs are added.
+- Mark Phase 6 complete only after every gate has a successful run against the final release candidate and all remaining platform limitations are explicitly accepted by maintainers.
+
+**Status at branch creation:** implementation is in progress; no test or release is yet claimed successful. Phase 5 and Phase 6 remain open until the acceptance evidence above is attached to the final PR/release commit.
