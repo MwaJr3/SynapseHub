@@ -97,3 +97,22 @@ The remaining medium-confidence cue is `company-platform/src/app/openjarvis/page
 ## Verification boundary
 
 This audit is static source analysis. It does not prove complete screen-reader output, every route's focus order, real touch geometry, or contrast over dynamic imagery. Current browser coverage checks initial cross-app surfaces and named product journeys; the outstanding 17 scroll cues and manual screen-reader acceptance remain explicitly open.
+## Route-level browser evidence added — 2026-12-04 (pending CI)
+
+The following tests are now added to the browser suites. They count as evidence only after passing on the final PR head; this list is not a test-result claim.
+
+| Application / region | Browser evidence added | Remaining human check |
+| --- | --- | --- |
+| TranscriptWise | Existing multi-route journey applies axe's scrollable-region-focusable rule to home, review, guide and study-section views; focus and target-size regression assertions remain in the suite. | NVDA/VoiceOver announcement order, section dialog focus return, and manual scroll of all eight current route cues. |
+| FrontPage sidebar | Guest fixture creates 18 categories; nav becomes focusable and PageDown must move its scroll position. | Human navigation order and category announcement clarity. |
+| FrontPage article reader | Long article fixture asserts vertical PageDown scrolling and focusable horizontal code/table regions; axe checks scroll-region focusability. | Screen-reader article title/metadata and reading-mode announcement order. |
+| FrontPage command palette | Populated category results are moved using ArrowDown; list must scroll; Escape must close and restore focus to the launcher. | Speech output for combobox/listbox active-descendant and dialog close. |
+| Vocal Separator raw processing report | Deterministic results fixture opens a long JSON report; the pre has an accessible name/tab stop, PageDown scrolls it, and axe checks the scrollable-region rule. | Screen-reader upload/progress/result announcements on an approved non-production fixture. |
+| ChessScope board | Browser fixture asserts 64 named grid cells, one roving tab stop, arrow navigation, promotion dialog focus, Shift+Tab wrap, Escape and return focus. | Spoken square names, move/hint announcements, and reduced-motion use. |
+| Company Platform | Browser visits /openjarvis and /contact, checks the composed heading outline, explicit contact-field names/types/constraints and axe WCAG 2.2 AA/best-practice rules. | Human heading/landmark reading order and contact form error announcement (no production submit). |
+
+The FrontPage reader now adds tabIndex=0 and a meaningful label only to overflowing pre and table regions. Non-overflowing article blocks stay out of the tab order. Its sidebar navigation is also explicitly focusable because it is a vertically scrollable region.
+
+### Sign-off boundary
+
+docs/UX_ACCESSIBILITY_HUMAN_REVIEW.md is the human session record. All NVDA, VoiceOver and TalkBack rows remain Not run / Pending until a named reviewer records the assistive-technology version, browser/OS, actual announcements, observed focus behaviour, evidence and result. No automation result will be substituted for that sign-off.
