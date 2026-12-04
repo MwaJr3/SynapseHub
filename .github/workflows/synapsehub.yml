@@ -72,7 +72,7 @@ jobs:
           }
       - run: npm ci
       - name: Resolve compatible dependency advisories
-        run: npm audit fix --package-lock-only --ignore-scripts
+        run: npm audit fix --ignore-scripts
       - name: Install from the refreshed lockfile
         run: npm ci
       - run: npm run typecheck
