@@ -7589,6 +7589,18 @@ details > summary::-webkit-details-marker {
   body {
     background: #fff;
   }
+  /* Print can be invoked from the public landing page as well as saved guides.
+     Normalize foreground/surface pairs so decorative badges and reveal copy
+     remain legible on paper in either app theme. */
+  body,
+  body * {
+    color: #222 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+  a {
+    text-decoration: underline;
+  }
   .rich-text pre {
     white-space: pre-wrap;
   }
