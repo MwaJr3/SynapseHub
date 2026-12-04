@@ -13,3 +13,6 @@ data/
 
 # Frontpage ships its curated sample feeds (guest mode depends on them)
 !velaqori/frontpage/data/
+
+# Synthetic fixtures shipped for tests/demos
+!velaqori/secops-dash/data/

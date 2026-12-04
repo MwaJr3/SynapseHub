@@ -1,6 +1,7 @@
 """FastAPI triage dashboard: offline events, incidents, playbooks, provenance."""
 from __future__ import annotations
 
+import html
 import json
 from pathlib import Path
 
@@ -11,6 +12,8 @@ from app.ingest import load_events
 from app.triage import build_incident
 
 app = FastAPI(title="SecOps Dash", docs_url=None, redoc_url=None)
+from app.capstone.api import router as capstone_router  # noqa: E402
+app.include_router(capstone_router)
 
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><title>{title} · SecOps Dash</title>
 <style>
@@ -45,10 +48,10 @@ def _load() -> None:
 async def index():
     _load()
     rows = "".join(
-        f"<tr><td>{e.event_id}</td><td>{e.asset}</td><td>{e.category}</td>"
-        f"<td><span class='sev s{e.severity}'>S{e.severity}</span></td><td>{e.summary}</td>"
+        f"<tr><td>{html.escape(e.event_id)}</td><td>{html.escape(e.asset)}</td><td>{html.escape(e.category)}</td>"
+        f"<td><span class='sev s{e.severity}'>S{e.severity}</span></td><td>{html.escape(e.summary)}</td>"
         f"<td>{e.collected_at[:19]}</td></tr>" for e in STATE["events"])
-    rejected = "".join(f"<li>#{r['index']}: {'; '.join(r['reasons'])}</li>" for r in STATE["rejected"]) or "<li>none</li>"
+    rejected = "".join(f"<li>#{r['index']}: {html.escape('; '.join(r['reasons']))}</li>" for r in STATE["rejected"]) or "<li>none</li>"
     body = ("<div class='note'>Simulated security events from local fixtures. No live telemetry is collected; "
             "this is an offline triage training surface.</div>")
     body += f"<h1>Events ({len(STATE['events'])})</h1><table><tr><th scope='col'>id</th><th scope='col'>asset</th><th scope='col'>category</th><th scope='col'>sev</th><th scope='col'>summary</th><th scope='col'>collected at</th></tr>{rows}</table>"
@@ -75,7 +78,7 @@ async def new_incident(request: Request):
              for e in selected]
     incident = build_incident(f"INC-{len(STATE['incidents']) + 1:03d}", dicts, STATE["assets"])
     incident.timeline.insert(0, {"at": dicts[0]["collected_at"], "event_id": "—",
-                                 "summary": f"Incident opened by {str(form.get('analyst', 'analyst'))}", "severity": 0})
+                                 "summary": f"Incident opened by {html.escape(str(form.get('analyst', 'analyst'))[:60])}", "severity": 0})
     STATE["incidents"].append(incident)
     return RedirectResponse(f"/incident/{incident.incident_id}", status_code=303)
 

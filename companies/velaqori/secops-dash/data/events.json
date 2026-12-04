@@ -1,0 +1,9 @@
+[
+  {"event_id": "EV-001", "asset": "web-01", "category": "network", "severity": 4, "summary": "Periodic outbound beacon to an unlisted address (synthetic).", "indicators": ["203.0.113.7"]},
+  {"event_id": "EV-002", "asset": "db-01", "category": "auth", "severity": 3, "summary": "Repeated failed logins followed by success (synthetic).", "indicators": ["198.51.100.23"]},
+  {"event_id": "EV-003", "asset": "web-01", "category": "endpoint", "severity": 2, "summary": "Unexpected scheduled task created (synthetic).", "indicators": []},
+  {"event_id": "EV-004", "asset": "mail-01", "category": "email", "severity": 3, "summary": "User reported suspicious attachment (synthetic).", "indicators": ["invoice.pdf.exe"]},
+  {"event_id": "EV-005", "asset": "bucket-logs", "category": "cloud", "severity": 5, "summary": "Public access policy added to a storage bucket (synthetic).", "indicators": []},
+  {"event_id": "EV-006", "asset": "web-01", "category": "network", "summary": "Row missing severity (kept to demonstrate rejection)."},
+  {"event_id": "EV-007", "asset": "web-01", "category": "network", "severity": 9, "summary": "Severity out of range (kept to demonstrate rejection)."}
+]
