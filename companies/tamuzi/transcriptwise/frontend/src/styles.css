@@ -167,7 +167,6 @@ select {
   color: var(--text);
   font-size: 13px;
   line-height: 1.6;
-  outline: none;
 }
 input:focus,
 textarea:focus,
@@ -1864,7 +1863,6 @@ details > summary::-webkit-details-marker {
   border-radius: var(--radius-xl);
   background: var(--panel);
   box-shadow: 0 20px 80px #0a142733;
-  outline: none;
   animation: fadein 0.17s ease-out;
 }
 .dialog.wide {
@@ -3944,7 +3942,6 @@ details > summary::-webkit-details-marker {
 .search-box > input {
   border: 0;
   box-shadow: none !important;
-  outline: none;
   padding: 10px 0;
   background: none;
   font-size: 11px;
@@ -7667,4 +7664,42 @@ select:focus-visible,
 .dialog:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+
+/* Phase 5: enforce a usable minimum target size across the dense workspace.
+   Keep icon glyphs visually compact; enlarge their interactive hit areas. */
+.icon-button,
+.dialog-heading > .icon-button,
+.editor-actions .icon-button,
+.segment-gutter > .icon-button,
+.section-controls > .icon-button,
+.search-box > .icon-button,
+.library-card-badges .icon-button,
+.topbar .icon-button,
+.guide-top-actions .dropdown > .icon-button {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+.main-nav a,
+.secondary-nav a,
+.dropdown-menu > button,
+.dropdown-menu > a,
+.guide-navigation nav > button {
+  min-height: 44px;
+}
+.url-entry input,
+.url-entry > input,
+.search-box > input,
+.library-filters select {
+  min-height: 44px;
+}
+.quiz-options input {
+  width: 44px;
+  height: 44px;
+}
+.input-tabs > button {
+  min-height: 44px;
 }
