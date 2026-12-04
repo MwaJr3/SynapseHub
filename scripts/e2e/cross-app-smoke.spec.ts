@@ -110,3 +110,143 @@ test('scrollable regions are reachable using the keyboard', async ({ page }) => 
     })),
   ).toEqual([]);
 });
+
+test('FrontPage guest workspace and article reader scroll regions are keyboard reachable', async ({ page }) => {
+  test.skip(process.env.APP_NAME !== 'FrontPage', 'FrontPage route-level scroll audit runs only in the FrontPage matrix job');
+
+  let guestStarted = false;
+  const user = {
+    id: 9001,
+    email: null,
+    display_name: 'A11y guest',
+    is_guest: true,
+    onboarded: true,
+    expires_at: null,
+    previous_visit_at: null,
+  };
+  const prefs = {
+    layout: 'comfortable',
+    category_layouts: {},
+    split_reader: true,
+    refresh_minutes: 0,
+    theme: 'system',
+    reader: { font_size: 18, line_height: 1.7, serif: false, width: 'medium' },
+    digest_window: '24h',
+  };
+  const categories = Array.from({ length: 18 }, (_, index) => ({
+    id: index + 1,
+    name: `Demo category ${index + 1}`,
+    position: index,
+    unread: 1,
+    feed_count: 1,
+  }));
+  const feeds = categories.map((category, index) => ({
+    id: category.id,
+    url: `https://feed-${index + 1}.example.test/rss`,
+    site_url: null,
+    title: `Demo feed ${index + 1}`,
+    original_title: null,
+    custom_title: null,
+    description: null,
+    icon_url: null,
+    format: 'rss',
+    category_id: category.id,
+    status: 'active',
+    error: null,
+    error_kind: null,
+    failure_count: 0,
+    next_retry_at: null,
+    last_fetched_at: null,
+    last_success_at: null,
+    latest_item_at: '2026-12-04T08:00:00Z',
+    unread: 1,
+    total: 1,
+  }));
+  const library = {
+    categories,
+    uncategorized: { unread: 0, feed_count: 0 },
+    feeds,
+    totals: { unread: 1, items: 1, saved: 0, feeds: feeds.length },
+    health: { active: feeds.length, stale: 0, error: 0 },
+    last_updated: '2026-12-04T08:00:00Z',
+  };
+  const item = {
+    id: 1,
+    feed_id: 1,
+    feed_title: feeds[0].title,
+    feed_icon: null,
+    category_id: 1,
+    title: 'A long sample article for scroll accessibility review',
+    url: 'https://example.test/articles/scroll-review',
+    author: 'SynapseHub test fixture',
+    summary: 'A deterministic article used to verify FrontPage keyboard access to nested scroll regions.',
+    image_url: null,
+    published_at: '2026-12-04T08:00:00Z',
+    date_missing: false,
+    has_full_content: true,
+    is_read: false,
+    is_bookmarked: false,
+    bookmarked_at: null,
+    content_html: Array.from({ length: 16 }, (_, index) =>
+      `<h2>Section ${index + 1}</h2><p>Scrollable article text ${index + 1}. Keyboard users need to be able to move focus into this reading region and scroll it without losing their place.</p><pre><code>const section = ${index + 1};\nconsole.log(section);</code></pre><table><tbody><tr><th>Item</th><td>${index + 1}</td></tr></tbody></table>`,
+    ).join(''),
+  };
+
+  // The app's HTTP boundary is stubbed so this test can run in the frontend-only
+  // matrix. It still exercises the real React router, shell, sidebar, list,
+  // reader, keyboard focus, and rendered overflow behaviour in Chromium.
+  await page.route('**/api/**', async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/api/auth/me') {
+      if (!guestStarted) return route.fulfill({ status: 401, json: { detail: 'Not signed in' } });
+      return route.fulfill({ json: { user, prefs } });
+    }
+    if (url.pathname === '/api/auth/guest' && route.request().method() === 'POST') {
+      guestStarted = true;
+      return route.fulfill({ json: { user } });
+    }
+    if (url.pathname === '/api/library') return route.fulfill({ json: library });
+    if (url.pathname === '/api/items/1') return route.fulfill({ json: item });
+    if (url.pathname === '/api/items') return route.fulfill({ json: { items: [item], next_cursor: null, total: 1 } });
+    if (url.pathname === '/api/items/new-count') return route.fulfill({ json: { count: 1 } });
+    return route.fulfill({ json: {} });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try as guest', exact: true }).click();
+  await expect(page).toHaveURL(/\/app$/);
+  const primaryNav = page.getByRole('navigation', { name: 'Primary' });
+  await expect(primaryNav).toBeVisible();
+  await expect(page.locator('.sidebar-scroll')).toBeVisible();
+
+  const firstArticle = page.locator('.item[data-item-id="1"]');
+  await expect(firstArticle).toBeVisible();
+  await firstArticle.click();
+
+  const reader = page.locator('.reader-scroll');
+  await expect(reader).toBeVisible();
+  await expect(reader).toHaveAttribute('tabindex', '0');
+  await expect(reader).toHaveAttribute('aria-label', 'Article content');
+  await reader.focus();
+  await expect.poll(() => reader.evaluate((element) => element === document.activeElement)).toBe(true);
+
+  const scrollMetrics = await reader.evaluate((element) => ({
+    viewport: element.clientHeight,
+    content: element.scrollHeight,
+  }));
+  expect(scrollMetrics.content).toBeGreaterThan(scrollMetrics.viewport);
+  const before = await reader.evaluate((element) => element.scrollTop);
+  await page.keyboard.press('PageDown');
+  await expect.poll(() => reader.evaluate((element) => element.scrollTop)).toBeGreaterThan(before);
+
+  const results = await new AxeBuilder({ page })
+    .withRules(['scrollable-region-focusable'])
+    .analyze();
+  expect(
+    results.violations.map((violation) => ({
+      id: violation.id,
+      help: violation.help,
+      targets: violation.nodes.map((node) => node.target),
+    })),
+  ).toEqual([]);
+});
