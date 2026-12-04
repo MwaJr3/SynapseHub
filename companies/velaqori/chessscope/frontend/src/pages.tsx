@@ -3,7 +3,8 @@ import { GameViewer } from './board/GameViewer';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type Analysis, type GameRow, type User , Mistake, TrainingPlan, openingsApi, type GameOpening } from './api';
 import { classificationTone, formatEval, materialLabel } from './utils';
-import { BlurFade, NumberTicker } from './decor';
+import { NumberTicker } from './decor';
+import { motion, useReducedMotion } from 'motion/react';
 import { downloadText, toCsv } from './export';
 import { Badge, Card, ConfirmButton, EmptyState, ErrorBanner, Loading, StatCard } from './ui';
 
@@ -276,9 +277,8 @@ function AnalysisView({ analysis, pgn, gameId }: { analysis: Analysis; pgn: stri
   );
 }
 
-import { NumberTicker } from './components/ui/number-ticker';
-
 export function InsightsPage() {
+  const reduceMotion = useReducedMotion();
   const [data, setData] = useState<import('./api').Insights | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -293,14 +293,38 @@ export function InsightsPage() {
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Insights</h1>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Games" value={<NumberTicker value={data.games} />} />
-        <StatCard label="White wins" value={<NumberTicker value={data.results.white_wins} />} />
-        <StatCard label="Black wins" value={<NumberTicker value={data.results.black_wins} />} />
-        <StatCard label="Draws" value={<NumberTicker value={data.results.draws} />} />
-        <BlurFade><StatCard label="Games" value={<NumberTicker value={data.games} />} /></BlurFade>
-        <BlurFade><StatCard label="White wins" value={<NumberTicker value={data.results.white_wins} />} /></BlurFade>
-        <BlurFade><StatCard label="Black wins" value={<NumberTicker value={data.results.black_wins} />} /></BlurFade>
-        <BlurFade><StatCard label="Draws" value={<NumberTicker value={data.results.draws} />} /></BlurFade>
+        <motion.div
+          key="Games"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.2, delay: reduceMotion ? 0 : 0 }}
+        >
+          <StatCard label="Games" value={<NumberTicker value={data.games} />} />
+        </motion.div>
+        <motion.div
+          key="White wins"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.2, delay: reduceMotion ? 0 : 0.04 }}
+        >
+          <StatCard label="White wins" value={<NumberTicker value={data.results.white_wins} />} />
+        </motion.div>
+        <motion.div
+          key="Black wins"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.2, delay: reduceMotion ? 0 : 0.08 }}
+        >
+          <StatCard label="Black wins" value={<NumberTicker value={data.results.black_wins} />} />
+        </motion.div>
+        <motion.div
+          key="Draws"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.2, delay: reduceMotion ? 0 : 0.12 }}
+        >
+          <StatCard label="Draws" value={<NumberTicker value={data.results.draws} />} />
+        </motion.div>
       </div>
       <Card title="Openings (from PGN labels)">
         {data.openings.length === 0 ? (

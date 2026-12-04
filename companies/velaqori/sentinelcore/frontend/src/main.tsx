@@ -4,6 +4,7 @@ import App from './App';
 import { OfflineBanner, RequestStatus } from "./decor"
 import './styles.css';
 import './decor/decor.css';
+import '../../../../shared/design-system.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

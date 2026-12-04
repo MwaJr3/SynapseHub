@@ -143,6 +143,17 @@ const detectCssTargets: Detector = ({ filePath, source }) => {
       )
     )
       continue;
+    // SVGs inside a button or link are decorative children, not independent
+    // pointer targets. Assess the ancestor control's declared hit area instead.
+    const terminalCompounds = rule.selector.split(',').map((selector) =>
+      selector.trim().split('>').at(-1)?.trim() ?? '',
+    );
+    if (
+      terminalCompounds.length > 0 &&
+      terminalCompounds.every((part) => part.startsWith('svg'))
+    ) {
+      continue;
+    }
     // Native checkboxes/radios keep a small visual glyph while the wrapping
     // label carries the 44px target; accent-color marks exactly that pattern.
     if (/\binput\b/.test(rule.selector) && /accent-color\s*:/.test(rule.body))

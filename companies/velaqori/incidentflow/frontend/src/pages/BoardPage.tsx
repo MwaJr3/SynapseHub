@@ -37,7 +37,7 @@ export default function BoardPage() {
         Transitions are enforced server-side; closing requires the lead role.
       </div></BlurFade>
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
-        <h3 style={{ margin: 0 }}>Open an incident</h3>
+        <h2 style={{ margin: 0 }}>Open an incident</h2>
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
           <input aria-label="Title" className="input" placeholder="title" value={title} onChange={(e) => setTitle(e.target.value)} style={{ maxWidth: "22rem" }} />
           <select aria-label="Incident severity" className="input" style={{ maxWidth: "10rem" }} value={severity} onChange={(e) => setSeverity(e.target.value)}>

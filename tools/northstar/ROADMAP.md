@@ -1,6 +1,6 @@
 # Northstar continuous delivery roadmap
 
-**Baseline:** `Dev` at `a8910e2dceeb984457359a2fba246f09794f12ad` (2026-12-03)  
+**Baseline:** `Dev` at `98596c944a7c8e95aaa6f4717687e0fd2872f83c` (2026-12-04)  
 **Delivery model:** parallel workstreams with dependency gates; small reviewable PRs; no capability expansion that bypasses correctness, evidence, accessibility, security, or verification.
 
 ## Current baseline and closure checks
@@ -9,7 +9,7 @@
 - Phase 1 reconciliation PR #155 is merged.
 - Phase 1 browser-verification PR #156 is merged; its reported browser suite was 34/34 passing on that PR head.
 - PR #151 is closed without merging; its accepted provenance, catalogue, and quality-gate work was reconciled through #155 and browser follow-up #156. The remaining importer limitation was tracked separately rather than reintroducing stale snapshots.
-- The checked-in repository audit report was generated 2026-11-29 and reports 752 static findings across 32 frontends (30 critical, 43 major, 679 minor). These are source-analysis findings, not all confirmed runtime defects; regenerate after remediation before treating the counts as current.
+- The generated repository audit report for 2026-12-04 covers 32 frontends and 690 source files with 662 findings: 0 critical, 0 major and 662 minor. Confidence is 0 high, 645 medium and 17 low. The 644 spacing-token items remain a visual-consistency backlog; 17 scroll-region items are low-confidence review cues; one Company Platform heading item is a composition-dependent static false positive (the shared Section renders an h2). See `docs/UX_ENGINE_REPO_AUDIT_TRIAGE.md`.
 - Deployment status checks on the 2026-11-28 `Dev` head include unrelated Vercel deployment failures and pending deployments. Keep deployment health separate from Northstar quality gates and investigate each failing project independently.
 
 Phase 1 is considered closed only when the 76-video manifest and actual files pass the repository's checksum test, the current audit report is regenerated, the superseded PR #151 is reconciled, and all required Northstar CI jobs are green. The video manifest alone is not sufficient proof of CI or deployment health.
@@ -134,7 +134,57 @@ Follow-up work is tracked in [PR #184](https://github.com/MwaJr3/SynapseHub/pull
 - Root dependency audit still reports four high/critical advisories across cross-spawn, React Router, and ws. Resolve through patched compatible versions and a regenerated lockfile; do not lower the audit threshold.
 - The complete generated audit artifact must be committed/refreshed after the latest remediation changes. The summary-only update in this branch is provisional and does not satisfy the detailed audit freshness gate.
 
-- Additional high-confidence form-label findings were addressed across AssetWatch, IncidentFlow, NetScope, PhishLens, SecureCode Workbench, ThreatIntel Desk, and CyberAware Lab using explicit accessible names. The scanner must confirm the count reduction; do not infer it from source edits alone.
+- Added explicit accessible names to form controls in AssetWatch, IncidentFlow, NetScope, PhishLens, SecureCode Workbench, ThreatIntel Desk, CyberAware Lab and HashSight; the refreshed scan reports no remaining FORM-LABEL findings.
+- Corrected the heading hierarchy issues exposed by the newly comprehensive scan across CyberAware Lab, SimulationPage, AssetWatch, HashSight, IncidentFlow, NetScope, PhishLens, SecureCode Workbench and ThreatIntel Desk. The final scan reports no critical, major or high-confidence defect-class findings.
 - Same-repository PR CI now refreshes and publishes the generated audit report and compatible root lockfile only after the respective strict checks pass; fork PRs do not receive write permissions. Pushes are rebased/retried to avoid concurrent generated-file updates racing each other.
 
 Phase 5 remains in progress until the refreshed report, critical/high-confidence remediation, responsive/browser suites, and manual keyboard/screen-reader checks are evidenced. Phase 6 remains open until supply-chain, release, clean-install, and security checks are green.
+
+
+## Design-system and release-readiness continuation — 2026-12-04
+
+The design and adoption work is carried on branch `design/system-motion-phase5-phase6`, based on the latest `Dev` head after PR #184 merged. This work does not introduce new Northstar product capabilities.
+
+### Product design and adoption
+- Added `docs/design/UI_UX_DESIGN_STANDARDS.md` with an evidence-led design-thinking loop, NN/g usability review checklist, WCAG 2.2 AA rules, Core Web Vitals targets, motion constraints, browser evidence requirements and an open-source library/licence policy.
+- Added a shared interaction layer in `companies/shared/design-system.css` and adopted it across all 27 company-product frontends. Portfolio/challenge, Company Platform, WorkNiche and Vocal Separator use equivalent entry points/local copies because they have isolated build roots.
+- The shared layer leaves each product's palette, information hierarchy and component geometry under product ownership. It applies visible keyboard focus, restrained feedback transitions, optional initial/hover movement and reduced-motion overrides.
+- ChessScope uses its existing MIT Motion for React dependency for a small staggered Insights reveal. The motion duration becomes zero when reduced motion is requested. No paid Motion+ resources were introduced.
+- The selected policy prefers existing Tailwind foundations, Radix primitives for complex interactive controls, shadcn/ui source patterns, Motion (MIT), Lucide (ISC) and Tabler (MIT). Libraries are not added wholesale to all apps; package/version, licence and bundle impact must be checked before app-specific adoption.
+
+### Defect and CI remediation
+- ChessScope's duplicate `NumberTicker` import and repeated Insights metrics were removed. Its promotion chooser now manages initial focus, Escape, keyboard wrapping and focus restoration; a regression test was added.
+- TenantCore's browser test selects the Acme demo identity. Its browser job now starts isolated PostgreSQL and Redis services, creates the restricted runtime role, migrates and seeds fictional demo tenants, starts the API, waits for readiness and executes the real tenant workflows.
+- TranscriptWise's three focus-outline removals were removed, global focus-visible feedback was added, and compact control hit areas were raised to 44px where appropriate. The scanner-reported HashSight verdict selector now has a programmatic name.
+- The Northstar CSS target-size detector no longer treats SVG icons inside a button/link as separate touch targets. A regression fixture verifies this.
+- The repository scan test dynamically discovers all product frontends under `companies/*/*/frontend/src` or `web/src`, and explicitly includes the challenge collection. This prevents a static list from omitting new app directories.
+- The cross-app browser smoke suite now checks 320px, 768px and 1280px reflow, reduced-motion settings, keyboard focus visibility and serious/critical axe issues, in addition to boot/content/exception checks.
+
+### Phase 5 acceptance still required
+- Regenerate and review the detailed audit report and matching triage ledger from the branch's new dynamic repository scan.
+- Resolve or record each remaining critical/high-confidence finding with product owner, evidence, reason and revisit date; no rule-wide suppressions.
+- Verify representative journeys in keyboard-only and reduced-motion modes, at the recorded viewports. Run screen-reader checks on critical flows and record the assistive technology/version; automation does not replace this.
+- Review screenshot changes only after intentional UI updates; no baseline is accepted until the visual diff is inspected.
+- Confirm all cross-app smoke and detailed browser jobs are green on the final PR head.
+
+### Phase 6 acceptance still required
+- Verify Northstar CLI argument validation, path containment, installer rollback, hooks and subprocess boundaries with the full unit/regression suite.
+- Verify clean consumer install, Node 20/22 compatibility and the 512-file performance budget on CI.
+- Run dependency security audits and license checks at the root and product-workspace levels; commit only tested patched lockfiles. Never lower audit thresholds to obtain a green check.
+- Confirm MIT release metadata, changelog, compatibility matrix, internal-only distribution, semantic tag procedure and rollback instructions. Windows/macOS remain explicitly unverified unless separate CI runs are added.
+- Mark Phase 6 complete only after every gate has a successful run against the final release candidate and all remaining platform limitations are explicitly accepted by maintainers.
+
+**Status at branch creation:** implementation is in progress; no test or release is yet claimed successful. Phase 5 and Phase 6 remain open until the acceptance evidence above is attached to the final PR/release commit.
+
+
+## Latest verification — 2026-12-04 (PR #185)
+
+The latest checked branch head at the time of this update is under PR #185. Evidence observed:
+- Northstar quality gate: all 8 jobs pass, including strict repository scan/report freshness, unit/component/detector tests, typecheck, lint, production build, high-severity dependency audit, and Node 20/22 clean-install/performance.
+- Connected SynapseHub workspace: backend, web and mobile jobs pass. Mobile lockfile now resolves all websocket packages to patched ws 7.5.14 / 8.23.1; `npm audit --audit-level=high` reports zero vulnerabilities and Expo Android/iOS exports pass.
+- Root Playwright browser suite: latest revision is still running at last observation; earlier revision passed its root e2e including scrollability checks.
+- Cross-app smoke: 3 of 20 matrix jobs have passed at last observation; remaining jobs queued/running with no failures reported on the latest revision yet.
+- Detailed company Playwright suite: running at last observation; no completed results yet on latest revision.
+- External Vercel deployment status contexts remain blocked by the platform's build-rate limits. These checks are not application test failures, but there is no deployment-success evidence on this branch.
+
+Phase 5 remains open until all 20 cross-app smoke jobs and all detailed company browser jobs are green, the low-confidence scroll cues and 644 token-spacing review items are appropriately addressed or accepted with owners, and representative manual keyboard/screen-reader review is documented. Phase 6 automated Node/security/build/mobile checks are green on the observed head, but release is not closed until final-head CI completes, platform limitations are accepted, and release/tag approval is recorded. Windows/macOS CI remains unverified.

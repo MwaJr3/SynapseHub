@@ -20,7 +20,7 @@ export default function ScansPage() {
         your own approved tooling. Target count, port count and run time are bounded.
       </div>
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
-        <h3 style={{ margin: 0 }}>Run scan (simulated demo adapter)</h3>
+        <h2 style={{ margin: 0 }}>Run scan (simulated demo adapter)</h2>
         <div style={{ display: "flex", gap: "0.75rem" }}>
           <input aria-label="Allowlisted target" className="input" placeholder="allowlisted target" value={target} onChange={(e) => setTarget(e.target.value)} />
           <button aria-describedby="scans-assetwatch-1-hint" className="btn" disabled={!target.trim()} onClick={async () => {

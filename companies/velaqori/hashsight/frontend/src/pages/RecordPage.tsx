@@ -35,7 +35,7 @@ export default function RecordPage() {
       <div className="notice">{rec.disclaimer}</div>
       {VERDICT_MEANING[rec.combined_verdict] && <p className="hint">What this verdict means: {VERDICT_MEANING[rec.combined_verdict]}</p>}
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>Digests</h3>
+        <h2 style={{ marginTop: 0 }}>Digests</h2>
         <p style={{ fontFamily: "monospace", wordBreak: "break-all", margin: "0.25rem 0" }}>SHA-256: {rec.sha256}</p>
         <p style={{ fontFamily: "monospace", wordBreak: "break-all", margin: "0.25rem 0" }}>SHA-1: {rec.sha1}</p>
         <p style={{ fontFamily: "monospace", wordBreak: "break-all", margin: "0.25rem 0" }}>MD5: {rec.md5}</p>

@@ -81,7 +81,7 @@ export default function IndicatorsPage() {
       )}
       {open && (
         <div className="card" style={{ display: "grid", gap: "0.65rem" }}>
-          <h3 style={{ margin: 0 }}>{open.value}</h3>
+          <h2 style={{ margin: 0 }}>{open.value}</h2>
           <p style={{ margin: 0, fontSize: "0.88rem" }}>{open.framing}</p>
           <label style={{ fontSize: "0.9rem" }}>
             Triage:{" "}

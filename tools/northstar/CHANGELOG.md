@@ -6,6 +6,26 @@ All notable changes to the Northstar UX Engine. Format follows
 
 ## [Unreleased]
 
+### Changed
+- Repository scan coverage now discovers all company frontend packages dynamically and includes the challenge collection, preventing newly added interfaces from being silently omitted.
+- Touch-target CSS analysis ignores decorative SVG descendants inside actionable controls; the parent button/link remains the assessed target.
+- Repository CI regenerates and publishes the detailed UX audit report from the tested PR head, and verifies the committed report is current.
+
+### Fixed
+- Removed ChessScope's duplicate `NumberTicker` import and duplicate Insights metrics, and replaced mount-time promotion auto-focus with keyboard-managed dialog focus and focus restoration.
+- TenantCore browser CI now provisions disposable PostgreSQL and Redis services, runs migrations and fictional demo seeding, starts its API, and runs actual multi-tenant browser workflows.
+- TranscriptWise focus outlines and compact control hit areas were corrected; HashSight's scan verdict filter now has an accessible name.
+
+### Added
+- A shared, product-neutral interaction stylesheet for visible focus, short feedback transitions, restrained entrance/hover motion, and reduced-motion support, adopted by all 27 company product frontends, the portfolio/challenge collection, Company Platform, WorkNiche, and Vocal Separator.
+- Motion for React is used in ChessScope Insights with a reduced-motion-aware staggered reveal. No Motion+ paid assets are used.
+- Mobile security: patched nested websocket dependencies to ws 7.5.14 / 8.23.1, verified zero high-severity npm audit findings, and exported Android and iOS Expo bundles in CI.
+- The 2026-12-04 strict repository audit now covers all 32 frontends / 690 source files and reports 662 minor review findings, with zero critical, major or high-confidence findings.
+- Expanded scroll-region keyboard reachability checks across company initial routes, root portfolio and Vocal Separator, plus TranscriptWise home/review/guide/study journeys.
+- Corrected page-section heading levels surfaced by dynamic scanning, and added a composed-page explanation for the remaining Company Platform section-heading static cue.
+- A repository UI/UX standards guide documents design thinking, usability heuristics, open-source library/licence policy, motion constraints, accessibility and performance acceptance.
+
+
 ### Added
 - `northstar add decor|magicui|cult-ui <name…> <srcDir>` copies decorative components into an app. The magicui set is an optional, vendored (MIT) subset: blur-fade, number-ticker, marquee, border-beam, shine-border, animated-shiny-text, magic-card, scroll-progress, dot-pattern, with their Tailwind 4 keyframes. A second optional set vendors six MIT cult-ui components (texture-card, shadow-card, direction-aware-tabs, bg-animate-button, edge-blur, expandable). The dependency-free `packages/decor` kit stays the default.
 

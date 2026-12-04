@@ -6,6 +6,7 @@ import '@fontsource-variable/jetbrains-mono';
 import './styles/index.css';
 import './styles/portfolio.css';
 import './styles/apps.css';
+import '../companies/shared/design-system.css';
 
 import App from './App';
 import { OfflineBanner, RequestStatus } from './components/decor';

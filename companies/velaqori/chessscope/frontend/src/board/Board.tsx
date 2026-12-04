@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Square } from 'chess.js';
 import {
   boardFromFen,
@@ -42,7 +42,19 @@ export function Board({ fen, orientation = 'w', interactive = true, lastMove, ma
   const [focusSq, setFocusSq] = useState<Square>(orientation === 'w' ? 'e2' : 'e7');
   const [promo, setPromo] = useState<{ from: Square; to: Square } | null>(null);
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const promoFirstRef = useRef<HTMLButtonElement | null>(null);
+  const promoCancelRef = useRef<HTMLButtonElement | null>(null);
+  const promoReturnFocusRef = useRef<HTMLButtonElement | null>(null);
   const [status, setStatus] = useState('');
+
+  useEffect(() => {
+    if (promo) {
+      promoFirstRef.current?.focus();
+    } else if (promoReturnFocusRef.current?.isConnected) {
+      promoReturnFocusRef.current.focus();
+      promoReturnFocusRef.current = null;
+    }
+  }, [promo]);
 
   const targets = useMemo(() => (selected ? legalTargets(fen, selected) : []), [fen, selected]);
   const targetSet = new Set(targets.map((t) => t.to));
@@ -63,6 +75,7 @@ export function Board({ fen, orientation = 'w', interactive = true, lastMove, ma
     if (selected && targetSet.has(sq)) {
       const t = targets.find((x) => x.to === sq);
       if (t?.promotion) {
+        promoReturnFocusRef.current = refs.current[selected] ?? null;
         setPromo({ from: selected, to: sq });
         setStatus('Choose a promotion piece');
         return;
@@ -148,12 +161,34 @@ export function Board({ fen, orientation = 'w', interactive = true, lastMove, ma
         })}
       </div>
       {promo ? (
-        <div role="dialog" aria-label="Choose promotion piece" className="mt-2 flex gap-2">
+        <div
+          role="dialog"
+          aria-label="Choose promotion piece"
+          aria-modal="true"
+          className="mt-2 flex gap-2"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              setPromo(null);
+              setSelected(null);
+              setStatus('Promotion cancelled');
+              return;
+            }
+            if (e.key === 'Tab' && e.shiftKey && document.activeElement === promoFirstRef.current) {
+              e.preventDefault();
+              promoCancelRef.current?.focus();
+            } else if (e.key === 'Tab' && !e.shiftKey && document.activeElement === promoCancelRef.current) {
+              e.preventDefault();
+              promoFirstRef.current?.focus();
+            }
+          }}
+        >
           {(['q', 'r', 'b', 'n'] as Promo[]).map((p, idx) => (
             <button
               key={p}
+              ref={idx === 0 ? promoFirstRef : undefined}
+              type="button"
               className="btn-ghost"
-              autoFocus={idx === 0}
               onClick={() => {
                 const m = promo;
                 setPromo(null);
@@ -164,7 +199,7 @@ export function Board({ fen, orientation = 'w', interactive = true, lastMove, ma
               {PIECE_NAMES[p]}
             </button>
           ))}
-          <button className="btn-ghost" onClick={() => setPromo(null)}>
+          <button ref={promoCancelRef} type="button" className="btn-ghost" onClick={() => setPromo(null)}>
             Cancel
           </button>
         </div>

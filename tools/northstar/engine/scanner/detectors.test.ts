@@ -49,6 +49,14 @@ describe('static UX scanner', () => {
     expect(ruleIds(css)).toContain('A11Y-TARGET-01');
   });
 
+  it('measures the button hit area rather than its decorative svg icon', () => {
+    const icon = scan(
+      '.tab > button > svg { width: 14px; height: 14px; }',
+      'src/sample/styles.css',
+    );
+    expect(ruleIds(icon)).not.toContain('A11Y-TARGET-01');
+  });
+
   it('exempts native accent-colour radios/checkboxes whose label is the target', () => {
     const nativeRadio = scan(
       [
