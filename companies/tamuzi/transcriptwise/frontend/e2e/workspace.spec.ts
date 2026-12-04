@@ -30,6 +30,19 @@ async function noOverflow(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow).toBeLessThanOrEqual(0)
 }
+async function assertScrollableRegionsFocusable(page: Page) {
+  const report = await new AxeBuilder({ page })
+    .withRules(['scrollable-region-focusable'])
+    .analyze();
+  expect(
+    report.violations,
+    JSON.stringify(report.violations.map((violation) => ({
+      id: violation.id,
+      targets: violation.nodes.map((node) => node.target),
+    }))),
+  ).toEqual([]);
+}
+
 async function settleVisualTransitions(page: Page) {
   await page.waitForFunction(() =>
     Array.from(document.querySelectorAll('.dx-reveal')).every(
@@ -307,6 +320,7 @@ test('keyboard access and automated accessibility checks cover light and dark ho
 }, info) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'What will you learn today?' })).toBeVisible()
+  await assertScrollableRegionsFocusable(page)
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   for (const theme of ['Light', 'Dark']) {
@@ -334,6 +348,7 @@ test('keyboard access and automated accessibility checks cover light and dark ho
   await page.getByRole('button', { name: 'Review transcript', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Review your transcript' })).toBeVisible()
   await settleVisualTransitions(page)
+  await assertScrollableRegionsFocusable(page)
   let report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(
     report.violations,
@@ -341,6 +356,7 @@ test('keyboard access and automated accessibility checks cover light and dark ho
   ).toEqual([])
   await page.getByRole('button', { name: 'Create learning guide' }).click()
   await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible()
+  await assertScrollableRegionsFocusable(page)
   for (const theme of ['Light', 'Dark']) {
     await page.getByLabel('Change color theme').click()
     await page.getByRole('button', { name: theme, exact: true }).click()
@@ -363,6 +379,7 @@ test('keyboard access and automated accessibility checks cover light and dark ho
         })
       }
       await settleVisualTransitions(page)
+      await assertScrollableRegionsFocusable(page)
       report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
       expect(
         report.violations,
