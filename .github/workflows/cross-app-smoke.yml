@@ -67,8 +67,9 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: |
-            package-lock.json
-            ${{ matrix.app_dir }}/package-lock.json
+            companies/package-lock.json
+            company-platform/package-lock.json
+            workniche/package-lock.json
 
       - name: Install repository browser and accessibility tooling
         run: npm ci
@@ -80,10 +81,6 @@ jobs:
       - name: Install standalone Next.js application
         if: ${{ matrix.framework == 'next' }}
         run: npm ci --prefix "$GITHUB_WORKSPACE/${{ matrix.app_dir }}"
-
-      - name: Install Next.js-compatible TypeScript
-        if: ${{ matrix.name == 'WorkNiche' }}
-        run: npm install --no-save --package-lock=false typescript@^6
 
       - name: Prepare isolated Next.js demo database
         if: ${{ matrix.framework == 'next' }}
