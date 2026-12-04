@@ -43,7 +43,7 @@ export default function IndicatorsPage() {
       </div></BlurFade>
       <div style={{ display: "flex", gap: "0.75rem" }}>
         <input aria-label="Search value" className="input" placeholder="search value" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input" style={{ maxWidth: "14rem" }} value={triage} onChange={(e) => setTriage(e.target.value)}>
+        <select aria-label="Filter by triage state" className="input" style={{ maxWidth: "14rem" }} value={triage} onChange={(e) => setTriage(e.target.value)}>
           <option value="">all triage states</option>
           <option>unreviewed</option><option>suspicious</option><option>confirmed-malicious</option>
           <option>false-positive</option><option>accepted-risk</option>
