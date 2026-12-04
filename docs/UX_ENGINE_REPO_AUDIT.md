@@ -1,8 +1,8 @@
 # UX engine repository audit
 
-Generated 2026-11-29 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
+Generated 2026-12-03 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
 
-Scope: **32 frontends**, **670 source files**, **752 findings**.
+Scope: **32 frontends**, **670 source files**, **726 findings**.
 
 ## Method and limitations
 
@@ -33,7 +33,7 @@ Scope: **32 frontends**, **670 source files**, **752 findings**.
 | companies/tamuzi/reachlearn | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/tamuzi/teachcraft | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/tamuzi/tessera | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| companies/tamuzi/transcriptwise | 30 | 29 | 21 | 581 | 0 | 30 | 593 | 8 |
+| companies/tamuzi/transcriptwise | 30 | 3 | 21 | 581 | 0 | 4 | 593 | 8 |
 | companies/tamuzi/tutorspring | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/assetwatch | 15 | 0 | 3 | 2 | 0 | 3 | 2 | 0 |
 | companies/velaqori/chessscope | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
