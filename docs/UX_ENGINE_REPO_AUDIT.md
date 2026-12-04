@@ -2,7 +2,7 @@
 
 Generated 2026-12-04 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
 
-Scope: **32 frontends**, **690 source files**, **675 findings**.
+Scope: **32 frontends**, **690 source files**, **662 findings**.
 
 ## Method and limitations
 
@@ -24,7 +24,7 @@ Scope: **32 frontends**, **690 source files**, **675 findings**.
 | Vocal separator web app | 14 | 0 | 0 | 76 | 0 | 0 | 75 | 1 |
 | companies/tamuzi/campusflow | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/tamuzi/classconnect | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| companies/tamuzi/cyberaware-lab | 12 | 0 | 0 | 2 | 0 | 0 | 2 | 0 |
+| companies/tamuzi/cyberaware-lab | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/tamuzi/eduaccess | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/tamuzi/learnbridge | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/tamuzi/learnpulse | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -35,20 +35,20 @@ Scope: **32 frontends**, **690 source files**, **675 findings**.
 | companies/tamuzi/tessera | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/tamuzi/transcriptwise | 30 | 0 | 0 | 577 | 0 | 0 | 569 | 8 |
 | companies/tamuzi/tutorspring | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| companies/velaqori/assetwatch | 15 | 0 | 0 | 2 | 0 | 0 | 2 | 0 |
+| companies/velaqori/assetwatch | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/chessscope | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/circuitlab-calc | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/dependsecure | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/fileguard | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/frontpage | 36 | 0 | 0 | 8 | 0 | 0 | 0 | 8 |
-| companies/velaqori/hashsight | 15 | 0 | 0 | 2 | 0 | 0 | 2 | 0 |
-| companies/velaqori/incidentflow | 13 | 0 | 0 | 2 | 0 | 0 | 2 | 0 |
-| companies/velaqori/netscope | 12 | 0 | 0 | 2 | 0 | 0 | 2 | 0 |
-| companies/velaqori/phishlens | 14 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| companies/velaqori/securecode-workbench | 13 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| companies/velaqori/hashsight | 15 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| companies/velaqori/incidentflow | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| companies/velaqori/netscope | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| companies/velaqori/phishlens | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| companies/velaqori/securecode-workbench | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/sentinelcore | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/sentinellog | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| companies/velaqori/threatintel-desk | 12 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| companies/velaqori/threatintel-desk | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
 ## Portfolio website
 
@@ -173,12 +173,9 @@ No findings — every static detector passed.
 
 ## companies/tamuzi/cyberaware-lab
 
-Root: `companies/tamuzi/cyberaware-lab/frontend/src` — 2 findings.
+Root: `companies/tamuzi/cyberaware-lab/frontend/src` — 0 findings.
 
-| # | Severity | Conf. | Rule | Location | Evidence |
-| --- | --- | --- | --- | --- | --- |
-| 1 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/tamuzi/cyberaware-lab/frontend/src/pages/InstructorPage.tsx:37` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
-| 2 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/tamuzi/cyberaware-lab/frontend/src/pages/SimulationPage.tsx:78` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
+No findings — every static detector passed.
 
 ## companies/tamuzi/eduaccess
 
@@ -820,12 +817,9 @@ No findings — every static detector passed.
 
 ## companies/velaqori/assetwatch
 
-Root: `companies/velaqori/assetwatch/frontend/src` — 2 findings.
+Root: `companies/velaqori/assetwatch/frontend/src` — 0 findings.
 
-| # | Severity | Conf. | Rule | Location | Evidence |
-| --- | --- | --- | --- | --- | --- |
-| 1 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/assetwatch/frontend/src/pages/AssetsPage.tsx:27` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
-| 2 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/assetwatch/frontend/src/pages/ScansPage.tsx:23` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
+No findings — every static detector passed.
 
 ## companies/velaqori/chessscope
 
@@ -868,46 +862,33 @@ Root: `companies/velaqori/frontpage/frontend/src` — 8 findings.
 
 ## companies/velaqori/hashsight
 
-Root: `companies/velaqori/hashsight/frontend/src` — 2 findings.
+Root: `companies/velaqori/hashsight/frontend/src` — 0 findings.
 
-| # | Severity | Conf. | Rule | Location | Evidence |
-| --- | --- | --- | --- | --- | --- |
-| 1 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/hashsight/frontend/src/pages/CasesPage.tsx:37` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
-| 2 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/hashsight/frontend/src/pages/RecordPage.tsx:38` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
+No findings — every static detector passed.
 
 ## companies/velaqori/incidentflow
 
-Root: `companies/velaqori/incidentflow/frontend/src` — 2 findings.
+Root: `companies/velaqori/incidentflow/frontend/src` — 0 findings.
 
-| # | Severity | Conf. | Rule | Location | Evidence |
-| --- | --- | --- | --- | --- | --- |
-| 1 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/incidentflow/frontend/src/pages/BoardPage.tsx:40` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
-| 2 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/incidentflow/frontend/src/pages/IncidentPage.tsx:31` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
+No findings — every static detector passed.
 
 ## companies/velaqori/netscope
 
-Root: `companies/velaqori/netscope/frontend/src` — 2 findings.
+Root: `companies/velaqori/netscope/frontend/src` — 0 findings.
 
-| # | Severity | Conf. | Rule | Location | Evidence |
-| --- | --- | --- | --- | --- | --- |
-| 1 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/netscope/frontend/src/pages/CapturePage.tsx:34` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
-| 2 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/netscope/frontend/src/pages/CapturesPage.tsx:36` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
+No findings — every static detector passed.
 
 ## companies/velaqori/phishlens
 
-Root: `companies/velaqori/phishlens/frontend/src` — 1 findings.
+Root: `companies/velaqori/phishlens/frontend/src` — 0 findings.
 
-| # | Severity | Conf. | Rule | Location | Evidence |
-| --- | --- | --- | --- | --- | --- |
-| 1 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/phishlens/frontend/src/pages/MessagePage.tsx:36` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
+No findings — every static detector passed.
 
 ## companies/velaqori/securecode-workbench
 
-Root: `companies/velaqori/securecode-workbench/frontend/src` — 1 findings.
+Root: `companies/velaqori/securecode-workbench/frontend/src` — 0 findings.
 
-| # | Severity | Conf. | Rule | Location | Evidence |
-| --- | --- | --- | --- | --- | --- |
-| 1 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/securecode-workbench/frontend/src/pages/ProjectsPage.tsx:26` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
+No findings — every static detector passed.
 
 ## companies/velaqori/sentinelcore
 
@@ -923,11 +904,9 @@ No findings — every static detector passed.
 
 ## companies/velaqori/threatintel-desk
 
-Root: `companies/velaqori/threatintel-desk/frontend/src` — 1 findings.
+Root: `companies/velaqori/threatintel-desk/frontend/src` — 0 findings.
 
-| # | Severity | Conf. | Rule | Location | Evidence |
-| --- | --- | --- | --- | --- | --- |
-| 1 | minor | medium | A11Y-HEADING-01 (P62/P41) | `companies/velaqori/threatintel-desk/frontend/src/pages/IndicatorsPage.tsx:84` | Heading level jumps from h1 to h3; insert the missing level or restructure the outline (per-file analysis — verify the composed page). |
+No findings — every static detector passed.
 
 ## Triage decisions and deferred findings
 
@@ -1015,8 +994,6 @@ Root: `companies/velaqori/threatintel-desk/frontend/src` — 1 findings.
 | Vocal separator web app | `vocal-separator/web/src/styles.css:1652` | 18px |
 | Vocal separator web app | `vocal-separator/web/src/styles.css:1703` | 18px |
 | Vocal separator web app | `vocal-separator/web/src/styles.css:1725` | 18px |
-| companies/tamuzi/cyberaware-lab | `companies/tamuzi/cyberaware-lab/frontend/src/pages/InstructorPage.tsx:37` | px |
-| companies/tamuzi/cyberaware-lab | `companies/tamuzi/cyberaware-lab/frontend/src/pages/SimulationPage.tsx:78` | px |
 | companies/tamuzi/transcriptwise | `companies/tamuzi/transcriptwise/frontend/src/styles.css:156` | 10px |
 | companies/tamuzi/transcriptwise | `companies/tamuzi/transcriptwise/frontend/src/styles.css:206` | 7px |
 | companies/tamuzi/transcriptwise | `companies/tamuzi/transcriptwise/frontend/src/styles.css:216` | 9px |
@@ -1594,8 +1571,6 @@ Root: `companies/velaqori/threatintel-desk/frontend/src` — 1 findings.
 | companies/tamuzi/transcriptwise | `companies/tamuzi/transcriptwise/frontend/src/styles.css:7543` | 5px |
 | companies/tamuzi/transcriptwise | `companies/tamuzi/transcriptwise/frontend/src/styles.css:7574` | 7px |
 | companies/tamuzi/transcriptwise | `companies/tamuzi/transcriptwise/frontend/src/styles.css:7689` | 45px |
-| companies/velaqori/assetwatch | `companies/velaqori/assetwatch/frontend/src/pages/AssetsPage.tsx:27` | px |
-| companies/velaqori/assetwatch | `companies/velaqori/assetwatch/frontend/src/pages/ScansPage.tsx:23` | px |
 | companies/velaqori/frontpage | `companies/velaqori/frontpage/frontend/src/styles/app.css:65` | px |
 | companies/velaqori/frontpage | `companies/velaqori/frontpage/frontend/src/styles/app.css:104` | px |
 | companies/velaqori/frontpage | `companies/velaqori/frontpage/frontend/src/styles/app.css:114` | px |
@@ -1604,15 +1579,6 @@ Root: `companies/velaqori/threatintel-desk/frontend/src` — 1 findings.
 | companies/velaqori/frontpage | `companies/velaqori/frontpage/frontend/src/styles/app.css:252` | px |
 | companies/velaqori/frontpage | `companies/velaqori/frontpage/frontend/src/styles/app.css:255` | px |
 | companies/velaqori/frontpage | `companies/velaqori/frontpage/frontend/src/styles/app.css:331` | px |
-| companies/velaqori/hashsight | `companies/velaqori/hashsight/frontend/src/pages/CasesPage.tsx:37` | px |
-| companies/velaqori/hashsight | `companies/velaqori/hashsight/frontend/src/pages/RecordPage.tsx:38` | px |
-| companies/velaqori/incidentflow | `companies/velaqori/incidentflow/frontend/src/pages/BoardPage.tsx:40` | px |
-| companies/velaqori/incidentflow | `companies/velaqori/incidentflow/frontend/src/pages/IncidentPage.tsx:31` | px |
-| companies/velaqori/netscope | `companies/velaqori/netscope/frontend/src/pages/CapturePage.tsx:34` | px |
-| companies/velaqori/netscope | `companies/velaqori/netscope/frontend/src/pages/CapturesPage.tsx:36` | px |
-| companies/velaqori/phishlens | `companies/velaqori/phishlens/frontend/src/pages/MessagePage.tsx:36` | px |
-| companies/velaqori/securecode-workbench | `companies/velaqori/securecode-workbench/frontend/src/pages/ProjectsPage.tsx:26` | px |
-| companies/velaqori/threatintel-desk | `companies/velaqori/threatintel-desk/frontend/src/pages/IndicatorsPage.tsx:84` | px |
 
 ## Remediation contract
 
