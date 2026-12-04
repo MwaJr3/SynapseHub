@@ -121,7 +121,14 @@ jobs:
             exit 0
           fi
           git commit -m "docs(ux): regenerate repository audit report"
-          git push origin "HEAD:$TARGET_BRANCH"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$TARGET_BRANCH"
+            if git push origin "HEAD:$TARGET_BRANCH"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
 
       - name: Audit report is up to date
         run: git diff --exit-code --ignore-matching-lines='^Generated ' docs/UX_ENGINE_REPO_AUDIT.md
@@ -190,7 +197,14 @@ jobs:
             exit 0
           fi
           git commit -m "chore(deps): remediate compatible npm advisories"
-          git push origin "HEAD:$TARGET_BRANCH"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$TARGET_BRANCH"
+            if git push origin "HEAD:$TARGET_BRANCH"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
 
       - name: Verify Northstar release contract
         run: node --test tools/northstar/test/release-readiness.test.mjs
