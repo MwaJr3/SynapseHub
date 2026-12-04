@@ -97,7 +97,7 @@ test('Vocal Separator processing report JSON is keyboard scrollable', async ({ p
     return route.fulfill({ json: {} });
   });
 
-  await page.goto(VOCAL_URL, { waitUntil: 'domcontentloaded' });
+  await page.goto('http://localhost:4174/', { waitUntil: 'domcontentloaded' });
   const disclosure = page.getByText('View raw processing report', { exact: true });
   await expect(disclosure).toBeVisible({ timeout: 15_000 });
   await disclosure.click();
