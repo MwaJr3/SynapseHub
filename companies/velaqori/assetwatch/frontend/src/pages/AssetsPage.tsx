@@ -24,7 +24,7 @@ export default function AssetsPage() {
     <div style={{ display: "grid", gap: "1rem" }}>
       <h1>Asset inventory</h1>
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
-        <h3 style={{ margin: 0 }}>Register asset</h3>
+        <h2 style={{ margin: 0 }}>Register asset</h2>
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
           <input aria-label="Hostname or IP (must be authorized)" className="input" placeholder="hostname or IP (must be authorized)" value={hostname} onChange={(e) => setHostname(e.target.value)} />
           <input aria-label="Owner team" className="input" placeholder="owner team" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} style={{ maxWidth: "12rem" }} />
