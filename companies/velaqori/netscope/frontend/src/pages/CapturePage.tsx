@@ -31,7 +31,7 @@ export default function CapturePage() {
       <div className="notice">{rec.disclaimer}</div>
       {rec.status === "failed" && <p role="alert" style={{ color: "#9b2226" }}>{rec.error}</p>}
       <div className="card" style={{ display: "grid", gap: "0.5rem" }}>
-        <h3 style={{ margin: 0 }}>Summary</h3>
+        <h2 style={{ margin: 0 }}>Summary</h2>
         <p style={{ margin: 0 }}>Packets: <strong>{String(s.packets ?? 0)}</strong> · Bytes: <strong>{String(s.bytes_total ?? 0)}</strong> · Malformed: {String(s.malformed_packets ?? 0)}</p>
         <div>
           <h4>Protocol distribution</h4>
