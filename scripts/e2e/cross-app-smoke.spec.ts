@@ -188,7 +188,7 @@ test('FrontPage guest workspace and article reader scroll regions are keyboard r
     is_bookmarked: false,
     bookmarked_at: null,
     content_html: Array.from({ length: 16 }, (_, index) =>
-      `<h2>Section ${index + 1}</h2><p>Scrollable article text ${index + 1}. Keyboard users need to be able to move focus into this reading region and scroll it without losing their place.</p><pre><code>const section = ${index + 1};\nconsole.log(section);</code></pre><table><tbody><tr><th>Item</th><td>${index + 1}</td></tr></tbody></table>`,
+      `<h2>Section ${index + 1}</h2><p>Scrollable article text ${index + 1}. Keyboard users need to be able to move focus into this reading region and scroll it without losing their place.</p><blockquote>Long-form quoted content remains part of the semantic reading order.</blockquote><pre><code>const section = ${index + 1};\n// ${'A'.repeat(180)}\nconsole.log(section);</code></pre><table><tbody><tr><th>Item</th><td>${index + 1}</td><td>${'Wide data cell '.repeat(30)}</td></tr></tbody></table>`,
     ).join(''),
   };
 
@@ -248,6 +248,20 @@ test('FrontPage guest workspace and article reader scroll regions are keyboard r
   const before = await reader.evaluate((element) => element.scrollTop);
   await page.keyboard.press('PageDown');
   await expect.poll(() => reader.evaluate((element) => element.scrollTop)).toBeGreaterThan(before);
+
+  const code = page.getByLabel('Scrollable code block', { exact: true }).first();
+  await expect(code).toHaveAttribute('tabindex', '0');
+  const codeBefore = await code.evaluate((element) => element.scrollLeft);
+  await code.focus();
+  await page.keyboard.press('End');
+  await expect.poll(() => code.evaluate((element) => element.scrollLeft)).toBeGreaterThan(codeBefore);
+
+  const articleTable = page.getByLabel('Scrollable article table', { exact: true }).first();
+  await expect(articleTable).toHaveAttribute('tabindex', '0');
+  const tableBefore = await articleTable.evaluate((element) => element.scrollLeft);
+  await articleTable.focus();
+  await page.keyboard.press('End');
+  await expect.poll(() => articleTable.evaluate((element) => element.scrollLeft)).toBeGreaterThan(tableBefore);
 
   const paletteLauncher = page.getByRole('button', { name: 'Open command palette' });
   await paletteLauncher.click();
