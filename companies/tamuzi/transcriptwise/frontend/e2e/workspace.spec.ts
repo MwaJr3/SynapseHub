@@ -371,3 +371,17 @@ test('keyboard access and automated accessibility checks cover light and dark ho
     }
   }
 })
+
+
+test('keyboard focus indicators and compact controls meet accessible sizing', async ({ page }) => {
+  await page.goto('/new?method=paste');
+  await page.keyboard.press('Tab');
+  const transcript = page.getByLabel('Transcript text', { exact: true });
+  await transcript.focus();
+  await expect.poll(() => transcript.evaluate((element) => getComputedStyle(element).outlineWidth)).toBe('2px');
+
+  const iconButton = page.locator('.icon-button').first();
+  if (await iconButton.count()) {
+    await expect.poll(() => iconButton.evaluate((element) => getComputedStyle(element).minHeight)).toBe('44px');
+  }
+});
