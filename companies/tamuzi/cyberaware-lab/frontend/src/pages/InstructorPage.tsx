@@ -62,7 +62,7 @@ export default function InstructorPage() {
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
         <h3 style={{ margin: 0 }}>Groups &amp; assignments</h3>
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-          <label htmlFor="new-group-name">New group name</label>
+          <label htmlFor="gname">New group name</label>
           <input aria-label="New group name" className="input" placeholder="new group name" id="gname" style={{ maxWidth: "16rem" }} />
           <button className="btn secondary" onClick={async () => {
             const el = document.getElementById("gname") as HTMLInputElement
