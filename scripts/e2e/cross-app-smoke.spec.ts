@@ -173,7 +173,7 @@ test('FrontPage guest workspace and article reader scroll regions are keyboard r
   const item = {
     id: 1,
     feed_id: 1,
-    feed_title: feeds[0].title,
+    feed_title: 'Demo feed 1',
     feed_icon: null,
     category_id: 1,
     title: 'A long sample article for scroll accessibility review',
