@@ -89,8 +89,12 @@ jobs:
   scan:
     name: UX scan and audit report
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -103,6 +107,21 @@ jobs:
 
       - name: UX engine repository scan (strict)
         run: npm run ux:scan -- --strict
+
+      - name: Commit regenerated audit report to same-repository PR
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/UX_ENGINE_REPO_AUDIT.md
+          if git diff --cached --quiet; then
+            echo "Audit report is already current"
+            exit 0
+          fi
+          git commit -m "docs(ux): regenerate repository audit report"
+          git push origin "HEAD:$TARGET_BRANCH"
 
       - name: Audit report is up to date
         run: git diff --exit-code --ignore-matching-lines='^Generated ' docs/UX_ENGINE_REPO_AUDIT.md
