@@ -19,6 +19,10 @@ All notable changes to the Northstar UX Engine. Format follows
 ### Added
 - A shared, product-neutral interaction stylesheet for visible focus, short feedback transitions, restrained entrance/hover motion, and reduced-motion support, adopted by all 27 company product frontends, the portfolio/challenge collection, Company Platform, WorkNiche, and Vocal Separator.
 - Motion for React is used in ChessScope Insights with a reduced-motion-aware staggered reveal. No Motion+ paid assets are used.
+- Mobile security: patched nested websocket dependencies to ws 7.5.14 / 8.23.1, verified zero high-severity npm audit findings, and exported Android and iOS Expo bundles in CI.
+- The 2026-12-04 strict repository audit now covers all 32 frontends / 690 source files and reports 662 minor review findings, with zero critical, major or high-confidence findings.
+- Expanded scroll-region keyboard reachability checks across company initial routes, root portfolio and Vocal Separator, plus TranscriptWise home/review/guide/study journeys.
+- Corrected page-section heading levels surfaced by dynamic scanning, and added a composed-page explanation for the remaining Company Platform section-heading static cue.
 - A repository UI/UX standards guide documents design thinking, usability heuristics, open-source library/licence policy, motion constraints, accessibility and performance acceptance.
 
 
