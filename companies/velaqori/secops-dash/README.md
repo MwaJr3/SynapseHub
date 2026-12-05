@@ -45,7 +45,7 @@ with documented heuristics, role-based analyst workspaces, report exports.
 
 ## Capstone dashboard (`/api/capstone`, UI in `frontend/`)
 Composes sibling tools through **explicit CLI/JSON contracts** (subprocess, argv list, no shell, bounded time/output) —
-no cross-project imports. Modules: `secretscan`, `loginsense`, `hostwatch`, `headercheck`.
+no cross-project imports. Modules: `hashcheck`, `secretscan`, `loginsense`, `hostwatch`, `headercheck`. HashCheck verifies a selected directory against an operator-supplied trusted manifest; the manifest is never created or replaced automatically.
 - **Nothing runs until you press Run**: modules are disabled and scopes unauthorised by default; scopes must sit under
   `allowed_roots` (symlink/`..` escapes rejected) and outside `excluded_paths`.
 - **Failed != clean**: statuses `clean | findings | partial | failed | cancelled | unavailable | skipped`. Only a
