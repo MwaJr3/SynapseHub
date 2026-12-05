@@ -6,6 +6,66 @@ All notable changes to the Northstar UX Engine. Format follows
 
 ## [Unreleased]
 
+### Changed
+- Repository scan coverage now discovers all company frontend packages dynamically and includes the challenge collection, preventing newly added interfaces from being silently omitted.
+- Touch-target CSS analysis ignores decorative SVG descendants inside actionable controls; the parent button/link remains the assessed target.
+- Repository CI regenerates and publishes the detailed UX audit report from the tested PR head, and verifies the committed report is current.
+
+### Fixed
+- Removed ChessScope's duplicate `NumberTicker` import and duplicate Insights metrics, and replaced mount-time promotion auto-focus with keyboard-managed dialog focus and focus restoration.
+- TenantCore browser CI now provisions disposable PostgreSQL and Redis services, runs migrations and fictional demo seeding, starts its API, and runs actual multi-tenant browser workflows.
+- TranscriptWise focus outlines and compact control hit areas were corrected; HashSight's scan verdict filter now has an accessible name.
+
+### Added
+- A shared, product-neutral interaction stylesheet for visible focus, short feedback transitions, restrained entrance/hover motion, and reduced-motion support, adopted by all 27 company product frontends, the portfolio/challenge collection, Company Platform, WorkNiche, and Vocal Separator.
+- Motion for React is used in ChessScope Insights with a reduced-motion-aware staggered reveal. No Motion+ paid assets are used.
+- Mobile security: patched nested websocket dependencies to ws 7.5.14 / 8.23.1, verified zero high-severity npm audit findings, and exported Android and iOS Expo bundles in CI.
+- The 2026-12-04 strict repository audit now covers all 32 frontends / 690 source files and reports 662 minor review findings, with zero critical, major or high-confidence findings.
+- Expanded scroll-region keyboard reachability checks across company initial routes, root portfolio and Vocal Separator, plus TranscriptWise home/review/guide/study journeys.
+- Corrected page-section heading levels surfaced by dynamic scanning, and added a composed-page explanation for the remaining Company Platform section-heading static cue.
+- A repository UI/UX standards guide documents design thinking, usability heuristics, open-source library/licence policy, motion constraints, accessibility and performance acceptance.
+
+
+### Added
+- `northstar add decor|magicui|cult-ui <name…> <srcDir>` copies decorative components into an app. The magicui set is an optional, vendored (MIT) subset: blur-fade, number-ticker, marquee, border-beam, shine-border, animated-shiny-text, magic-card, scroll-progress, dot-pattern, with their Tailwind 4 keyframes. A second optional set vendors six MIT cult-ui components (texture-card, shadow-card, direction-aware-tabs, bg-animate-button, edge-blur, expandable). The dependency-free `packages/decor` kit stays the default.
+
+### Added
+- Five rules from a second pass over the videos and the shared screenshots: `icon-button-unnamed` (P66), `toast-no-live-region` (P40), `draggable-no-keyboard` (P19), `meta-description-missing` and `og-metadata-missing` (X16). 53 rules in total.
+
+## [1.1.0] — 2026-11-20
+
+### Added
+
+- **Pattern knowledge.** All 76 write-ups (426 insights, do/don't lists) are carried in
+  `engine/patternKnowledge.ts` and attached to every engine pattern.
+- **Four checks:** `tabindex-positive` (P46), `image-without-dimensions` (X01),
+  `input-type-generic` (X05), `click-on-non-interactive` (X13), plus `otp-autocomplete`
+  (P60), `password-autocomplete` (P57), `transition-all` (P09), `linear-easing` (P21) and
+  `accordion-without-expanded` (P62), then eight from the video series: `invalid-on-load`,
+  `invalid-without-description` (P24), `switch-without-checked` (P41),
+  `validate-on-every-keystroke` (P50), `truncated-bar-axis` (P08), `file-input-accept` (P56),
+  `progress-without-value` (P28), `dark-pure-black` (P73), `paste-blocked` (P57),
+  `zindex-without-position` (P44), `ai-cliche-copy` (X14) and `gradient-opposed-hues` (X15).
+  48 rules in total.
+- **`northstar page`** — measures a URL or HTML file in a real browser at 320/768/1280px
+  (optional Playwright; honest "Not measured", exit 3, when unavailable).
+- **Advisory PostToolUse hook** that audits each edited file; never blocks.
+- **`ux-designer` agent**; `/ux-design` now delegates to it and adds users and
+  assumptions, a textual wireframe, component specification, responsive behaviour,
+  acceptance criteria and pattern citations.
+- `/ux-audit` accepts source, URL/file and screenshots, labelling evidence as
+  source, measured or visual.
+- `PATTERNS.md` is generated (`patterns --markdown`) and tested for drift.
+
+### Changed
+
+- `numeric-cells` ignores formatted dates; `pagination-not-in-url` no longer matches CSS class names like `page-content` and accepts hash/history state.
+- `small-target` reads the project's stylesheets, so a class such as `.icon-button { padding: 7px }` is no longer reported as unpadded; `nav-missing-current` accepts `aria-pressed`/`aria-selected`/`role=tab` as state.
+- Source findings are labelled "Found in source" in the report, not "Measured".
+- **Unified numbering.** CLI patterns are `P01`–`P76`, matching the engine's `P1`–`P76`;
+  Northstar-only checks are `X01`–`X13`; each keeps a `legacyId` to its 1.0.x number.
+  Rule, skill and README references were remapped.
+
 ### Added
 
 - `fixed-width-container` check (P66): a hard pixel width at or above 360px that

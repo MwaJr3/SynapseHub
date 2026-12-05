@@ -1,11 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, type User } from './api';
 import { ErrorBanner, Field, Loading } from './ui';
-import { GamesPage, InsightsPage, SettingsPage, TrainingPage } from './pages';
+import { TacticsPage } from './learn/TacticsPage';
+import { StrategyPage } from './learn/StrategyPage';
+import { EndgamesPage } from './learn/EndgamesPage';
+import { OpeningsPage } from './openings/OpeningsPage';
+import { BoardPage, GamesPage, InsightsPage, SettingsPage, TrainingPage } from './pages';
 
-type Route = 'games' | 'training' | 'insights' | 'settings';
+type Route = 'board' | 'openings' | 'endgames' | 'strategy' | 'tactics' | 'games' | 'training' | 'insights' | 'settings';
 
 const NAV: { id: Route; label: string }[] = [
+  { id: 'board', label: 'Board' },
+  { id: 'openings', label: 'Openings' },
+  { id: 'endgames', label: 'Endgames' },
+  { id: 'strategy', label: 'Strategy' },
+  { id: 'tactics', label: 'Tactics' },
   { id: 'games', label: 'Games & analysis' },
   { id: 'training', label: 'Training & improvement' },
   { id: 'insights', label: 'Insights' },
@@ -15,7 +24,7 @@ const NAV: { id: Route; label: string }[] = [
 function useHashRoute(): [Route, (route: Route) => void] {
   const read = (): Route => {
     const hash = window.location.hash.replace('#/', '') as Route;
-    return NAV.some((n) => n.id === hash) ? hash : 'games';
+    return NAV.some((n) => n.id === hash) ? hash : 'board';
   };
   const [route, setRoute] = useState<Route>(read);
   useEffect(() => {
@@ -65,7 +74,7 @@ function AuthScreen({ onSignedIn }: { onSignedIn: (user: User) => void }) {
           <input className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         <Field label="Password (min 8 characters)">
-          <input className="input" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input className="input" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         {mode === 'register' ? (
           <Field label="Display name">
@@ -140,6 +149,11 @@ export default function App() {
         </div>
       </aside>
       <main className="flex-1 space-y-4 p-4 md:p-6">
+        {route === 'board' ? <BoardPage /> : null}
+        {route === 'openings' ? <OpeningsPage /> : null}
+        {route === 'endgames' ? <EndgamesPage /> : null}
+        {route === 'strategy' ? <StrategyPage /> : null}
+        {route === 'tactics' ? <TacticsPage /> : null}
         {route === 'games' ? <GamesPage /> : null}
         {route === 'training' ? <TrainingPage /> : null}
         {route === 'insights' ? <InsightsPage /> : null}

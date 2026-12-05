@@ -390,7 +390,7 @@ const placeholderContrast = {
 /** Rule 7 — an input with no accessible name. */
 const unlabelledInput = {
   id: 'unlabelled-input',
-  pattern: 'P51',
+  pattern: 'X05',
   severity: 'P1',
   confidence: 'medium',
   aggregate: 'file',
@@ -418,7 +418,7 @@ const unlabelledInput = {
 /** Rule 8 — native `confirm()` for a destructive or consequential action. */
 const nativeConfirm = {
   id: 'native-confirm',
-  pattern: 'P48',
+  pattern: 'P11',
   severity: 'P2',
   confidence: 'high',
   title: 'Consequential action uses the browser’s blocking confirm()',
@@ -463,7 +463,7 @@ const nativeAlert = {
 /** Rule 10 — a page-level load that only says "Loading…". */
 const bareLoading = {
   id: 'bare-loading',
-  pattern: 'P54',
+  pattern: 'P28',
   severity: 'P2',
   confidence: 'high',
   title: 'Loading state is bare text with no status semantics or shape',
@@ -497,7 +497,7 @@ const bareLoading = {
 /** Rule 11 — motion with no reduced-motion escape. */
 const noReducedMotion = {
   id: 'no-reduced-motion',
-  pattern: 'P21',
+  pattern: 'P09',
   severity: 'P2',
   confidence: 'high',
   title: 'Motion declared without a prefers-reduced-motion escape',
@@ -594,6 +594,8 @@ const numericCells = {
       const classList = match[1] ?? match[2] ?? '';
       const body = match[3];
       if (!/toLocaleString|toFixed|\.length\}|%<\/|count\b|amount|total/i.test(body)) continue;
+      // A formatted date or time is text that happens to contain digits, not a number to compare.
+      if (/new Date\(|formatDate|formatTime|formatTimestamp|toLocale(?:Date|Time)String|\bdate\b|\btime(?:stamp)?\b/i.test(body)) continue;
       // `td-num` is this repository's documented numeric-cell class; the engine
       // cannot read the stylesheet from here, so the convention is named instead.
       if (/tabular-nums|text-right|td-num|num-cell/.test(classList)) continue;
@@ -615,16 +617,16 @@ const paginationNotInUrl = {
   fix: 'Read and write the page from the URL (`useSearchParams`, or the hash the router already owns) so the view is addressable.',
   check(file, text) {
     if (!is(file, 'jsx')) return [];
-    if (!/useState[^\n]*\bpage\b|setPage\b/.test(text)) return [];
+    if (!/useState[^\n]*(?<![-\w."'])\bpage\b(?![-\w"'])|setPage\b/.test(text)) return [];
     // The page number has to come from the address bar somehow. Either the file
     // reads the URL itself (search params, a hash router), or it calls the
     // repository's `usePageParam` hook, whose job is exactly that — the hook reads
     // `useSearchParams` and writes `?page=`. Anything else means the number is
     // living in component state and will be lost on reload.
-    if (/useSearchParams|URLSearchParams|location\.hash|location\.search|\busePageParam\b/.test(text)) {
+    if (/useSearchParams|URLSearchParams|location\.hash|location\.search|pageFromHash|history\.(?:push|replace)State|\busePageParam\b/.test(text)) {
       return [];
     }
-    const index = text.search(/useState[^\n]*\bpage\b|setPage\b/);
+    const index = text.search(/useState[^\n]*(?<![-\w."'])\bpage\b(?![-\w"'])|setPage\b/);
     return [finding(paginationNotInUrl, file, text, index)];
   },
 };
@@ -742,6 +744,9 @@ const navMissingCurrent = {
     if (!is(file, 'jsx')) return [];
     if (!/<nav\b/.test(text)) return [];
     if (/aria-current/.test(text)) return [];
+    // In-page tab/segmented controls that expose their state another way (aria-pressed,
+    // aria-selected, role=tab) already tell assistive tech which one is active.
+    if (/aria-pressed|aria-selected|role\s*=\s*["']tab["']/.test(text)) return [];
     // React Router's NavLink sets aria-current="page" itself when active, and a
     // project that wraps it (CurrentNavLink, ActiveLink) moves the marking one
     // level out. Both are the component owning the state, not the page losing it.
@@ -755,7 +760,7 @@ const navMissingCurrent = {
 /** Rule 21 — an image with no alternative text. */
 const imageWithoutAlt = {
   id: 'image-without-alt',
-  pattern: 'P15',
+  pattern: 'X01',
   severity: 'P1',
   confidence: 'high',
   aggregate: 'file',
@@ -777,7 +782,7 @@ const imageWithoutAlt = {
 /** Rule 22 — a link that goes nowhere. */
 const placeholderLink = {
   id: 'placeholder-link',
-  pattern: 'P51',
+  pattern: 'X02',
   severity: 'P2',
   confidence: 'high',
   aggregate: 'file',
@@ -831,7 +836,7 @@ const swallowedError = {
 /** Rule 24 — a button inside a form that will submit it by accident. */
 const accidentalSubmit = {
   id: 'accidental-submit',
-  pattern: 'P51',
+  pattern: 'X05',
   severity: 'P2',
   confidence: 'medium',
   aggregate: 'file',
@@ -865,7 +870,7 @@ const accidentalSubmit = {
 /** Rule 25 — a new tab opened without `rel="noopener"`. */
 const targetBlank = {
   id: 'target-blank-noopener',
-  pattern: 'P17',
+  pattern: 'X02',
   severity: 'P3',
   confidence: 'high',
   aggregate: 'file',
@@ -887,7 +892,7 @@ const targetBlank = {
 /** Rule 26 — a control that is sized below the 24px minimum target. */
 const smallTarget = {
   id: 'small-target',
-  pattern: 'P42',
+  pattern: 'X03',
   severity: 'P3',
   confidence: 'low',
   aggregate: 'file',
@@ -900,6 +905,8 @@ const smallTarget = {
     const out = [];
     for (const match of text.matchAll(/<button\b[^>]*className=(?:"([^"]*)"|\{`([^`]*)`\})[^>]*>\s*<[A-Za-z][^>]*\/>\s*<\/button>/g)) {
       const classList = match[1] ?? match[2] ?? '';
+      // A class the project's own stylesheet gives padding or a size is not "unpadded".
+      if (file.sizedClasses && classList.split(/\s+/).some((name) => file.sizedClasses.has(name))) continue;
       if (/\b(p-1|p-2|p-3|px-2|px-3|w-6|w-7|h-6|h-7|w-8|h-8|size-)/.test(classList)) continue;
       out.push(finding(smallTarget, file, text, match.index, { detail: classList.slice(0, 80) }));
     }
@@ -910,7 +917,7 @@ const smallTarget = {
 /** Rule 27 — a container wider than a small phone that cannot shrink. */
 const fixedWidthContainer = {
   id: 'fixed-width-container',
-  pattern: 'P66',
+  pattern: 'X09',
   severity: 'P2',
   confidence: 'medium',
   aggregate: 'file',
@@ -943,6 +950,665 @@ const fixedWidthContainer = {
   },
 };
 
+/** Rule 28 — a positive tabindex that reorders the page's focus sequence. */
+const tabindexPositive = {
+  id: 'tabindex-positive',
+  pattern: 'P46',
+  severity: 'P2',
+  confidence: 'high',
+  aggregate: 'file',
+  title: 'Positive tabindex overrides the natural focus order',
+  why:
+    'WCAG 2.4.3. A `tabindex` above 0 jumps the element ahead of everything in DOM order, so Tab moves around the page unpredictably — and every later element added to the page has to be numbered around it.',
+  fix: 'Use `tabindex="0"` to make an element focusable in its natural place, `-1` for programmatic focus only, and fix the DOM order instead of numbering it.',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const out = [];
+    for (const match of text.matchAll(/\btab[iI]ndex\s*=\s*(?:\{\s*)?["']?\s*([1-9]\d*)\b/g)) {
+      out.push(finding(tabindexPositive, file, text, match.index, { detail: `tabindex=${match[1]}` }));
+    }
+    return out;
+  },
+};
+
+/** Rule 29 — an image with no declared size, which lets the layout jump when it loads. */
+const imageWithoutDimensions = {
+  id: 'image-without-dimensions',
+  pattern: 'X01',
+  severity: 'P3',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'Image declares no width and height, so the layout can shift when it loads',
+  why:
+    'Without dimensions the browser reserves no space, then pushes the content below the image down when it arrives (layout shift). The reader loses their place, and a tap can land on whatever moved under it.',
+  fix: 'Add `width` and `height` attributes (the browser derives the aspect ratio from them), or give the image a sized container or an `aspect-ratio`.',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const out = [];
+    for (const { index, element } of tags(text, 'img')) {
+      if (/\bwidth\s*=/.test(element) && /\bheight\s*=/.test(element)) continue;
+      // A sized Tailwind box, an aspect ratio or an inline size reserves the space too.
+      if (/\bsize-/.test(element)) continue;
+      if (/\bw-[^\s"'`}]+/.test(element) && /\bh-[^\s"'`}]+/.test(element)) continue;
+      if (/\baspect-|aspect-?ratio/i.test(element)) continue;
+      if (/\bstyle\s*=/.test(element) && /width/.test(element) && /height/.test(element)) continue;
+      out.push(finding(imageWithoutDimensions, file, text, index, { detail: (element.match(/src\s*=\s*(?:"[^"]*"|'[^']*'|\{[^}]*\})/) ?? [element.slice(0, 60)])[0] }));
+    }
+    return out;
+  },
+};
+
+/**
+ * Rule 30 — a plain text input whose own name says it is an email, phone or URL.
+ * Only the field's name, id and autocomplete are read: a placeholder that says
+ * "Search by email" is not a declaration of what the field holds.
+ */
+const inputTypeGeneric = {
+  id: 'input-type-generic',
+  pattern: 'X05',
+  severity: 'P3',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'Input is a plain text field although its name says email, phone or URL',
+  why:
+    'The input type chooses the mobile keyboard and the browser\'s built-in validation. A plain text field makes people hunt for the @ or the digits, and skips format checking that costs nothing.',
+  fix: 'Use `type="email"`, `type="tel"` or `type="url"` (and the matching `autocomplete`), keeping the label and server-side validation as they are.',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const out = [];
+    for (const { index, element } of tags(text, 'input')) {
+      const type = element.match(/\btype\s*=\s*(?:"([^"]*)"|'([^']*)')/);
+      if (/\btype\s*=\s*\{/.test(element)) continue; // dynamic type — cannot be judged from source
+      const declared = type ? (type[1] ?? type[2]).toLowerCase() : 'text';
+      if (declared !== 'text') continue;
+      if (/\binput[mM]ode\s*=/.test(element)) continue; // the keyboard was chosen another way
+      const identity = [element.match(/\b(?:name|id|autoComplete|autocomplete)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{["'`]([^"'`]*)["'`]\})/g) ?? []]
+        .flat()
+        .join(' ');
+      let kind = null;
+      // `_` and digits are word characters, so \b would miss `contact_email`; these
+      // patterns treat anything that is not a letter as a boundary instead.
+      if (/e-?mail/i.test(identity)) kind = 'email';
+      else if (/(?:^|[^a-z])(?:tel|mobile)(?:[^a-z]|$)|phone/i.test(identity)) kind = 'tel';
+      else if (/(?:^|[^a-z])url(?:[^a-z]|$)|website/i.test(identity)) kind = 'url';
+      if (!kind) continue;
+      out.push(finding(inputTypeGeneric, file, text, index, { detail: `looks like type="${kind}"` }));
+    }
+    return out;
+  },
+};
+
+/** Rule 31 — a click handler on an element that is not a control. */
+const clickOnNonInteractive = {
+  id: 'click-on-non-interactive',
+  pattern: 'X13',
+  severity: 'P2',
+  confidence: 'medium',
+  aggregate: 'line',
+  title: 'Click handler on an element that cannot be reached or operated by keyboard',
+  why:
+    'A `<div onClick>` is not in the tab order, has no role, and does not respond to Enter or Space. Keyboard and screen-reader users cannot use it, and it is announced as plain text. (WCAG 2.1.1, 4.1.2)',
+  fix: 'Use a real `<button>` (or `<a href>` for navigation). If the element must stay a `div`, it needs `role`, `tabIndex={0}` and an Enter/Space handler — which is a button with extra steps.',
+  check(file, text) {
+    if (!is(file, 'jsx')) return [];
+    const out = [];
+    for (const name of ['div', 'span', 'li', 'td', 'p', 'section', 'article', 'img', 'h1', 'h2', 'h3']) {
+      for (const { index, element } of tags(text, name)) {
+        if (!/\bonClick\s*=/.test(element)) continue;
+        if (/\brole\s*=/.test(element) || /\btab[iI]ndex\s*=/.test(element)) continue;
+        if (/\bonKey(?:Down|Up|Press)\s*=/.test(element)) continue;
+        if (/aria-hidden/.test(element)) continue;
+        // Swallowing a click so it does not reach a parent is not an action.
+        if (/onClick\s*=\s*\{[^}]*stopPropagation/.test(element)) continue;
+        // A dimmed backdrop that dismisses on click is conventional when Escape also closes.
+        if (/class(?:Name)?\s*=\s*[^>]*(?:backdrop|overlay|scrim)/i.test(element)) continue;
+        out.push(finding(clickOnNonInteractive, file, text, index, { detail: `<${name} onClick>` }));
+      }
+    }
+    return out;
+  },
+};
+
+const attr = (element, name) => {
+  const m = element.match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|\\{\\s*["'\`]([^"'\`]*)["'\`]\\s*\\})`, 'i'));
+  return m ? (m[1] ?? m[2] ?? m[3] ?? '') : null;
+};
+
+/** Rule 32 — a one-time-code field that does not ask the platform to fill it. */
+const otpAutocomplete = {
+  id: 'otp-autocomplete',
+  pattern: 'P60',
+  severity: 'P2',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'Verification-code field lacks autocomplete="one-time-code"',
+  why:
+    'Without `autocomplete="one-time-code"` the phone cannot offer the code from the SMS or authenticator it just received, so the person switches apps, memorises six digits and types them — the step where most sign-ins are abandoned.',
+  fix: 'Add `autocomplete="one-time-code"` and `inputMode="numeric"` to the field (or to the first box of a split input), and let paste fill every box.',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const out = [];
+    for (const { index, element } of tags(text, 'input')) {
+      const identity = ['name', 'id', 'aria-label', 'placeholder', 'autocomplete']
+        .map((n) => attr(element, n) ?? '').join(' ');
+      if (!/(?:^|[^a-z])(?:otp|2fa|mfa|totp)(?:[^a-z]|$)|verification[\s_-]?code|security[\s_-]?code|one[\s_-]?time|passcode|sms[\s_-]?code/i.test(identity)) continue;
+      if (/one-time-code/i.test(element)) continue;
+      out.push(finding(otpAutocomplete, file, text, index, { detail: `<input ${(attr(element, 'name') ?? attr(element, 'id') ?? 'code')}> has no autocomplete="one-time-code"` }));
+    }
+    return out;
+  },
+};
+
+/** Rule 33 — a password field that tells the password manager nothing. */
+const passwordAutocomplete = {
+  id: 'password-autocomplete',
+  pattern: 'P57',
+  severity: 'P2',
+  confidence: 'high',
+  aggregate: 'file',
+  title: 'Password field has no autocomplete hint',
+  why:
+    'Without `autocomplete="current-password"` or `"new-password"` password managers guess — they offer to save the wrong thing, fail to fill, or never suggest a strong password on sign-up.',
+  fix: 'Use `autocomplete="current-password"` on sign-in and `"new-password"` on sign-up and change-password, and do not block paste.',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const out = [];
+    for (const { index, element } of tags(text, 'input')) {
+      if (!/\btype\s*=\s*(?:\{\s*)?["']password["']/i.test(element)) continue;
+      if (/\bautoComplete\s*=|\bautocomplete\s*=|\{\s*\.\.\./i.test(element)) continue;
+      out.push(finding(passwordAutocomplete, file, text, index, { detail: '<input type="password"> with no autocomplete' }));
+    }
+    return out;
+  },
+};
+
+/** Rule 34 — `transition: all`, which animates properties nobody meant to animate. */
+const transitionAll = {
+  id: 'transition-all',
+  pattern: 'P09',
+  severity: 'P3',
+  confidence: 'high',
+  aggregate: 'file',
+  title: '`transition: all` animates properties nobody chose',
+  why:
+    'It also animates layout properties (width, height, margin), forcing layout on every frame, and it turns a later change to any property — a colour token, a theme switch — into an unintended animation.',
+  fix: 'List the properties: `transition: opacity 150ms ease-out, transform 150ms ease-out`. In Tailwind use `transition-colors`, `transition-opacity` or `transition-transform` instead of `transition-all`.',
+  check(file, text) {
+    if (!is(file, 'css', 'jsx', 'html')) return [];
+    const out = [];
+    const pattern = is(file, 'css')
+      ? /\btransition(?:-property)?\s*:\s*all\b/g
+      : /\btransition(?:-property)?\s*:\s*['"]?all\b|\btransition-all\b/g;
+    for (const match of text.matchAll(pattern)) {
+      out.push(finding(transitionAll, file, text, match.index, { detail: match[0] }));
+    }
+    return out;
+  },
+};
+
+/** Rule 35 — linear easing on a transition, which reads as mechanical. */
+const linearEasing = {
+  id: 'linear-easing',
+  pattern: 'P21',
+  severity: 'P3',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'UI transition uses `linear` easing',
+  why:
+    'Nothing physical moves at constant speed. A linear transition starts and stops abruptly and feels mechanical; entrances should decelerate (ease-out) and exits accelerate (ease-in).',
+  fix: 'Use an ease-out curve for entrances (`cubic-bezier(0.16, 1, 0.3, 1)` or `ease-out`) and ease-in for exits. Keep `linear` for progress bars, spinners and looping animations only.',
+  check(file, text) {
+    if (!is(file, 'css', 'jsx', 'html')) return [];
+    const out = [];
+    for (const match of text.matchAll(/\btransition(?:-timing-function)?\s*:\s*[^;}\n]*\blinear\b/g)) {
+      out.push(finding(linearEasing, file, text, match.index, { detail: match[0].trim() }));
+    }
+    for (const match of text.matchAll(/\bease-linear\b/g)) {
+      const around = text.slice(Math.max(0, match.index - 80), match.index + 40);
+      if (/\btransition|duration-/.test(around)) out.push(finding(linearEasing, file, text, match.index, { detail: 'ease-linear' }));
+    }
+    return out;
+  },
+};
+
+/** Rule 36 — an accordion with no expanded state exposed. */
+const accordionWithoutExpanded = {
+  id: 'accordion-without-expanded',
+  pattern: 'P62',
+  severity: 'P2',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'Accordion toggles content but never exposes its expanded state',
+  why:
+    'A screen reader announces a plain button with no sign that it opens or closes anything, or whether it is open now. The trigger needs `aria-expanded`; a native `<details>` provides this for free.',
+  fix: 'Use `<details>/<summary>`, or give the trigger `aria-expanded={open}` and `aria-controls` pointing at the panel.',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const match = /\b(?:accordion|collapsible|disclosure)\b/i.exec(text);
+    if (!match) return [];
+    if (/aria-expanded|<details\b|<summary\b|<Accordion\b|<Collapsible\b|<Disclosure\b/.test(text)) return [];
+    if (!/<button\b|onClick/.test(text)) return [];
+    return [finding(accordionWithoutExpanded, file, text, match.index, { detail: `"${match[0]}" but no aria-expanded or <details> in this file` })];
+  },
+};
+
+/** Rule 37 — `:invalid` styled on load, so the field is red before anyone has typed. */
+const invalidOnLoad = {
+  id: 'invalid-on-load',
+  pattern: 'P24',
+  severity: 'P3',
+  confidence: 'high',
+  aggregate: 'file',
+  title: 'Field styled with `:invalid`, which fires before the person has typed',
+  why:
+    'An empty required field matches `:invalid` the moment the page loads, so the form opens covered in red. `:user-invalid` waits until the person has interacted with the field.',
+  fix: 'Use `:user-invalid` (with a `.touched`/`[data-touched]` fallback for older browsers), or validate on blur.',
+  check(file, text) {
+    if (!is(file, 'css')) return [];
+    const out = [];
+    for (const match of text.matchAll(/:invalid\b(?!-)/g)) {
+      const before = text.slice(Math.max(0, match.index - 12), match.index);
+      if (/user-$/.test(before)) continue;
+      const rest = text.slice(match.index, match.index + 200);
+      if (!/\{/.test(rest)) continue;
+      out.push(finding(invalidOnLoad, file, text, match.index, { detail: snippetAt(text, match.index, 80) }));
+    }
+    return out;
+  },
+};
+
+/** Rule 38 — a switch that never says whether it is on. */
+const switchWithoutChecked = {
+  id: 'switch-without-checked',
+  pattern: 'P41',
+  severity: 'P2',
+  confidence: 'high',
+  aggregate: 'file',
+  title: 'Toggle switch does not expose its on/off state',
+  why:
+    'A `role="switch"` without `aria-checked` is announced as a bare "switch" — a screen-reader user cannot tell whether the setting is on. The colour of the rail is the only signal, and it is invisible to them.',
+  fix: 'Add `aria-checked={on}` to every `role="switch"`, or use `<input type="checkbox" role="switch">`, which reports its own state.',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const out = [];
+    for (const match of text.matchAll(/<(?!input\b)[A-Za-z][\w.]*\b[^>]*\brole\s*=\s*["']switch["']/g)) {
+      const end = tagEnd(text, match.index);
+      const element = text.slice(match.index, end === -1 ? match.index + 400 : end + 1);
+      if (/aria-checked|\{\s*\.\.\./.test(element)) continue;
+      out.push(finding(switchWithoutChecked, file, text, match.index, { detail: 'role="switch" with no aria-checked' }));
+    }
+    return out;
+  },
+};
+
+/** Rule 39 — validating on every keystroke. */
+const validateOnEveryKeystroke = {
+  id: 'validate-on-every-keystroke',
+  pattern: 'P50',
+  severity: 'P3',
+  confidence: 'high',
+  aggregate: 'file',
+  title: 'Form validates on every keystroke',
+  why:
+    '`mode: "onChange"` runs validation on each key press, so a person typing "alex" in an email field is told "invalid email" before they have finished. Errors should appear when they leave the field, then update live once shown.',
+  fix: 'Use `mode: "onTouched"` (validate on blur, then on change) or `"onBlur"`; keep the submit-time check as the backstop.',
+  check(file, text) {
+    if (!is(file, 'jsx')) return [];
+    const out = [];
+    for (const match of text.matchAll(/\b(?:mode|validateOn)\s*:\s*['"]onChange['"]|validateOnChange\s*[:=]\s*\{?\s*true/g)) {
+      out.push(finding(validateOnEveryKeystroke, file, text, match.index, { detail: match[0] }));
+    }
+    return out;
+  },
+};
+
+/** Rule 40 — a bar chart whose axis does not start at zero. */
+const truncatedBarAxis = {
+  id: 'truncated-bar-axis',
+  pattern: 'P08',
+  severity: 'P2',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'Bar chart axis starts above zero',
+  why:
+    'Bar length encodes value, so a baseline above zero makes a 5% difference look like a 5× difference. This is the most common way a chart lies without containing a false number.',
+  fix: 'Start the value axis of bar charts at 0. If the differences are too small to see, use a dot or line chart, or show the delta directly.',
+  check(file, text) {
+    if (!is(file, 'jsx')) return [];
+    if (!/<BarChart\b|<Bar\b|type\s*:\s*['"]bar['"]/.test(text)) return [];
+    const out = [];
+    for (const match of text.matchAll(/\bdomain\s*=\s*\{\s*\[\s*(-?\d+(?:\.\d+)?)\s*,|\bbeginAtZero\s*:\s*false|\by\s*:\s*\{[^}]*\bmin\s*:\s*([1-9]\d*(?:\.\d+)?)/g)) {
+      const start = match[1];
+      if (start !== undefined && Number(start) <= 0) continue;
+      out.push(finding(truncatedBarAxis, file, text, match.index, { detail: match[0].replace(/\s+/g, ' ') }));
+    }
+    return out;
+  },
+};
+
+/** Rule 41 — a file input that accepts anything. */
+const fileInputAccept = {
+  id: 'file-input-accept',
+  pattern: 'P56',
+  severity: 'P3',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'File input has no `accept`, so the picker offers every file type',
+  why:
+    'Without `accept` the person can choose a file the app will reject, and only learns after the upload. Filtering the picker removes the error instead of reporting it.',
+  fix: 'Add `accept="image/png,image/jpeg"` (or the real list) and still validate type and size on the server.',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const out = [];
+    for (const { index, element } of tags(text, 'input')) {
+      if (!/\btype\s*=\s*["']file["']/i.test(element)) continue;
+      if (/\baccept\s*=|\{\s*\.\.\./.test(element)) continue;
+      out.push(finding(fileInputAccept, file, text, index, { detail: '<input type="file"> with no accept' }));
+    }
+    return out;
+  },
+};
+
+/** Rule 42 — an invalid field whose message is not tied to it. */
+const invalidWithoutDescription = {
+  id: 'invalid-without-description',
+  pattern: 'P24',
+  severity: 'P2',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: '`aria-invalid` set but the error message is not associated with the field',
+  why:
+    'Marking a field invalid tells a screen reader "something is wrong" but not what. Without `aria-describedby` pointing at the message, the person hears only "invalid entry" and must hunt for the text.',
+  fix: 'Give the error message an `id` and add `aria-describedby="that-id"` to the input (and keep the message text, not just a red border, as the visible signal).',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const out = [];
+    for (const { index, element } of [...tags(text, 'input'), ...tags(text, 'textarea'), ...tags(text, 'select')]) {
+      if (!/\baria-invalid\b/.test(element)) continue;
+      if (/aria-describedby|aria-errormessage|\{\s*\.\.\./.test(element)) continue;
+      out.push(finding(invalidWithoutDescription, file, text, index, { detail: 'aria-invalid without aria-describedby' }));
+    }
+    return out;
+  },
+};
+
+/** Rule 43 — a progress bar with no value for assistive technology. */
+const progressWithoutValue = {
+  id: 'progress-without-value',
+  pattern: 'P28',
+  severity: 'P3',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'Progress bar exposes no value',
+  why:
+    'A `role="progressbar"` with no `aria-valuenow` is announced as "progress bar" with nothing else — the person cannot tell 10% from 90%, so a long task looks stalled.',
+  fix: 'Add `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, or use a native `<progress value max>`. For unknown duration, omit `aria-valuenow` deliberately and add an `aria-label` describing the task.',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const out = [];
+    for (const match of text.matchAll(/<[A-Za-z][\w.]*\b[^>]*\brole\s*=\s*["']progressbar["']/g)) {
+      const end = tagEnd(text, match.index);
+      const element = text.slice(match.index, end === -1 ? match.index + 400 : end + 1);
+      if (/aria-valuenow|\{\s*\.\.\./.test(element)) continue;
+      out.push(finding(progressWithoutValue, file, text, match.index, { detail: 'role="progressbar" with no aria-valuenow' }));
+    }
+    return out;
+  },
+};
+
+/** Rule 44 — pure black behind dark-mode surfaces. */
+const darkPureBlack = {
+  id: 'dark-pure-black',
+  pattern: 'P73',
+  severity: 'P3',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'Dark theme uses pure black as a surface',
+  why:
+    'On #000 there is nowhere darker to go, so shadows and elevation vanish, and white text on pure black vibrates (halation). Dark themes read better on a very dark grey, with lighter greys for raised surfaces.',
+  fix: 'Use a surface around #0f1115–#161b22 and step lighter for each elevation. Keep pure black for video players and true-OLED opt-ins only.',
+  check(file, text) {
+    if (!is(file, 'css', 'jsx', 'html')) return [];
+    const out = [];
+    if (!is(file, 'css')) {
+      for (const match of text.matchAll(/\bdark:bg-(?:black|\[#0{3}(?:0{3})?\])(?![\w/-])/g)) {
+        out.push(finding(darkPureBlack, file, text, match.index, { detail: match[0] }));
+      }
+      return out;
+    }
+    for (const block of text.matchAll(/(?:\.dark\b|\[data-theme=["']?dark["']?\]|prefers-color-scheme:\s*dark)[^{]*\{([\s\S]*?\})/g)) {
+      const body = block[1];
+      const hit = /(?:^|[;{\s])(?:background(?:-color)?|--(?:bg|background|surface)[\w-]*)\s*:\s*(?:#0{3}(?:0{3})?|black)\b/i.exec(body);
+      if (hit) out.push(finding(darkPureBlack, file, text, block.index, { detail: hit[0].trim().replace(/^[;{\s]+/, '') }));
+    }
+    return out;
+  },
+};
+
+/** Rule 45 — a field that refuses paste, which is what password managers do. */
+const pasteBlocked = {
+  id: 'paste-blocked',
+  pattern: 'P57',
+  severity: 'P2',
+  confidence: 'high',
+  aggregate: 'file',
+  title: 'Password or code field blocks paste',
+  why:
+    'Password managers fill and paste. Blocking paste pushes people toward shorter, memorable, reused passwords — the opposite of the security the block was meant to buy.',
+  fix: 'Delete the `onPaste` handler that calls `preventDefault()`. For split code boxes, handle paste by spreading the digits across the boxes instead.',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const out = [];
+    for (const { index, element } of tags(text, 'input')) {
+      const m = /\bonPaste\s*=\s*\{[^}]*preventDefault|\bonpaste\s*=\s*["'][^"']*(?:return\s+false|preventDefault)/i.exec(element);
+      if (!m) continue;
+      out.push(finding(pasteBlocked, file, text, index, { detail: 'onPaste calls preventDefault()' }));
+    }
+    return out;
+  },
+};
+
+/** Rule 46 — z-index on a rule with no positioning, so it does nothing. */
+const zindexWithoutPosition = {
+  id: 'zindex-without-position',
+  pattern: 'P44',
+  severity: 'P3',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: '`z-index` on an element that is not positioned',
+  why:
+    'z-index only applies to positioned elements (and flex or grid children). On a static element the number is ignored, so the stacking bug it was meant to fix stays, and people raise the number instead of finding the cause.',
+  fix: 'Add `position: relative` (or `isolation: isolate` to create a stacking context without positioning), or remove the z-index if the element is a flex/grid child that already stacks.',
+  check(file, text) {
+    if (!is(file, 'css')) return [];
+    const out = [];
+    // A class positioned by one rule and stacked by another (`.card {position:relative}`
+    // + `.card:has(.open) {z-index:25}`) is fine: the number is applied to a positioned box.
+    const positioned = new Set();
+    for (const rule of text.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+      if (!/(?:^|[;\s])position\s*:\s*(?:relative|absolute|fixed|sticky)/.test(rule[2])) continue;
+      for (const m of rule[1].matchAll(/\.([A-Za-z_][\w-]*)/g)) positioned.add(m[1]);
+    }
+    for (const rule of text.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+      const body = rule[2];
+      const subject = rule[1].replace(/:[a-z-]+\((?:[^()]|\([^()]*\))*\)/g, '');
+      if ([...subject.matchAll(/\.([A-Za-z_][\w-]*)/g)].some((m) => positioned.has(m[1]))) continue;
+      const z = /(?:^|[;\s])z-index\s*:\s*(-?\d+)/.exec(body);
+      if (!z || Number(z[1]) === 0) continue;
+      if (/(?:^|[;\s])position\s*:\s*(?:relative|absolute|fixed|sticky)/.test(body)) continue;
+      if (/(?:^|[;\s])(?:display\s*:\s*(?:flex|grid|inline-flex|inline-grid)|isolation\s*:)/.test(body)) continue;
+      const selector = rule[1].trim().split(/\s*,\s*/)[0];
+      out.push(finding(zindexWithoutPosition, file, text, rule.index + rule[1].length - rule[1].trimStart().length, { detail: `${selector.slice(0, 60)} { z-index: ${z[1]} } with no position` }));
+    }
+    return out;
+  },
+};
+
+const CLICHES = /\b(supercharge[sd]?|unleash(?:es|ed)?|elevate (?:your|the)|seamless(?:ly)?|revolutioni[sz]e[sd]?|game[- ]chang(?:er|ing)|next[- ]gen(?:eration)?|cutting[- ]edge|empower(?:s|ing)? (?:your|teams|everyone)|all-in-one platform|take (?:your \w+ )?to the next level|reimagine[sd]?)\b/i;
+
+/** Rule 47 — adjectives where the outcome should be. */
+const aiClicheCopy = {
+  id: 'ai-cliche-copy',
+  pattern: 'X14',
+  severity: 'P3',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'Headline leans on stock adjectives instead of stating the outcome',
+  why:
+    '"Supercharge your workflow", "seamless", "elevate", "all-in-one platform" describe nothing a visitor can check, and they are the first thing people read as machine-written. The headline is the one sentence every visitor reads; it should say what changes for whom.',
+  fix: 'Rewrite as outcome + audience: "Close the month in one afternoon. Bookkeeping for small teams, without the spreadsheet." Keep the proof concrete (a name, a role, a number with a unit).',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const out = [];
+    for (const match of text.matchAll(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/gi)) {
+      const hit = CLICHES.exec(match[1].replace(/<[^>]+>/g, ' '));
+      if (hit) out.push(finding(aiClicheCopy, file, text, match.index, { detail: `heading uses "${hit[0]}"` }));
+    }
+    return out;
+  },
+};
+
+const hexToHue = (hex) => {
+  let h = hex.replace('#', '');
+  if (h.length === 3) h = [...h].map((c) => c + c).join('');
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b); const min = Math.min(r, g, b); const d = max - min;
+  if (d < 0.15 || max === 0 || d / max < 0.3) return null; // grey or washed-out: no meaningful hue
+  let hue;
+  if (max === r) hue = ((g - b) / d) % 6; else if (max === g) hue = (b - r) / d + 2; else hue = (r - g) / d + 4;
+  return (hue * 60 + 360) % 360;
+};
+
+/** Rule 48 — a gradient between opposite hues. */
+const gradientOpposedHues = {
+  id: 'gradient-opposed-hues',
+  pattern: 'X15',
+  severity: 'P3',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'Gradient runs between near-opposite hues',
+  why:
+    'Hues 120–180° apart (red→green, orange→blue) blend through a muddy grey-brown middle and vibrate at the edge. Neighbouring hues, about 60° apart, stay clean the whole way across.',
+  fix: 'Keep the two stops within roughly 60–90° on the colour wheel (indigo→violet, teal→blue), or add a deliberate third stop. Use 135° for a natural diagonal light.',
+  check(file, text) {
+    if (!is(file, 'css', 'jsx', 'html')) return [];
+    const out = [];
+    for (const match of text.matchAll(/linear-gradient\(([^;{}]*?)\)(?=\s*[;,'"`}\n])/g)) {
+      const stops = [...match[1].matchAll(/#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?\b/g)].map((m) => hexToHue(m[0]));
+      const hues = stops.filter((h) => h !== null);
+      if (hues.length < 2) continue;
+      let worst = 0;
+      for (let i = 0; i < hues.length; i++) for (let j = i + 1; j < hues.length; j++) {
+        const diff = Math.abs(hues[i] - hues[j]); worst = Math.max(worst, Math.min(diff, 360 - diff));
+      }
+      if (worst >= 120) out.push(finding(gradientOpposedHues, file, text, match.index, { detail: `hues ${Math.round(worst)}° apart` }));
+    }
+    return out;
+  },
+};
+
+/** Rule 50 — a button whose only content is an icon and which has no accessible name. */
+const iconButtonUnnamed = {
+  id: 'icon-button-unnamed',
+  pattern: 'P66',
+  severity: 'P1',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'Icon-only button has no accessible name',
+  why: 'A screen reader announces "button" and nothing else, and a voice-control user has nothing to say. An icon is not a label.',
+  fix: 'Add `aria-label="Close"` (or visually hidden text) to the button, and keep a `title`/tooltip for sighted users.',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const out = [];
+    const re = /<button\b([^>]*)>\s*(<(?:svg|i|[A-Z][A-Za-z]*Icon|[A-Z][a-z]+)\b[^>]*?(?:\/>|>[\s\S]*?<\/(?:svg|i)>))\s*<\/button>/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const attrs = m[1];
+      if (/aria-label|aria-labelledby|\btitle\s*=/.test(attrs)) continue;
+      if (/sr-only|visually-hidden/.test(m[0])) continue;
+      out.push(finding(iconButtonUnnamed, file, text, m.index, { detail: 'button contains only an icon' }));
+    }
+    return out;
+  },
+};
+
+/** Rule 51 — a toast container that is not a live region. */
+const toastNoLiveRegion = {
+  id: 'toast-no-live-region',
+  pattern: 'P40',
+  severity: 'P2',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'Toast is not announced to screen readers',
+  why: 'A toast that appears and vanishes is invisible to a screen reader unless its container is a live region. The person never learns the action worked or failed.',
+  fix: 'Give the toast container `role="status"` (or `role="alert"` for errors) and `aria-live`, and keep it mounted so the update is announced.',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    const out = [];
+    const re = /<(div|section|ul|ol|aside)\b([^>]*(?:className|class)\s*=\s*["'{`][^>]*\btoasts?\b[^>]*)>/gi;
+    let m;
+    while ((m = re.exec(text))) {
+      if (/role\s*=|aria-live/.test(m[2])) continue;
+      out.push(finding(toastNoLiveRegion, file, text, m.index, { detail: 'toast container without role or aria-live' }));
+    }
+    return out;
+  },
+};
+
+/** Rule 52 — draggable elements with no keyboard path. */
+const draggableNoKeyboard = {
+  id: 'draggable-no-keyboard',
+  pattern: 'P19',
+  severity: 'P2',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'Drag-and-drop has no keyboard alternative',
+  why: 'Dragging needs a pointer. Keyboard and switch users cannot reorder or move the item at all, and WCAG 2.5.7 requires a single-pointer alternative.',
+  fix: 'Add move up/down buttons or an arrow-key handler (`onKeyDown`) alongside `draggable`, and announce the new position.',
+  check(file, text) {
+    if (!is(file, 'jsx', 'html')) return [];
+    if (/onKeyDown|keydown|aria-grabbed|Move (?:up|down|to)|aria-label=["'][^"']*move/i.test(text)) return [];
+    const out = [];
+    const m = /\bdraggable(?:\s*=\s*(?:\{true\}|["']true["']))?(?=[\s>/])/.exec(text);
+    if (m) out.push(finding(draggableNoKeyboard, file, text, m.index, { detail: 'draggable with no key handler in the file' }));
+    return out;
+  },
+};
+
+/** Rule 53 — an app shell (index.html) with no meta description. */
+const metaDescriptionMissing = {
+  id: 'meta-description-missing',
+  pattern: 'X16',
+  severity: 'P2',
+  confidence: 'high',
+  aggregate: 'file',
+  title: 'Page has no meta description',
+  why: 'Search results and link previews fall back to whatever text the crawler guesses at. A single-page app shell has no content for it to guess from.',
+  fix: 'Add `<meta name="description" content="…">` with one honest sentence of what the product does, under about 160 characters.',
+  check(file, text) {
+    if (!/index\.html$/.test(file.relPath) || !/<html[\s>]/i.test(text) || !/<head[\s>]/i.test(text)) return [];
+    if (/<meta[^>]+name\s*=\s*["']description["']/i.test(text)) return [];
+    return [finding(metaDescriptionMissing, file, text, text.search(/<head[\s>]/i), { detail: 'no <meta name="description">' })];
+  },
+};
+
+/** Rule 54 — an app shell with a description but no Open Graph preview tags. */
+const ogMetadataMissing = {
+  id: 'og-metadata-missing',
+  pattern: 'X16',
+  severity: 'P3',
+  confidence: 'medium',
+  aggregate: 'file',
+  title: 'Link previews have no Open Graph title or description',
+  why: 'Shared links render as a bare URL in chat apps and social feeds unless og:title and og:description are present.',
+  fix: 'Add `<meta property="og:title">` and `<meta property="og:description">` (and an `og:image` when there is a real one).',
+  check(file, text) {
+    if (!/index\.html$/.test(file.relPath) || !/<head[\s>]/i.test(text)) return [];
+    if (/property\s*=\s*["']og:title["']/i.test(text) && /property\s*=\s*["']og:description["']/i.test(text)) return [];
+    return [finding(ogMetadataMissing, file, text, text.search(/<head[\s>]/i), { detail: 'og:title / og:description missing' })];
+  },
+};
+
 export const RULES = [
   focusRingRemoved,
   noFocusStyle,
@@ -971,6 +1637,32 @@ export const RULES = [
   targetBlank,
   smallTarget,
   fixedWidthContainer,
+  tabindexPositive,
+  imageWithoutDimensions,
+  inputTypeGeneric,
+  clickOnNonInteractive,
+  otpAutocomplete,
+  passwordAutocomplete,
+  transitionAll,
+  linearEasing,
+  accordionWithoutExpanded,
+  invalidOnLoad,
+  switchWithoutChecked,
+  validateOnEveryKeystroke,
+  truncatedBarAxis,
+  fileInputAccept,
+  invalidWithoutDescription,
+  progressWithoutValue,
+  darkPureBlack,
+  pasteBlocked,
+  zindexWithoutPosition,
+  aiClicheCopy,
+  gradientOpposedHues,
+  iconButtonUnnamed,
+  toastNoLiveRegion,
+  draggableNoKeyboard,
+  metaDescriptionMissing,
+  ogMetadataMissing,
 ];
 
 export { NON_TEXT_RATIO, SMALL_TEXT_RATIO, LARGE_TEXT_RATIO, contrast, blend };

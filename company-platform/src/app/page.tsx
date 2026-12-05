@@ -1,5 +1,10 @@
 import Link from 'next/link';
 
+import { BlurFade, DotPattern, ShimmerText } from '@/components/decor-client';
+import { BorderBeam } from '@/components/magicui/border-beam';
+import { Marquee } from '@/components/magicui/marquee';
+import { NumberTicker } from '@/components/magicui/number-ticker';
+import { ShineBorder } from '@/components/magicui/shine-border';
 import { IllustrativeLabel, Badge, StatusBadge, CompanyBadge } from '@/components/ui';
 import { SEED_DATA_NOTICE } from '@/content';
 import { listCompanies, listPublishedCaseStudies, listPublishedProducts, listPublishedPeople } from '@/lib/queries';
@@ -8,23 +13,40 @@ import { getDb } from '@/lib/db';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const db = getDb();
-  const [companies, products, caseStudies, people] = await Promise.all([
-    listCompanies(db),
-    listPublishedProducts(db),
-    listPublishedCaseStudies(db),
-    listPublishedPeople(db),
-  ]);
+  let data;
+  try {
+    const db = getDb();
+    data = await Promise.all([
+      listCompanies(db),
+      listPublishedProducts(db),
+      listPublishedCaseStudies(db),
+      listPublishedPeople(db),
+    ]);
+  } catch (error) {
+    console.error('[home] catalogue unavailable', error);
+    return (
+      <section className="card p-8" role="status">
+        <h1 className="text-2xl font-semibold">Catalogue temporarily unavailable</h1>
+        <p className="mt-3 text-muted">
+          The content database could not be reached. Please try again in a few minutes.
+        </p>
+      </section>
+    );
+  }
+  const [companies, products, caseStudies, people] = data;
 
   const featuredProducts = products.filter((product) => product.featured).slice(0, 6);
 
   return (
     <div className="space-y-14">
-      <section aria-labelledby="hero-heading" className="card p-8">
+      <section aria-labelledby="hero-heading" className="card relative overflow-hidden p-8">
+        <DotPattern />
+        <BorderBeam size={140} duration={12} />
+        <BlurFade>
         <Badge tone="accent">Two independent companies · one shared platform</Badge>
         <h1 id="hero-heading" className="mt-4 text-3xl font-semibold leading-tight">
           Software and cyber engineering. Education technology.
-          <span className="block accent-text">Discover the work behind both.</span>
+          <ShimmerText className="block accent-text">Discover the work behind both.</ShimmerText>
         </h1>
         <p className="mt-4 max-w-prose text-muted">
           This platform presents the products, case studies, and people of two
@@ -38,13 +60,41 @@ export default async function HomePage() {
           <Link href="/products" className="btn btn-primary">Browse all products</Link>
           <Link href="/case-studies" className="btn btn-secondary">Read the case studies</Link>
         </div>
+        </BlurFade>
       </section>
+
+      <section aria-label="The platform in numbers" className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {[
+          ['Companies', companies.length],
+          ['Products', products.length],
+          ['Case studies', caseStudies.length],
+          ['Published profiles', people.length],
+        ].map(([label, value]) => (
+          <BlurFade key={label as string}>
+            <div className="card text-center">
+              <p className="text-3xl font-semibold accent-text"><NumberTicker value={value as number} className="text-[var(--accent)] dark:text-[var(--accent)]" /></p>
+              <p className="mt-1 text-sm text-muted">{label}</p>
+            </div>
+          </BlurFade>
+        ))}
+      </section>
+
+      {products.length > 0 ? (
+        <Marquee aria-hidden="true" pauseOnHover className="motion-reduce:[&_*]:!animate-none">
+          {products.map((product) => (
+            <span key={product.slug} className="badge mx-2 whitespace-nowrap">
+              {product.name}
+            </span>
+          ))}
+        </Marquee>
+      ) : null}
 
       <section aria-labelledby="companies-heading">
         <h2 id="companies-heading" className="text-xl font-semibold">The two companies</h2>
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {companies.map((company) => (
-            <article key={company.slug} className="card">
+            <article key={company.slug} className="card relative overflow-hidden">
+              <ShineBorder shineColor={["#3b6fd4", "#8b5cf6"]} borderWidth={1} />
               <h3 className="text-lg font-semibold">{company.name}</h3>
               <p className="mt-2 text-sm text-muted">{company.tagline}</p>
               <p className="mt-3 text-sm text-muted">{company.overview}</p>

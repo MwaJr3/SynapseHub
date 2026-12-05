@@ -13,7 +13,7 @@ are complementary and both are kept, behind one entry point:
 
 | Layer | Where | Reached by |
 | --- | --- | --- |
-| Severity-ranked rules (27 checks, P0–P3) | `rules.mjs`, `engine.mjs` | `northstar audit` · `check` · `fix` · `watch` |
+| Severity-ranked rules (53 checks, P0–P3) | `rules.mjs`, `engine.mjs` | `northstar audit` · `check` · `fix` · `watch` |
 | Static detectors (15 families, file:line evidence) | `engine/` | `northstar scan` |
 
 It holds to a rule most design tooling breaks: **it does not claim to have seen
@@ -62,40 +62,60 @@ Node 20 or newer. No dependencies, no network access, no telemetry.
 
 ## What it checks
 
-Twenty-seven checks that read source: React/JSX, CSS/Tailwind, plain HTML, and HTML
+Fifty-three rule functions that read source: React/JSX, CSS/Tailwind, plain HTML, and HTML
 rendered from Python string templates. The ones that find the most, in this repository:
 
 | Check | Pattern | What it proves |
 | --- | --- | --- |
 | `text-contrast` | P70 | Two colours resolve to a ratio below 4.5:1 — printed as `#ffffff on #0891b2 = 3.68:1` |
 | `placeholder-contrast` | P24 | Placeholder text below 4.5:1 against its own field background |
-| `unlabelled-input` | P51 | An input with no label, no `aria-label`, and no label wrapper |
+| `unlabelled-input` | X05 | An input with no label, no `aria-label`, and no label wrapper |
 | `no-focus-style` | P46 | A stylesheet that styles buttons and links but never styles focus |
 | `focus-ring-removed` | P46 | `outline: none` with nothing painted in its place |
 | `disabled-without-reason` | P05 | A button blocked on unfilled content, with no explanation in the DOM |
 | `disabled-contrast` | P70 | `:disabled { opacity: < 0.75 }` — the label usually ends up below 3:1 |
-| `native-confirm` | P48 | `window.confirm` for a destructive action |
+| `native-confirm` | P11 | `window.confirm` for a destructive action |
 | `native-alert` | P23 | Errors surfaced through `alert()` |
 | `swallowed-error` | P23 | `catch {}` / `.catch(() => {})` in a data path |
-| `bare-loading` | P54 | "Loading…" with no `role="status"` and no shape |
-| `no-reduced-motion` | P21 | Motion with no `prefers-reduced-motion` escape |
-| `animate-height-auto` | P21 | A transition on `height: auto`, which cannot animate |
+| `bare-loading` | P28 | "Loading…" with no `role="status"` and no shape |
+| `no-reduced-motion` | P09 | Motion with no `prefers-reduced-motion` escape |
+| `animate-height-auto` | P09 | A transition on `height: auto`, which cannot animate |
 | `zindex-arms-race` | P44 | `z-index` of 100 or more, instead of a stacking context |
 | `radius-off-scale` | P72 | More than five distinct border radii in one stylesheet |
 | `table-semantics` | P63 | `<th>` without `scope` |
 | `numeric-cells` | P63 | Numeric cells without `tabular-nums` or right alignment |
 | `pagination-not-in-url` | P61 | Page state in component state, so a refresh loses it |
-| `accidental-submit` | P51 | An `onClick` button inside a form that also has `onSubmit` |
-| `image-without-alt` | P15 | `<img>` with no `alt` attribute |
-| `fixed-width-container` | P66 | A hard width of 360px or more, which cannot fit a 320px viewport |
+| `accidental-submit` | X05 | An `onClick` button inside a form that also has `onSubmit` |
+| `image-without-alt` | X01 | `<img>` with no `alt` attribute |
+| `fixed-width-container` | X09 | A hard width of 360px or more, which cannot fit a 320px viewport |
+
+| `tabindex-positive` | P46 | `tabindex` above 0, which overrides the natural tab order |
+| `image-without-dimensions` | X01 | `<img>` with no width/height or aspect-ratio, so the page jumps as it loads |
+| `input-type-generic` | X05 | A field named email/phone/url that is not typed or given an `inputmode` |
+| `click-on-non-interactive` | X13 | `onClick` on a `<div>`/`<span>` with no role, tabindex or key handler |
+| `otp-autocomplete` | P60 | A verification-code field without `autocomplete="one-time-code"` |
+| `password-autocomplete` | P57 | `type="password"` with no `current-password` / `new-password` hint |
+| `transition-all` | P09 | `transition: all`, which animates layout properties nobody chose |
+| `linear-easing` | P21 | A UI transition on `linear` (spinners and progress bars are exempt) |
+| `accordion-without-expanded` | P62 | An accordion with no `aria-expanded` and no `<details>` |
+| `invalid-on-load` | P24 | CSS `:invalid` styling, which paints empty fields red before anyone types |
+| `invalid-without-description` | P24 | `aria-invalid` with no `aria-describedby` message |
+| `switch-without-checked` | P41 | `role="switch"` with no `aria-checked` |
+| `validate-on-every-keystroke` | P50 | Form `mode: 'onChange'` |
+| `truncated-bar-axis` | P08 | A bar chart whose value axis starts above zero |
+| `file-input-accept` | P56 | `<input type="file">` with no `accept` |
+| `progress-without-value` | P28 | `role="progressbar"` with no `aria-valuenow` |
+| `dark-pure-black` | P73 | Pure `#000` as a dark-theme surface |
+| `paste-blocked` | P57 | A password or code field whose `onPaste` calls `preventDefault()` |
+| `zindex-without-position` | P44 | `z-index` on a rule that is never positioned (cross-rule aware) |
+| `ai-cliche-copy` | X14 | An `<h1>`/`<h2>` built from stock adjectives ("supercharge", "seamless") |
+| `gradient-opposed-hues` | X15 | A linear gradient between hues 120° or more apart |
 
 Plus `hover-only-action`, `raw-colour-in-class`, `nav-missing-current`,
 `placeholder-link`, `target-blank-noopener` and `small-target`. The full mapping lives
 in `PATTERNS.md` and `patterns.mjs`.
 
-**Forty-eight of the 76 patterns are not machine-checked.** That is stated in the
-pattern library, in the audit report, and in every command's output. `PATTERNS.md`
-lists them with the standard they are held to.
+**Twenty-nine of the 76 canonical patterns have direct source checks.** The other 47 canonical patterns are explicitly marked for human or browser assessment. Ten of the 16 Northstar extensions have direct checks; six need human or browser assessment. `PATTERNS.md` lists the coverage and the standard each pattern is held to.
 
 ## Why source analysis
 
@@ -132,13 +152,37 @@ Nine, each written to activate on the task rather than on the keyword:
 | `visual-character` | The product looks generic, templated, or "AI-made" |
 | `responsive-design` | Widths, keyboard, zoom, contrast, reduced motion — WCAG 2.2 AA |
 
-Two specialists are included because delegation genuinely helps:
-`ux-auditor` (audits and reports, never edits) and `design-system-cartographer`
-(inventories an existing system before anyone replaces it).
+Three specialist agents are included because delegation genuinely helps: `ux-designer` (specifies new screens before code), `ux-auditor` (audits and reports, never edits), and `design-system-cartographer` (inventories an existing system before anyone replaces it).
 
-## The hook
+## Numbering
 
-One hook, and only because it is reliable: `hooks/guard-writes.mjs` runs before every
+Canonical patterns are `P01`–`P76` (zero-padded, so they never collide with the
+severities `P0`–`P3`); the TypeScript engine writes the same patterns as `P1`–`P76`.
+Northstar-only checks are extensions `X01`–`X16`. Every record keeps a `legacyId` that
+traces it to its 1.0.x number. `PATTERNS.md` is generated: `northstar patterns --markdown`.
+
+## Measuring a real page
+
+`northstar page <url|file> [--viewports 320,768,1280] [--out dir] [--json file]` opens
+the page in headless Chromium (Playwright, optional), presses Tab, and measures
+horizontal overflow, target sizes, accessible names, alt text, headings, document
+basics and focus visibility. It never clicks or submits. Without Playwright it prints
+**Not measured** and exits 3 — it does not guess. Only http(s) URLs and local files are
+opened.
+
+## The hooks
+
+Two hooks, deliberately different in strength. The **enforced** one blocks; the
+**advisory** one only informs.
+
+- **Enforced — `hooks/guard-writes.mjs`** (PreToolUse, Bash). See below.
+- **Advisory — `hooks/post-edit-advisory.mjs`** (PostToolUse, Edit|Write|MultiEdit)
+  audits the file just edited and hands Claude up to five P0–P2 findings as context.
+  It always exits 0 and never blocks. `NORTHSTAR_ADVISORY=off` disables it.
+
+### The guard
+
+The only enforced hook, and only because it is reliable: `hooks/guard-writes.mjs` runs before every
 Bash command and blocks `git commit`, `git push`, `git reset --hard`, `npm publish`,
 `vercel deploy` and recursive deletes. It is a pure string check — no state, no
 network, no guessing. It exits 2 with a reason, which Claude Code feeds back to the
@@ -150,10 +194,10 @@ you cannot remove gets removed wholesale.
 ## Tests
 
 ```bash
-cd northstar-ux-engine && npm test
+npm run ux:test  # from the repository root
 ```
 
-`node --test`, no dependencies. Five suites:
+`node --test`, no dependencies. The test suite covers plugin structure, command contracts, pattern coverage, engine behavior, safety, component installation, mechanical fixes, hooks, knowledge validation and video asset integrity:
 
 - **structure** — manifest, marketplace source, exactly four commands, exactly nine
   skills whose `name` matches their directory, agents with a model, the hook pointing
@@ -168,9 +212,9 @@ cd northstar-ux-engine && npm test
 - **engine** — contrast against published values, palette resolution, surface
   detection, and calibration on five fixtures: the broken ones must produce exactly
   their planted defects, and the nearly-correct one must produce exactly one.
-- **safety** — the guard blocks and allows the right commands, can be bypassed
-  deliberately, no file imports a network module, the only environment variable read
-  is the documented override, and the CLI never deletes anything.
+- **safety** — the guard blocks and allows the right commands, can be bypassed deliberately, no file imports a network module, the only environment variable read is the documented override, and the CLI never deletes anything.
+- **knowledge** — source provenance, evidence classification, review gates, strict locators and duplicate/reference validation.
+- **video assets** — all 76 pattern-to-video mappings, archive assignments and checksums.
 
 ## Fixtures
 
@@ -191,3 +235,16 @@ and every report repeats it.
 ## Licence
 
 MIT — see `LICENSE`.
+
+## Decorative components
+
+`northstar add decor <srcDir>` copies the dependency-free kit. `northstar add magicui --list` shows the optional vendored magicui set (needs Tailwind 4, `motion`, `clsx`, `tailwind-merge`); see `vendor/magicui/README.md`. `northstar add cult-ui --list` shows the vendored cult-ui set; see `vendor/cult-ui/README.md`.
+
+
+## Knowledge acquisition and review
+
+Source-derived knowledge is staged separately from the canonical pattern write-ups. Each proposal records its source, precise locator, evidence status, integration disposition and review status. The validator checks record structure and references; it does not certify source accuracy or approve integration. Only explicitly reviewed records may be promoted into canonical engine data. See [knowledge/README.md](knowledge/README.md).
+
+## Demonstration videos
+
+The manifest maps all 76 canonical patterns to the supplied MP4 demonstrations. The video binaries are stored as ordinary Git blobs, and the importer checks archive membership, MP4 signatures and SHA-256 checksums. The manifest records `imported`: all 76 video files are in the repository and checksum-verified (`import-videos.mjs --dir` re-verifies them). See [assets/videos/README.md](assets/videos/README.md) for the import procedure.

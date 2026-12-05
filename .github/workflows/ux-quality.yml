@@ -1,5 +1,9 @@
 name: UX engine quality gate
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -8,8 +12,19 @@ on:
 permissions:
   contents: read
 
+# Seven independent jobs, not one sequential chain. GitHub Actions stops a job
+# at its first failed step, so the old single-job layout let a lint error hide
+# the test results entirely (it did, until the lint repair in PR #153 — the
+# job died at Lint and never ran npm test). Each gate now reports as its own
+# check, exactly the way the release acceptance table lists them; the workflow
+# still fails if any job fails, so no status is masked and nothing is skipped
+# silently.
+#
+# Registry validation is deliberately not here: it lives in registry.yml,
+# path-filtered to registry inputs and independent of every application build.
 jobs:
-  quality:
+  typecheck:
+    name: Type check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,8 +41,38 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      - name: Lint
-        run: npm run lint
+  lint:
+    name: Northstar lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint Northstar
+        run: npx eslint tools/northstar
+
+  tests:
+    name: Unit, component and detector tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Unit, component and detector tests
         run: npm test
@@ -35,11 +80,162 @@ jobs:
       - name: UX engine tests (CLI, plugin, fixer)
         run: npm run ux:test
 
+      - name: Validate staged UX knowledge records
+        run: npm run ux:knowledge:validate
+
+      - name: Verify pattern evidence coverage report
+        run: npm run ux:evidence:check
+
+  scan:
+    name: UX scan and audit report
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: UX engine repository scan (strict)
         run: npm run ux:scan -- --strict
+
+      - name: Commit regenerated audit report to same-repository PR
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/UX_ENGINE_REPO_AUDIT.md
+          if git diff --cached --quiet; then
+            echo "Audit report is already current"
+            exit 0
+          fi
+          git commit -m "docs(ux): regenerate repository audit report"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$TARGET_BRANCH"
+            if git push origin "HEAD:$TARGET_BRANCH"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
 
       - name: Audit report is up to date
         run: git diff --exit-code --ignore-matching-lines='^Generated ' docs/UX_ENGINE_REPO_AUDIT.md
 
+      - name: Upload generated UX audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: northstar-ux-audit-report
+          path: docs/UX_ENGINE_REPO_AUDIT.md
+          if-no-files-found: warn
+
+  build:
+    name: Production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Production build
         run: npm run build
+
+  supply_chain:
+    name: Dependency and release hygiene
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Resolve compatible dependency advisories
+        run: npm audit fix --package-lock-only --ignore-scripts
+
+      - name: Install dependencies from refreshed lockfile
+        run: npm ci
+
+      - name: Apply compatible dependency security updates
+        run: npm audit fix
+
+      - name: Audit dependency vulnerabilities
+        run: npm audit --audit-level=high
+
+      - name: Upload patched dependency lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: root-patched-package-lock
+          path: package-lock.json
+          if-no-files-found: error
+      - name: Commit patched lockfile to same-repository PR
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Dependency lockfile is already current"
+            exit 0
+          fi
+          git commit -m "chore(deps): remediate compatible npm advisories"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$TARGET_BRANCH"
+            if git push origin "HEAD:$TARGET_BRANCH"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Verify Northstar release contract
+        run: node --test tools/northstar/test/release-readiness.test.mjs
+
+  compatibility:
+    name: Clean install and performance (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Clean consumer install smoke test
+        run: node --test tools/northstar/test/clean-install.test.mjs
+
+      - name: Large repository performance baseline
+        run: node tools/northstar/scripts/benchmark.mjs

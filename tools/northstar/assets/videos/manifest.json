@@ -1,0 +1,702 @@
+{
+  "schemaVersion": "1.0",
+  "status": "imported",
+  "note": "All 76 expected MP4 assets are present in the repository and checksum-verified. They were supplied as MP4 files and zip archives; sourceArchive records the original grouping.",
+  "sourceArchives": [
+    {
+      "name": "Designmotion_part1.zip",
+      "videoCount": 17
+    },
+    {
+      "name": "Designmotion_part2.zip",
+      "videoCount": 59
+    }
+  ],
+  "assets": [
+    {
+      "patternId": "P1",
+      "title": "CSS :has()",
+      "filename": "css-has-selector.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 3384885,
+      "sha256": "1e6b6e1ac767e663ffaae4aae093ad6a4d10639207d63402aec827bf3148125f"
+    },
+    {
+      "patternId": "P2",
+      "title": "De-AI Landing Hero",
+      "filename": "de-ai-landing-hero.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 3185090,
+      "sha256": "bab956bef1545ebab752c2c5cca94ac05dfa5c7ccdeeb05d029d957b256802bc"
+    },
+    {
+      "patternId": "P3",
+      "title": "Reverse-Engineered Linear",
+      "filename": "reverse-engineered-linear.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 3648084,
+      "sha256": "0887725abd1963e74d4faac1951b1a85264b9e632565ee0a63bc01dbea17e5e1"
+    },
+    {
+      "patternId": "P4",
+      "title": "Bulk Actions",
+      "filename": "bulk-actions.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 2250254,
+      "sha256": "535a3bfc26a7637c6f476fbdad19760156b150680c492825e1beea63523c1b7f"
+    },
+    {
+      "patternId": "P5",
+      "title": "Disabled Buttons",
+      "filename": "disabled-buttons.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 2113461,
+      "sha256": "6636551800d54ce1c128c2baac0fbd40adba6526994103e918f830f889766b73"
+    },
+    {
+      "patternId": "P6",
+      "title": "Hover Trap",
+      "filename": "hover-trap.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 2212218,
+      "sha256": "bee3d1e05021a85a23f815d1a8415129317f5e1619c86bf6125faa1fb2e3a654"
+    },
+    {
+      "patternId": "P7",
+      "title": "Date Pickers",
+      "filename": "date-pickers.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 1831671,
+      "sha256": "593cf007cebc54a2d1f5259fb96f6b69048197243e374989a43b4ef0deafec2b"
+    },
+    {
+      "patternId": "P8",
+      "title": "Charts That Lie",
+      "filename": "charts-that-lie.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 1919218,
+      "sha256": "6895a19bc4be9c3a3ffadd4fc0214c229a33d4b72e58df569f7be58e062b27c1"
+    },
+    {
+      "patternId": "P9",
+      "title": "Animation Timing",
+      "filename": "animation-timing.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 1532453,
+      "sha256": "94f5f95ab6a3ff9a3140606fd7ecf3ba75b9185b65efef6baa8988b555f1562f"
+    },
+    {
+      "patternId": "P10",
+      "title": "Context Menu",
+      "filename": "context-menu.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 2244349,
+      "sha256": "e55cd723ffd6117e92733543cb474c2e4207f6a1740ec5c70aa941e40a36a29a"
+    },
+    {
+      "patternId": "P11",
+      "title": "Destructive Actions",
+      "filename": "destructive-actions.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 2547129,
+      "sha256": "6ef3603967b8883f01b248e8afb272136a995f9bf71d28fffb9777d21fbc7e72"
+    },
+    {
+      "patternId": "P12",
+      "title": "Live Cursors",
+      "filename": "live-cursors.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 2137092,
+      "sha256": "766b42286b3fa125c5c238e88acc56957979efd767f023e4b9e03acbdf391718"
+    },
+    {
+      "patternId": "P13",
+      "title": "Design System Kit",
+      "filename": "design-system-kit.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 1976306,
+      "sha256": "0d8483e6403ebbe68b6fb1cf0cdd9dff9c347bc6f437a6e0b5a5055814868447"
+    },
+    {
+      "patternId": "P14",
+      "title": "Inline Editing",
+      "filename": "inline-editing.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 2310301,
+      "sha256": "d6652413c1d6206a6747e41677aeb5f4cdccde16ceac3782bc9619c644bc5b03"
+    },
+    {
+      "patternId": "P15",
+      "title": "Autosave",
+      "filename": "autosave-ux.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 2186625,
+      "sha256": "1c84d73ef8919be7b95668d61469e7c59a4102df931724894a7d6b7fc0a1e8cc"
+    },
+    {
+      "patternId": "P16",
+      "title": "Settings System",
+      "filename": "settings-system.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 2627585,
+      "sha256": "847a23854206a1c6cf82eea9b1263acc9c5e63471e76ac3f3457c89fd0769043"
+    },
+    {
+      "patternId": "P17",
+      "title": "Behind the Button",
+      "filename": "behind-the-button.mp4",
+      "sourceArchive": "Designmotion_part1.zip",
+      "status": "imported",
+      "bytes": 2954774,
+      "sha256": "1c1834e3e97f70129577e72aeeed341a30b201e092c03751caf687781a7fedc9"
+    },
+    {
+      "patternId": "P18",
+      "title": "Doherty Threshold",
+      "filename": "doherty-threshold.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 493200,
+      "sha256": "5272fa47877d470aa928f7c9ac27daa417ff5a0575181ffff546e351d524603e"
+    },
+    {
+      "patternId": "P19",
+      "title": "Drag and Drop",
+      "filename": "drag-and-drop.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1629305,
+      "sha256": "b5a439e63ec07d4e7c89127a27d478e95af16a0c22f860e02a1c335c4283fb83"
+    },
+    {
+      "patternId": "P20",
+      "title": "Dropdown Design",
+      "filename": "dropdown-design.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1144931,
+      "sha256": "26987da2348384d5dcaacc5e0225ef926d96ae766b6e4aa50f2a5584c0b571c7"
+    },
+    {
+      "patternId": "P21",
+      "title": "Easing Curves",
+      "filename": "easing-curves.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 264602,
+      "sha256": "583bd77894b907cd3dfd7a253ef2c95e909c520778746dacd2a4a6baa8554302"
+    },
+    {
+      "patternId": "P22",
+      "title": "Empty States",
+      "filename": "empty-states.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1061518,
+      "sha256": "10e57ade3cc9016669155a59fcf0766e76d013e56decbbe5a14f6f99fa549d17"
+    },
+    {
+      "patternId": "P23",
+      "title": "Error States",
+      "filename": "error-states.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1366533,
+      "sha256": "28079dd4bc4ad3982f61ac353d44e1a59d5dfac99d1afc9d37f97fcc67c7cad9"
+    },
+    {
+      "patternId": "P24",
+      "title": "Form Field States",
+      "filename": "form-field-states.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1866908,
+      "sha256": "08ed7c80b8bd30384cb9db36266d3b9c502f7f0ae98551edf980caad5b555d0b"
+    },
+    {
+      "patternId": "P25",
+      "title": "Golden Ratio",
+      "filename": "golden-ratio.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1441444,
+      "sha256": "235f7e0b67447138c5b4ee669797fa55beb7f67198e3e2971746d50c5e1c12d0"
+    },
+    {
+      "patternId": "P26",
+      "title": "Grid System",
+      "filename": "grid-system.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1676945,
+      "sha256": "18e7c2ac74e2bb3aeb092d986714ac89795fb4d00abed0864ad93ea68686533d"
+    },
+    {
+      "patternId": "P27",
+      "title": "Input Masking",
+      "filename": "input-masking.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1707642,
+      "sha256": "dc38d665921cfdfe9dfe66f2c9410abfccf791214c044f385faaaa5e1e4d70dd"
+    },
+    {
+      "patternId": "P28",
+      "title": "Loading States System",
+      "filename": "loading-states-system.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1261040,
+      "sha256": "7d43fcc1183f4b98c7369ce9f9e5ce9cffb5dcc9e7c75753e8711f720e0e806b"
+    },
+    {
+      "patternId": "P29",
+      "title": "Navigation Patterns",
+      "filename": "navigation-patterns.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1852143,
+      "sha256": "35fd4a4d2ac463731d647adfb61f933e1b9f27a951e2fbd526ac4df8bd85e9b5"
+    },
+    {
+      "patternId": "P30",
+      "title": "Notification System",
+      "filename": "notification-system.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2167528,
+      "sha256": "35f092d685bb8571e9f15e08d4788b4b0b7dc35d8ce2c8f808f57ddf9362988c"
+    },
+    {
+      "patternId": "P31",
+      "title": "Peak-End Rule",
+      "filename": "peak-end-rule.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1249525,
+      "sha256": "a1128164d09f22c20da23c9231ffc773f73a79a10d412fa0fd393c94c92e9e34"
+    },
+    {
+      "patternId": "P32",
+      "title": "Proximity Rule",
+      "filename": "proximity-rule.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1075525,
+      "sha256": "f8008787b8e1bf213bb275d719148d580c1503908dbf9c3060266613b13e3053"
+    },
+    {
+      "patternId": "P33",
+      "title": "Range Sliders",
+      "filename": "range-sliders.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1855098,
+      "sha256": "c06482f39cf5e1e0dd4b56ab44ab2b16dd1f926aa369183124e8b30269bf66d5"
+    },
+    {
+      "patternId": "P34",
+      "title": "Search Experience System",
+      "filename": "search-experience-system.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1546086,
+      "sha256": "6ae8e2d93f9097695ac1619fae394046f1a19031ade081b3e6c20486c89aca72"
+    },
+    {
+      "patternId": "P35",
+      "title": "Serial Position",
+      "filename": "serial-position.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1255880,
+      "sha256": "44ea91c7573c2c6fca2dfedd6d1d06c445872ab21914a6e8b9fe5e9974fb856a"
+    },
+    {
+      "patternId": "P36",
+      "title": "Shadow Elevation",
+      "filename": "shadow-elevation.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 926763,
+      "sha256": "08dbec6102f10f33588f2369b558624f6b06f11665917a44f81a288c1813bee0"
+    },
+    {
+      "patternId": "P37",
+      "title": "Star Rating",
+      "filename": "star-rating.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1649957,
+      "sha256": "4134cbe0364edf5b61c64eb345a8a0e650b6869a0dd10f4a9a79147f5cf5a8c0"
+    },
+    {
+      "patternId": "P38",
+      "title": "Stepper Wizard",
+      "filename": "stepper-wizard.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2080841,
+      "sha256": "1245d6407f99b041f179175cf758e0ede673edbf8d4d2430bc9749bcbf50749b"
+    },
+    {
+      "patternId": "P39",
+      "title": "Tabs System",
+      "filename": "tabs-system.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1572447,
+      "sha256": "ff05690d2c825b88618dfc164c354c3b0a4cba09c266e53344ae90a693644c5c"
+    },
+    {
+      "patternId": "P40",
+      "title": "Toast Notifications",
+      "filename": "toast-notifications.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1457806,
+      "sha256": "944e9f46f3108ff895d1d36f7ec6412ce12900e50f75286e83519d98a2d1a0a6"
+    },
+    {
+      "patternId": "P41",
+      "title": "Toggle Anatomy",
+      "filename": "toggle-anatomy.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1638608,
+      "sha256": "b73520b07b87e0cc38e7bb2076ca4bac9dfee44d51cf008117ff82fd684ec425"
+    },
+    {
+      "patternId": "P42",
+      "title": "Tooltip Design",
+      "filename": "tooltip-design.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1002459,
+      "sha256": "3344051f03c8a0b6f13dbb77f7f53416b2d23de6758d7488a34f9140f69ed809"
+    },
+    {
+      "patternId": "P43",
+      "title": "Visual Hierarchy",
+      "filename": "visual-hierarchy.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1338237,
+      "sha256": "ec0bb1435206bd49cba9476ef2cdc7fc602b2aba7d045e57eccb72c874e65f7e"
+    },
+    {
+      "patternId": "P44",
+      "title": "Z-Index Mastery",
+      "filename": "z-index-mastery.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1241423,
+      "sha256": "b585b108cb8c43e17d83b19d0e09841dce898bc6aaa2e2ecdcfae44f8cbb2403"
+    },
+    {
+      "patternId": "P45",
+      "title": "Zeigarnik Effect",
+      "filename": "zeigarnik-effect.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1350587,
+      "sha256": "180e894b2e5403f7885e663b76988d137c736a7c8caf0643ab9d543e3e06b718"
+    },
+    {
+      "patternId": "P46",
+      "title": "Focus States",
+      "filename": "focus-states.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2110517,
+      "sha256": "41a3275620070427d0aa45b2df0cdd4bd85d90580aacef09ea5e9e1c5a76ab8d"
+    },
+    {
+      "patternId": "P47",
+      "title": "Swipe Actions",
+      "filename": "swipe-actions.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2352834,
+      "sha256": "405a9165ce7d0e21000afbb16acf88d68b0a2a5d785141c7aa511b9e12e6d3dd"
+    },
+    {
+      "patternId": "P48",
+      "title": "Undo UX",
+      "filename": "undo-ux.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2002540,
+      "sha256": "18d31fd507070a466f4ea80f08f82255b66393f62c80b29981b60a8346423793"
+    },
+    {
+      "patternId": "P49",
+      "title": "Bottom Sheets",
+      "filename": "bottom-sheets.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1758767,
+      "sha256": "29e844ffc6b9c26a0fd418e5b3562644eae56b8b17fc95acc561670646d71bee"
+    },
+    {
+      "patternId": "P50",
+      "title": "Form Validation Timing",
+      "filename": "form-validation-timing.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1687482,
+      "sha256": "aff5f7f47274742542a176564152d8ebb759ff9ee9c1a81ade9d26ff077de1b0"
+    },
+    {
+      "patternId": "P51",
+      "title": "Microcopy",
+      "filename": "microcopy.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1360993,
+      "sha256": "5663f9c11423e0d289e2bedf3ebeefe3521f9e35688d94d7f33ea2a28f636145"
+    },
+    {
+      "patternId": "P52",
+      "title": "Optimistic UI",
+      "filename": "optimistic-ui.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2001487,
+      "sha256": "df77da401d12aa2f0d41e176be608a8d96d4b2f38caeb8238373e4b53007fbb1"
+    },
+    {
+      "patternId": "P53",
+      "title": "Gradient Design",
+      "filename": "gradient-design.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1873112,
+      "sha256": "dd1e782320110520126c299926e666b51d37aded8318cf5b0ff0bf64c59904a1"
+    },
+    {
+      "patternId": "P54",
+      "title": "Skeleton Loading",
+      "filename": "skeleton-loading.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1399406,
+      "sha256": "8de070e4a950c3108b129f22395fce407daacf6caf22b6a85b69a0893e213fab"
+    },
+    {
+      "patternId": "P55",
+      "title": "Color Picker UX",
+      "filename": "color-picker-ux.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1945034,
+      "sha256": "fefaf17b3ef450a65b4edeb481ed1fe7d7288cd9dede5f70a1a70e11c5bde379"
+    },
+    {
+      "patternId": "P56",
+      "title": "File Upload UX",
+      "filename": "file-upload-ux.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2171257,
+      "sha256": "43401467df6904b633a6dc783767d9d30a0ecaaf5786ae7203494acb512d8eb2"
+    },
+    {
+      "patternId": "P57",
+      "title": "Password Field UX",
+      "filename": "password-field-ux.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2074400,
+      "sha256": "b87c6f55a7c94cbf1f21ee87c89f864355e3fd33900fadfe4f53c8c872850386"
+    },
+    {
+      "patternId": "P58",
+      "title": "Command Palette",
+      "filename": "command-palette.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1915770,
+      "sha256": "3cdcf7bc55a09e5b3c38502d34c822f8dd09659cd5a982c96afb808f5e3e24b1"
+    },
+    {
+      "patternId": "P59",
+      "title": "Filter Chips",
+      "filename": "filter-chips.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1839106,
+      "sha256": "7704331e4db1cc53049244a29f3a0f4950cde44b870acc462399989bb0b97a3b"
+    },
+    {
+      "patternId": "P60",
+      "title": "OTP Input",
+      "filename": "otp-input.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2034407,
+      "sha256": "976d01827fff0f48845dfdcad827aed5d93aaf21a722579a1befbef242b9e639"
+    },
+    {
+      "patternId": "P61",
+      "title": "Pagination",
+      "filename": "pagination.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2498050,
+      "sha256": "89d50e68bd222ea9b2e27902b3c26a0e99521512a6fd830c11302b764c3adddc"
+    },
+    {
+      "patternId": "P62",
+      "title": "Accordion Disclosure",
+      "filename": "accordion-disclosure.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2217609,
+      "sha256": "0afb213eefc32c4aa223b1fabea9a881c919fc36ef518350be4c2ff6a1dab4cc"
+    },
+    {
+      "patternId": "P63",
+      "title": "Data Table",
+      "filename": "data-table.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2248871,
+      "sha256": "a1994dfaf14c9d4b03d50d861115d6f9b28c03a16a010db55d4062a64800ffa8"
+    },
+    {
+      "patternId": "P64",
+      "title": "Card Hover Anatomy",
+      "filename": "card-hover-anatomy.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2064927,
+      "sha256": "73d7718825b733a6c3ae8f5f5f0d1632e593ec26313c029f237449e498fe8aff"
+    },
+    {
+      "patternId": "P65",
+      "title": "Modal Hierarchy",
+      "filename": "modal-hierarchy.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1159114,
+      "sha256": "9ef50e607c9132b402ceb4d29ed918f1fcf2698823c8807d409919eb3babeb5a"
+    },
+    {
+      "patternId": "P66",
+      "title": "Icon Design Rules",
+      "filename": "icon-design-rules.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1795017,
+      "sha256": "5e9f7ee539094ae6810cddbce1bd58e9ad006056529985089eb512e483017290"
+    },
+    {
+      "patternId": "P67",
+      "title": "Landing Page Skeleton",
+      "filename": "landing-page-skeleton.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1602943,
+      "sha256": "b2e015a30c9508c18a6f76d45c7e3637b860c9ea03dbc98ce6dfe5b57bfa7c22"
+    },
+    {
+      "patternId": "P68",
+      "title": "Scroll-Driven Animations",
+      "filename": "scroll-driven-animations.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1529360,
+      "sha256": "2a6e8e5de44b4c89a4cfac21eee2a8867348c227a05d265fea66040e758cc800"
+    },
+    {
+      "patternId": "P69",
+      "title": "Design Tokens",
+      "filename": "design-tokens.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1332748,
+      "sha256": "71ae944dc016a847531e5748afc89a12b7687ecb755c43d10edc4a3002fc6418"
+    },
+    {
+      "patternId": "P70",
+      "title": "Color Accessibility",
+      "filename": "color-accessibility.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 2016561,
+      "sha256": "0c0f094f915f61c4d8062303d9c18853e5f71619cace79a16d41fba7ce97d209"
+    },
+    {
+      "patternId": "P71",
+      "title": "Gestalt Laws",
+      "filename": "gestalt-laws.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1098697,
+      "sha256": "3f05da13fa68ca6d988e8f8aa7995fadc0e5c0ac2a3deec459f398c2d6aa8494"
+    },
+    {
+      "patternId": "P72",
+      "title": "Border Radius",
+      "filename": "border-radius.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 628579,
+      "sha256": "d857185afe4b2e67225b398603b81ffe37cd1ee575c89d24d6a647e24ba71d23"
+    },
+    {
+      "patternId": "P73",
+      "title": "Dark Mode",
+      "filename": "dark-mode.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 825249,
+      "sha256": "173c8d3fcfeab1f9aba73843431b90008d80903523e91acaf1b77a86b0a071d2"
+    },
+    {
+      "patternId": "P74",
+      "title": "Von Restorff Effect",
+      "filename": "von-restorff.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 705521,
+      "sha256": "6143a9a31edaffbf58314a9f8cf24e33f7bbe572798685a6646d3c3993157a80"
+    },
+    {
+      "patternId": "P75",
+      "title": "Perfect Card",
+      "filename": "perfect-card.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1336413,
+      "sha256": "18959533a2f46b280b24774bbdfa4800702bba902e81ada85406d93f68e1551d"
+    },
+    {
+      "patternId": "P76",
+      "title": "Depth Layers",
+      "filename": "depth-layers.mp4",
+      "sourceArchive": "Designmotion_part2.zip",
+      "status": "imported",
+      "bytes": 1055847,
+      "sha256": "900caa20266a61c45279552015c8db8c31bc26ae8ace6c7c09b2c6b24b292ea2"
+    }
+  ],
+  "importedAt": "2026-11-28T16:51:54.001Z"
+}

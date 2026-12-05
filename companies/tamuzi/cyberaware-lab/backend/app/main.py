@@ -6,6 +6,7 @@ import os
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -32,13 +33,18 @@ def _init_schema() -> None:
 
 
 _init_schema()
-app = FastAPI(title="CyberAware Lab", version="0.1.0")
+# Keep the app's standard logging; FastAPI 0.165's native OTel log bridge
+# passes its provider to the module-level get_logger proxy and raises a
+# TypeError with the current OpenTelemetry API. Traces/metrics remain enabled.
+app = FastAPI(title="CyberAware Lab", version="0.1.0", telemetry={"logs": False})
 def _extra_origins() -> list[str]:
     """Origins added at deployment time via ALLOWED_ORIGINS (comma-separated)."""
     raw = os.environ.get("ALLOWED_ORIGINS", "")
     return [value.strip() for value in raw.split(",") if value.strip()]
 
 
+# Compress JSON bodies of 1 KB or more; smaller ones are not worth the CPU.
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5301", "http://127.0.0.1:5301"] + _extra_origins(),
                    allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 

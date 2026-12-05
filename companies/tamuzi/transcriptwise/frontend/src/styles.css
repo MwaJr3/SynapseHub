@@ -167,13 +167,21 @@ select {
   color: var(--text);
   font-size: 13px;
   line-height: 1.6;
-  outline: none;
+
 }
 input:focus,
 textarea:focus,
 select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
+}
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.dialog:focus-visible,
+.search-box > input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 input::placeholder,
 textarea::placeholder {
@@ -340,11 +348,14 @@ input[type='radio'] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 31px;
-  height: 31px;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius);
   color: var(--muted);
   flex-shrink: 0;
+
+  min-height: 44px;
+  min-width: 44px;
 }
 .icon-button:hover:not(:disabled) {
   background: var(--soft);
@@ -549,7 +560,7 @@ input[type='radio'] {
   top: 8px;
   left: 50%;
   transform: translate(-50%, -150%);
-  z-index: 90; /* layers: base 0 · sticky 10 · drawer 40 · overlay 60 · toast 80 · skip 90 */
+  z-index: 50; /* layers: base 0 · sticky 10 · drawer 30 · overlay 40 · dialog 45 · skip 50 */
   background: var(--text);
   color: var(--panel);
   padding: 10px 20px;
@@ -696,6 +707,7 @@ input[type='radio'] {
 }
 .main-nav a {
   display: flex;
+  min-height: 44px;
   align-items: center;
   gap: 11px;
   padding: 11px 13px;
@@ -704,7 +716,7 @@ input[type='radio'] {
   color: var(--muted);
   font-size: 12px;
   font-weight: 500;
-  min-height: 40px;
+  min-height: 44px;
 }
 .main-nav a:hover {
   color: var(--text);
@@ -781,7 +793,7 @@ input[type='radio'] {
   font-size: 11px;
   padding-top: 8px;
   padding-bottom: 8px;
-  min-height: 35px;
+  min-height: 44px;
 }
 .sidebar-profile {
   border-top: 1px solid var(--border);
@@ -916,7 +928,7 @@ input[type='radio'] {
 }
 .mobile-sidebar {
   position: fixed;
-  z-index: 80;
+  z-index: 30;
   left: 0;
   top: 0;
   bottom: 0;
@@ -1388,9 +1400,12 @@ input[type='radio'] {
   box-shadow: none !important;
   padding: 8px 6px;
   font-size: 12px;
-  height: 39px;
+  height: 44px;
   background: none;
   flex: 1;
+
+  min-height: 44px;
+  min-width: 44px;
 }
 .url-entry .button {
   min-width: 154px;
@@ -1788,6 +1803,9 @@ details > summary::-webkit-details-marker {
 }
 .dropdown[open] > .icon-button {
   background: var(--soft);
+
+  min-height: 44px;
+  min-width: 44px;
 }
 .dropdown-menu {
   position: absolute;
@@ -1810,9 +1828,10 @@ details > summary::-webkit-details-marker {
   text-align: left;
   padding: 10px 9px;
   font-size: 11px;
+  min-height: 44px;
   border-radius: var(--radius-sm);
   white-space: nowrap;
-  min-height: 33px;
+  min-height: 44px;
 }
 .dropdown-menu > button:hover,
 .dropdown-menu > a:hover,
@@ -1844,14 +1863,14 @@ details > summary::-webkit-details-marker {
 .dialog-overlay {
   position: fixed;
   inset: 0;
-  z-index: 70;
+  z-index: 40;
   background: #151e2e60;
   backdrop-filter: blur(3px);
   animation: fadein 0.15s ease-out;
 }
 .dialog {
   position: fixed;
-  z-index: 75;
+  z-index: 45;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -1864,7 +1883,7 @@ details > summary::-webkit-details-marker {
   border-radius: var(--radius-xl);
   background: var(--panel);
   box-shadow: 0 20px 80px #0a142733;
-  outline: none;
+
   animation: fadein 0.17s ease-out;
 }
 .dialog.wide {
@@ -1892,6 +1911,11 @@ details > summary::-webkit-details-marker {
   margin-top: -5px;
   width: 28px;
   height: 28px;
+
+  min-height: 44px;
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
 }
 .dialog-footer {
   display: flex;
@@ -2203,6 +2227,11 @@ details > summary::-webkit-details-marker {
 .editor-actions .icon-button {
   width: 26px;
   height: 26px;
+
+  min-height: 44px;
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
 }
 .segment-editor {
   padding: 7px 8px 5px;
@@ -2232,9 +2261,12 @@ details > summary::-webkit-details-marker {
   color: var(--subtle);
 }
 .segment-gutter > .icon-button {
-  width: 25px;
-  height: 25px;
+  width: 44px;
+  height: 44px;
   color: var(--subtle);
+
+  min-height: 44px;
+  min-width: 44px;
 }
 .edit-segment textarea {
   border-color: transparent;
@@ -2668,7 +2700,7 @@ details > summary::-webkit-details-marker {
   align-items: center;
   gap: 8px;
   border-radius: var(--radius-sm);
-  min-height: 34px;
+  min-height: 44px;
   padding: 9px;
   font-size: 10px;
   color: var(--muted);
@@ -2763,6 +2795,11 @@ details > summary::-webkit-details-marker {
 .section-controls > .icon-button {
   width: 27px;
   height: 28px;
+
+  min-height: 44px;
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
 }
 .mobile-guide-nav {
   display: none;
@@ -3337,9 +3374,10 @@ details > summary::-webkit-details-marker {
 }
 .quiz-options input {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: 44px;
+  height: 44px;
   opacity: 0;
+  accent-color: var(--primary);
 }
 .quiz-options label:focus-within {
   outline: 2px solid var(--accent);
@@ -3944,11 +3982,18 @@ details > summary::-webkit-details-marker {
 .search-box > input {
   border: 0;
   box-shadow: none !important;
-  outline: none;
+
   padding: 10px 0;
   background: none;
   font-size: 11px;
   height: 37px;
+
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 0;
+  background: none;
+  font-size: 11px;
+  height: 44px;
 }
 .search-box:focus-within {
   border-color: var(--accent);
@@ -3956,6 +4001,11 @@ details > summary::-webkit-details-marker {
 .search-box > .icon-button {
   width: 20px;
   height: 24px;
+
+  min-height: 44px;
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
 }
 .library-filters {
   display: flex;
@@ -3969,8 +4019,11 @@ details > summary::-webkit-details-marker {
 .library-filters select {
   font-size: 9px;
   padding: 9px 27px 9px 10px;
-  height: 38px;
+  height: 44px;
   min-width: 0;
+
+  min-height: 44px;
+  min-width: 44px;
 }
 .select-with-icon {
   display: flex;
@@ -4043,6 +4096,7 @@ details > summary::-webkit-details-marker {
   gap: 18px;
 }
 .library-card {
+  position: relative;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--panel);
@@ -4078,6 +4132,11 @@ details > summary::-webkit-details-marker {
 .library-card-badges .icon-button {
   width: 24px;
   height: 24px;
+
+  min-height: 44px;
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
 }
 .library-card-main {
   padding-top: 19px;
@@ -5874,6 +5933,12 @@ details > summary::-webkit-details-marker {
   .topbar .icon-button {
     width: 29px;
     height: 30px;
+
+  min-height: 44px;
+  min-width: 44px;
+}
+    width: 44px;
+    height: 44px;
   }
   .mobile-menu-button {
     margin-right: 5px;
@@ -5949,6 +6014,7 @@ details > summary::-webkit-details-marker {
     justify-content: space-between;
   }
   .input-tabs > button {
+    min-height: 44px;
     font-size: 9px;
     gap: 5px;
     padding-bottom: 11px;
@@ -5972,6 +6038,11 @@ details > summary::-webkit-details-marker {
     font-size: 11px;
     min-width: 0;
     height: 30px;
+
+  min-height: 44px;
+  min-width: 44px;
+}
+    height: 44px;
   }
   .url-entry > svg {
     width: 17px;
@@ -6389,13 +6460,19 @@ details > summary::-webkit-details-marker {
   .export-dropdown > .button {
     font-size: 9px;
     padding: 7px 9px;
-    min-height: 32px;
+    min-height: 44px;
     gap: 5px;
   }
   .guide-top-actions > .icon-button,
   .guide-top-actions .dropdown > .icon-button {
     width: 25px;
     height: 28px;
+
+  min-height: 44px;
+  min-width: 44px;
+}
+    width: 44px;
+    height: 44px;
   }
   .guide-topline > .text-button {
     font-size: 9px;
@@ -6482,8 +6559,14 @@ details > summary::-webkit-details-marker {
     margin-top: 16px;
   }
   .section-controls > .icon-button {
-    width: 25px;
+2    width: 25px;
     height: 26px;
+
+  min-height: 44px;
+  min-width: 44px;
+}
+    width: 44px;
+    height: 44px;
   }
   .section-controls > .icon-button > svg {
     width: 14px;
@@ -6853,9 +6936,12 @@ details > summary::-webkit-details-marker {
   .library-filters select {
     font-size: 8px;
     padding: 8px 22px 8px 8px;
-    height: 35px;
+    height: 44px;
     background-position: right 5px center;
-  }
+
+  min-height: 44px;
+  min-width: 44px;
+}
   .select-with-icon > svg {
     display: none;
   }
@@ -7424,7 +7510,10 @@ details > summary::-webkit-details-marker {
   }
   .library-filters select {
     font-size: 9px;
-  }
+
+  min-height: 44px;
+  min-width: 44px;
+}
   .library-card-footer {
     font-size: 9px;
   }
@@ -7448,7 +7537,10 @@ details > summary::-webkit-details-marker {
   }
   .section-controls > .icon-button {
     width: 24px;
-  }
+
+  min-height: 44px;
+  min-width: 44px;
+}
   .section-controls {
     margin-top: 13px;
   }
@@ -7488,7 +7580,10 @@ details > summary::-webkit-details-marker {
   }
   .topbar-end > .icon-button {
     display: none;
-  }
+
+  min-height: 44px;
+  min-width: 44px;
+}
   .landing-header .brand {
     font-size: 15px;
   }
@@ -7557,15 +7652,48 @@ details > summary::-webkit-details-marker {
   }
   :root,
   :root.dark {
+    /* Print uses a deliberately light, high-contrast palette in both app
+       themes. Do not carry dark-mode surfaces or pastel action colors onto
+       white paper, where they become unreadable. */
     --bg: #fff;
     --panel: #fff;
+    --sidebar: #fff;
     --text: #222;
     --muted: #555;
+    --subtle: #626b78;
     --border: #ddd;
     --line: #eee;
+    --soft: #f5f6f8;
+    --accent: #b54824;
+    --primary: #b54824;
+    --primary-hover: #963d20;
+    --on-primary: #fff;
+    --accent-soft: #fcf0e9;
+    --accent-line: #f4d1bf;
+    --green: #28604a;
+    --green-soft: #edf5f0;
+    --purple: #5f4c7a;
+    --purple-soft: #f0edf7;
+    --danger: #ba3b43;
+    --danger-soft: #fff0f1;
+  }
+  .dark .button.danger {
+    color: #fff;
   }
   body {
     background: #fff;
+  }
+  /* Print can be invoked from the public landing page as well as saved guides.
+     Normalize foreground/surface pairs so decorative badges and reveal copy
+     remain legible on paper in either app theme. */
+  body,
+  body * {
+    color: #222 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+  a {
+    text-decoration: underline;
   }
   .rich-text pre {
     white-space: pre-wrap;
@@ -7623,4 +7751,35 @@ details > summary::-webkit-details-marker {
   .study-card-content > p {
     font-size: 13px;
   }
+}
+
+
+/* Keyboard users need a visible indicator on fields and dialog containers too. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.dialog:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Keep compact visual controls usable at the WCAG 2.2 target-size threshold. */
+.icon-button,
+.main-nav a,
+.secondary-nav a,
+.dropdown-menu > a,
+.guide-navigation nav > button,
+.input-tabs > button,
+.url-entry input,
+.search-box > input,
+.library-filters select {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+
+/* A single visible keyboard-focus policy covers controls and dialog entry points. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }

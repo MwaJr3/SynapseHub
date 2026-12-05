@@ -50,7 +50,7 @@ export function Sidebar({ open, onClose, collapsed }: { open: boolean; onClose: 
           <NavLink to="/app" className="brand" aria-label="Frontpage home"><Logo /><span>Frontpage</span></NavLink>
           <button className="icon-btn drawer-close" onClick={onClose} aria-label="Close navigation"><X size={20} aria-hidden /></button>
         </div>
-        <nav className="sidebar-scroll" aria-label="Primary">
+        <nav className="sidebar-scroll" aria-label="Primary" tabIndex={0}>
           <ul className="nav-list">
             <li><NavLink to="/app/digest" className={link}><Sparkles size={18} aria-hidden /><span className="nav-label">Digest</span></NavLink></li>
             <li><NavLink to="/app" end className={link}><Newspaper size={18} aria-hidden /><span className="nav-label">All articles</span><Count n={library?.totals.unread ?? 0} label={`${library?.totals.unread ?? 0} unread`} /></NavLink></li>

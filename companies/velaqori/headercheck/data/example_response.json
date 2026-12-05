@@ -1,0 +1,2 @@
+{"url": "https://example.test/", "status": 200, "redirects": ["http://example.test/ -> https://example.test/"],
+ "headers": {"Content-Type": "text/html", "Server": "nginx/1.25.3", "Strict-Transport-Security": "max-age=31536000"}}
