@@ -66,3 +66,33 @@ def test_errors(store, tmp_path):
     r = store.add_evidence(str(f), "x")
     assert store.search("d.txt")[0]["id"] == r["id"]
     assert hash_file(f) == r["sha256"]
+
+
+def test_search_includes_supported_text_content_and_line_numbers(store, tmp_path):
+    f = tmp_path / "incident.txt"
+    f.write_text("ordinary note\nindicator=DEMO-IOC-742\nsecond occurrence DEMO-IOC-742\n", encoding="utf-8")
+    evidence = store.add_evidence(str(f), "analyst")
+
+    matches = store.search("demo-ioc-742")
+
+    assert len(matches) == 1
+    assert matches[0]["id"] == evidence["id"]
+    assert {"field": "content", "line_numbers": [2, 3]} in matches[0]["matches"]
+
+
+def test_search_skips_oversized_and_unsupported_files(store, tmp_path):
+    large = tmp_path / "large.txt"
+    large.write_text("needle " * 100, encoding="utf-8")
+    binary = tmp_path / "archive.bin"
+    binary.write_bytes(b"needle")
+    store.add_evidence(str(large), "analyst")
+    store.add_evidence(str(binary), "analyst")
+
+    assert store.search("needle", max_bytes=16) == []
+
+
+def test_search_rejects_empty_query_and_invalid_limits(store):
+    with pytest.raises(EvidenceError):
+        store.search("  ")
+    with pytest.raises(ValueError):
+        store.search("needle", max_bytes=0)
