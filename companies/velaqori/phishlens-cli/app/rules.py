@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import re
 from urllib.parse import urlparse
 
 from .parse import RISKY_EXTENSIONS, ParsedEmail
@@ -40,6 +41,9 @@ def _defang(url: str) -> str:
     return url.replace("://", "[://]").replace(".", "[.]")
 
 
+DOC_EXTENSIONS = {".pdf", ".doc", ".docx", ".xls", ".xlsx", ".txt", ".jpg", ".png"}
+
+
 def analyse(parsed: ParsedEmail) -> AnalysisReport:
     report = AnalysisReport()
     f = report.findings
@@ -75,6 +79,14 @@ def analyse(parsed: ParsedEmail) -> AnalysisReport:
             f.append(Finding("long-label", "low", "Unusually long domain label",
                              "Very long subdomain labels are used to hide the real registered domain.",
                              _defang(url)))
+        if any(label.startswith("xn--") for label in labels) or any(ord(ch) > 127 for ch in host):
+            f.append(Finding("idn-lookalike", "medium", "Internationalised (punycode / non-ASCII) domain",
+                             "IDN hosts can use look-alike characters from other scripts to imitate a trusted "
+                             "domain. Legitimate IDNs exist — compare the decoded name with the claimed sender.",
+                             _defang(url)))
+        if re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}", host):
+            f.append(Finding("ip-literal-url", "medium", "Link points at a raw IP address",
+                             "Legitimate services rarely ask users to sign in at a bare IP address.", _defang(url)))
         if host.count(".") >= 4:
             f.append(Finding("deep-subdomains", "low", "Many subdomain levels",
                              "Deeply nested subdomains can disguise the true registered domain.",
@@ -83,6 +95,11 @@ def analyse(parsed: ParsedEmail) -> AnalysisReport:
     for att in parsed.attachments:
         name = att.filename.lower()
         risky = next((ext for ext in RISKY_EXTENSIONS if name.endswith(ext)), None)
+        stem_parts = name.rsplit("/", 1)[-1].split(".")
+        if len(stem_parts) >= 3 and f".{stem_parts[-2]}" in DOC_EXTENSIONS:
+            f.append(Finding("double-extension", "medium", "Attachment name uses a document extension before another one",
+                             "Names like report.pdf.zip rely on the first extension to look harmless.",
+                             f"{att.filename} ({att.content_type}, {att.size} bytes)"))
         if risky:
             f.append(Finding("risky-attachment", "high", f"Attachment with risky extension {risky}",
                              "Executable/script/installer/archive attachments are a common malware "
