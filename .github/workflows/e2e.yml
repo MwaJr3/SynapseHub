@@ -1,5 +1,9 @@
 name: Playwright browser suite
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -97,4 +101,191 @@ jobs:
           path: |
             playwright-report/
             test-results/
+          if-no-files-found: ignore
+
+  company-browser:
+    name: ${{ matrix.name }} browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - name: CyberAware Lab
+            app_dir: companies/tamuzi/cyberaware-lab/frontend
+            slug: cyberaware-lab
+            requirements: ../backend/requirements-dev.txt
+          - name: TranscriptWise
+            app_dir: companies/tamuzi/transcriptwise/frontend
+            port: 5311
+            python_backend: true
+          - name: AssetWatch
+            app_dir: companies/velaqori/assetwatch/frontend
+            slug: assetwatch
+            requirements: ../backend/requirements-dev.txt
+          - name: HashSight
+            app_dir: companies/velaqori/hashsight/frontend
+            slug: hashsight
+            requirements: ../backend/requirements-dev.txt
+          - name: IncidentFlow
+            app_dir: companies/velaqori/incidentflow/frontend
+            slug: incidentflow
+            requirements: ../backend/requirements.txt
+          - name: NetScope
+            app_dir: companies/velaqori/netscope/frontend
+            slug: netscope
+            requirements: ../backend/requirements.txt
+          - name: PhishLens
+            app_dir: companies/velaqori/phishlens/frontend
+            slug: phishlens
+            requirements: ../backend/requirements-dev.txt
+          - name: SecureCode Workbench
+            app_dir: companies/velaqori/securecode-workbench/frontend
+            slug: securecode-workbench
+            requirements: ../backend/requirements-dev.txt
+          - name: ThreatIntel Desk
+            app_dir: companies/velaqori/threatintel-desk/frontend
+            slug: threatintel-desk
+            requirements: ../backend/requirements.txt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            companies/package-lock.json
+      - name: Install shared company frontend workspace
+        if: ${{ startsWith(matrix.app_dir, 'companies/') }}
+        run: npm ci --prefix "$GITHUB_WORKSPACE/companies"
+      - name: Setup Python
+        if: ${{ matrix.python_backend == true || matrix.slug != '' }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install company-product backend dependencies
+        if: ${{ matrix.slug != '' }}
+        run: cd "$GITHUB_WORKSPACE/${{ matrix.app_dir }}" && python -m pip install -r "${{ matrix.requirements }}"
+      - name: Install shared Playwright Chromium
+        if: ${{ startsWith(matrix.app_dir, 'companies/') }}
+        run: |
+          "$GITHUB_WORKSPACE/companies/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run company-product E2E with real backend
+        if: ${{ matrix.slug != '' }}
+        run: |
+          "$GITHUB_WORKSPACE/scripts/run-e2e.sh" "${{ matrix.slug }}"
+      - name: Run TranscriptWise browser suite
+        if: ${{ matrix.name == 'TranscriptWise' }}
+        run: |
+          cd "$GITHUB_WORKSPACE/companies/tamuzi/transcriptwise/frontend"
+          python -m venv ../.venv
+          ../.venv/bin/pip install -r ../backend/requirements-dev.txt
+          "$GITHUB_WORKSPACE/companies/node_modules/.bin/playwright" test
+      - name: Upload application Playwright reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-playwright
+          path: |
+            ${{ matrix.app_dir }}/playwright-report/
+            ${{ matrix.app_dir }}/test-results/
+          if-no-files-found: ignore
+
+  tenantcore-browser:
+    name: TenantCore browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: tenantcore_test
+          POSTGRES_USER: tenantcore
+          POSTGRES_PASSWORD: tenantcore_test_dev
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd="pg_isready -U tenantcore -d tenantcore_test"
+          --health-interval=5s --health-timeout=3s --health-retries=20
+      redis:
+        image: redis:7-alpine
+        ports: ["6380:6379"]
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s --health-timeout=3s --health-retries=20
+    env:
+      DATABASE_URL: postgresql+psycopg://tenantcore_app:tenantcore_app_test_dev@localhost:5433/tenantcore_test
+      MIGRATION_DATABASE_URL: postgresql+psycopg://tenantcore:tenantcore_test_dev@localhost:5433/tenantcore_test
+      REDIS_URL: redis://localhost:6380/0
+      JWT_SECRET: ci-only-not-a-production-secret-32-bytes
+      DEMO_MODE: "true"
+      RATE_LIMIT_FAIL_OPEN: "false"
+      CORS_ORIGINS: http://127.0.0.1:5309
+      E2E_BASE_URL: http://127.0.0.1:5309
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: coursework/cbu-assignments/tenantcore/backend/pyproject.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: coursework/cbu-assignments/tenantcore/frontend/package-lock.json
+      - name: Install backend runtime and test dependencies
+        working-directory: coursework/cbu-assignments/tenantcore/backend
+        run: |
+          python -m pip install --upgrade pip setuptools
+          python -m pip install -e '.[dev]'
+      - name: Install frontend dependencies
+        working-directory: coursework/cbu-assignments/tenantcore/frontend
+        run: npm ci
+      - name: Create isolated runtime role, migrate and seed fictional demo tenants
+        working-directory: coursework/cbu-assignments/tenantcore/backend
+        run: |
+          python - <<'PY'
+          import os
+          import psycopg
+          url = os.environ["MIGRATION_DATABASE_URL"].replace("postgresql+psycopg://", "postgresql://")
+          with psycopg.connect(url, autocommit=True) as db:
+              db.execute("CREATE ROLE tenantcore_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS PASSWORD 'tenantcore_app_test_dev'")
+          PY
+          python -m alembic upgrade head
+          python -m app.demo.seed
+      - name: Start TenantCore API
+        working-directory: coursework/cbu-assignments/tenantcore/backend
+        run: |
+          python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 > /tmp/tenantcore-api.log 2>&1 &
+          python - <<'PY'
+          import time
+          import urllib.request
+          for _ in range(60):
+              try:
+                  urllib.request.urlopen("http://127.0.0.1:8000/health/ready", timeout=1)
+                  break
+              except Exception:
+                  time.sleep(1)
+          else:
+              raise RuntimeError("TenantCore API did not become ready")
+          PY
+      - name: Install Playwright Chromium
+        working-directory: coursework/cbu-assignments/tenantcore/frontend
+        run: npx playwright install --with-deps chromium
+      - name: Run real multi-tenant browser workflows
+        working-directory: coursework/cbu-assignments/tenantcore/frontend
+        run: npx playwright test
+      - name: Show API logs on failure
+        if: failure()
+        run: cat /tmp/tenantcore-api.log || true
+      - name: Upload TenantCore Playwright reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TenantCore-playwright
+          path: |
+            coursework/cbu-assignments/tenantcore/frontend/playwright-report/
+            coursework/cbu-assignments/tenantcore/frontend/test-results/
           if-no-files-found: ignore

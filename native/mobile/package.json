@@ -51,6 +51,19 @@
     "@expo/metro-config": {
       "glob": "^14.0.2",
       "minimatch": "^11.0.1"
+    },
+    "ws": "8.23.1",
+    "@react-native/dev-middleware": {
+      "ws": "7.5.14"
+    },
+    "react-devtools-core": {
+      "ws": "7.5.14"
+    },
+    "metro": {
+      "ws": "7.5.14"
+    },
+    "react-native": {
+      "ws": "7.5.14"
     }
   }
 }

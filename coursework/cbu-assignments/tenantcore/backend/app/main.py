@@ -19,7 +19,11 @@ from app.middleware.observability import configure_logging, install_observabilit
 settings = get_settings()
 configure_logging(settings.log_level)
 logger = structlog.get_logger(__name__)
+# TenantCore uses structlog for structured request and exception logging.
+# Disable only FastAPI 0.165's broken OTel log-proxy bridge; request metrics,
+# tracing, and application logs remain active.
 app = FastAPI(
+    telemetry={"logs": False},
     title="TenantCore API",
     version=__version__,
     description="Multi-tenant SaaS control plane with PostgreSQL Row-Level Security.",

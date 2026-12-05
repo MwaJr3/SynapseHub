@@ -25,8 +25,10 @@ export default function IndicatorsPage() {
     .then((r) => setRows(r.indicators)).catch((e) => setError(String(e)))
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    q ? params.set("q", q) : params.delete("q")
-    triage ? params.set("triage", triage) : params.delete("triage")
+    if (q) params.set("q", q)
+    else params.delete("q")
+    if (triage) params.set("triage", triage)
+    else params.delete("triage")
     const qs = params.toString()
     window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash)
     load()
@@ -41,7 +43,7 @@ export default function IndicatorsPage() {
       </div></BlurFade>
       <div style={{ display: "flex", gap: "0.75rem" }}>
         <input aria-label="Search value" className="input" placeholder="search value" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input" style={{ maxWidth: "14rem" }} value={triage} onChange={(e) => setTriage(e.target.value)}>
+        <select aria-label="Filter by triage state" className="input" style={{ maxWidth: "14rem" }} value={triage} onChange={(e) => setTriage(e.target.value)}>
           <option value="">all triage states</option>
           <option>unreviewed</option><option>suspicious</option><option>confirmed-malicious</option>
           <option>false-positive</option><option>accepted-risk</option>
@@ -79,7 +81,7 @@ export default function IndicatorsPage() {
       )}
       {open && (
         <div className="card" style={{ display: "grid", gap: "0.65rem" }}>
-          <h3 style={{ margin: 0 }}>{open.value}</h3>
+          <h2 style={{ margin: 0 }}>{open.value}</h2>
           <p style={{ margin: 0, fontSize: "0.88rem" }}>{open.framing}</p>
           <label style={{ fontSize: "0.9rem" }}>
             Triage:{" "}

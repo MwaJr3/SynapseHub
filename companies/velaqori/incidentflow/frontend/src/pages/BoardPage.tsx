@@ -20,8 +20,10 @@ export default function BoardPage() {
   useEffect(() => { load() }, [status])
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    status ? params.set("status", status) : params.delete("status")
-    search ? params.set("q", search) : params.delete("q")
+    if (status) params.set("status", status)
+    else params.delete("status")
+    if (search) params.set("q", search)
+    else params.delete("q")
     const qs = params.toString()
     window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash)
   }, [status, search])
@@ -35,10 +37,10 @@ export default function BoardPage() {
         Transitions are enforced server-side; closing requires the lead role.
       </div></BlurFade>
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
-        <h3 style={{ margin: 0 }}>Open an incident</h3>
+        <h2 style={{ margin: 0 }}>Open an incident</h2>
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
           <input aria-label="Title" className="input" placeholder="title" value={title} onChange={(e) => setTitle(e.target.value)} style={{ maxWidth: "22rem" }} />
-          <select className="input" style={{ maxWidth: "10rem" }} value={severity} onChange={(e) => setSeverity(e.target.value)}>
+          <select aria-label="Incident severity" className="input" style={{ maxWidth: "10rem" }} value={severity} onChange={(e) => setSeverity(e.target.value)}>
             <option>low</option><option>medium</option><option>high</option><option>critical</option>
           </select>
           <span className="hint">Severity guide: low = minor, no urgency; medium = limited impact; high = significant impact, act soon; critical = major impact, act now.</span>
@@ -50,7 +52,7 @@ export default function BoardPage() {
           }}>Create</button>
           <span id="board-incidentflow-1-hint" className="hint">Fill in the field above to enable this.</span>
         </div>
-        <textarea className="input" rows={2} placeholder="initial description (optional)" value={description} onChange={(e) => setDescription(e.target.value)} />
+        <textarea aria-label="Initial incident description" className="input" rows={2} placeholder="initial description (optional)" value={description} onChange={(e) => setDescription(e.target.value)} />
         {error && <p role="alert" style={{ color: "#9b2226", margin: 0 }}>{error}</p>}
         {flash && <p role="status" style={{ color: "#1b5e34", margin: 0 }}>{flash}</p>}
       </div>

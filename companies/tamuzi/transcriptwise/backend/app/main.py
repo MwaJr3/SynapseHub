@@ -46,7 +46,13 @@ async def lifespan(app: FastAPI):
             await task
 
 
+# Application logging is handled by the standard logging stack. FastAPI 0.165's
+# native OTel log adapter currently passes the logger provider through the
+# module-level get_logger proxy, which is incompatible with the OTel API's
+# keyword-only provider signature. Keep traces/metrics enabled but disable
+# only FastAPI's duplicate OTel log bridge until upstream corrects it.
 app = FastAPI(
+    telemetry={"logs": False},
     docs_url=None if settings.app_env == "production" else "/docs",
     redoc_url=None if settings.app_env == "production" else "/redoc",
     title="TranscriptWise API",

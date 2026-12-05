@@ -13,3 +13,13 @@ data/
 
 # Frontpage ships its curated sample feeds (guest mode depends on them)
 !velaqori/frontpage/data/
+
+# Synthetic fixtures shipped for tests/demos
+!velaqori/secops-dash/data/
+!velaqori/loginsense/data/
+!velaqori/secweblab/data/
+!velaqori/threatintel-desk-cli/data/
+!velaqori/headercheck/data/
+!velaqori/phishlens-cli/data/
+!velaqori/loginsense/data/*.log
+!velaqori/sentinellog/backend/examples/*.log

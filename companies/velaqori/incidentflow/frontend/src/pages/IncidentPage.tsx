@@ -28,7 +28,7 @@ export default function IncidentPage() {
       <h1>#{rec.id} {rec.title} <span className="badge">{rec.status}</span> <span className={`badge ${rec.severity}`}>{rec.severity}</span></h1>
       <div className="notice">{rec.disclaimer}</div>
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
-        <h3 style={{ margin: 0 }}>Lifecycle</h3>
+        <h2 style={{ margin: 0 }}>Lifecycle</h2>
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
           {(NEXT[rec.status] ?? []).map((t) => (
             <button key={t} className="btn" onClick={async () => {

@@ -18,8 +18,10 @@ export default function FindingsPage() {
   useEffect(() => { load() }, [runId, severity, triageFilter])
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    severity ? params.set("severity", severity) : params.delete("severity")
-    triageFilter ? params.set("triage", triageFilter) : params.delete("triage")
+    if (severity) params.set("severity", severity)
+    else params.delete("severity")
+    if (triageFilter) params.set("triage", triageFilter)
+    else params.delete("triage")
     const qs = params.toString()
     window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash)
   }, [severity, triageFilter])
@@ -42,11 +44,11 @@ export default function FindingsPage() {
         guidance to evaluate, never applied automatically. Evidence is redacted.
       </div></BlurFade>
       <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-        <select className="input" style={{ maxWidth: "12rem" }} value={severity} onChange={(e) => setSeverity(e.target.value)}>
+        <select aria-label="Filter findings by severity" className="input" style={{ maxWidth: "12rem" }} value={severity} onChange={(e) => setSeverity(e.target.value)}>
           <option value="">all severities</option>
           <option>critical</option><option>high</option><option>medium</option><option>low</option><option>info</option>
         </select>
-        <select className="input" style={{ maxWidth: "12rem" }} value={triageFilter} onChange={(e) => setTriageFilter(e.target.value)}>
+        <select aria-label="Filter findings by triage state" className="input" style={{ maxWidth: "12rem" }} value={triageFilter} onChange={(e) => setTriageFilter(e.target.value)}>
           <option value="">all triage states</option>
           <option>open</option><option>accepted</option><option>fixed</option><option>suppressed</option>
         </select>
