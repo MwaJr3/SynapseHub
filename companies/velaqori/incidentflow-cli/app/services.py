@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import os
+from pathlib import Path
+import stat
 
 from .db import connect
 from .intake import EvidenceItem, IntakeError, build_timeline, collect
@@ -9,6 +12,9 @@ from .intake import EvidenceItem, IntakeError, build_timeline, collect
 
 class EvidenceError(ValueError):
     pass
+
+
+_TEXT_EXTENSIONS = {".txt", ".log", ".csv", ".json", ".md", ".yaml", ".yml", ".xml", ".html", ".htm", ".py", ".js", ".ts", ".sql", ".ini", ".cfg", ".toml", ".sh"}
 
 
 def _now() -> str:
@@ -60,11 +66,55 @@ class EvidenceStore:
                 "note": "A hash match confirms content integrity since collection; it does NOT prove "
                         "the authenticity of the collection process itself."}
 
-    def search(self, query: str) -> list[dict]:
-        like = f"%{query}%"
-        rows = self.conn.execute("SELECT * FROM evidence WHERE path LIKE ? OR notes LIKE ? ORDER BY id",
-                                 (like, like)).fetchall()
-        return [dict(r) for r in rows]
+    @staticmethod
+    def _search_text_file(path: Path, needle: str, max_bytes: int) -> list[int]:
+        """Return matching line numbers from supported text files; never execute or follow symlinks."""
+        if path.suffix.lower() not in _TEXT_EXTENSIONS or path.is_symlink():
+            return []
+        flags = os.O_RDONLY
+        if hasattr(os, "O_BINARY"):
+            flags |= os.O_BINARY
+        if hasattr(os, "O_NOFOLLOW"):
+            flags |= os.O_NOFOLLOW
+        try:
+            descriptor = os.open(path, flags)
+            with os.fdopen(descriptor, "rb") as stream:
+                metadata = os.fstat(stream.fileno())
+                if not stat.S_ISREG(metadata.st_mode) or metadata.st_size > max_bytes:
+                    return []
+                hits = []
+                for line_number, raw_line in enumerate(stream, start=1):
+                    if needle in raw_line.decode("utf-8", errors="replace").casefold():
+                        hits.append(line_number)
+                return hits
+        except OSError:
+            # Evidence can be moved, become unreadable, or be on an unsupported filesystem.
+            return []
+
+    def search(self, query: str, *, max_bytes: int = 1_048_576) -> list[dict]:
+        """Search stored paths/notes and bounded text content; report locations, not snippets."""
+        cleaned = query.strip() if isinstance(query, str) else ""
+        if not cleaned:
+            raise EvidenceError("search query must not be empty")
+        if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes < 1:
+            raise ValueError("max_bytes must be a positive integer")
+        needle = cleaned.casefold()
+        rows = self.conn.execute("SELECT * FROM evidence ORDER BY id").fetchall()
+        results = []
+        for row in rows:
+            item = dict(row)
+            matches = []
+            if needle in item["path"].casefold():
+                matches.append({"field": "path"})
+            if needle in (item.get("notes") or "").casefold():
+                matches.append({"field": "notes"})
+            line_numbers = self._search_text_file(Path(item["path"]), needle, max_bytes)
+            if line_numbers:
+                matches.append({"field": "content", "line_numbers": line_numbers})
+            if matches:
+                item["matches"] = matches
+                results.append(item)
+        return results
 
     def timeline(self) -> list[dict]:
         entries = []
