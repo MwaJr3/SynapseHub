@@ -176,6 +176,25 @@
     "runnableLocally": true
   },
   {
+    "slug": "hashcheck",
+    "name": "HashCheck",
+    "path": "companies/velaqori/hashcheck",
+    "companySlug": "velaqori-systems",
+    "companyName": "Velaqori Systems",
+    "summary": "Compute and verify file hashes and checksum manifests, failing loudly instead of silently passing.",
+    "title": "HashCheck",
+    "tags": [
+      "security",
+      "cli",
+      "integrity"
+    ],
+    "interfaces": [
+      "python",
+      "cli"
+    ],
+    "runnableLocally": true
+  },
+  {
     "slug": "headercheck",
     "name": "HeaderCheck",
     "path": "companies/velaqori/headercheck",
