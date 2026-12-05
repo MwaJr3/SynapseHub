@@ -42,6 +42,8 @@
 
 An earlier completed Python matrix ran all 20 project test jobs successfully before the later targeted enhancements to IncidentFlow, SentinelCore, SecWebLab and SecOps Dash. The latest branch run must complete before those new tests and the new per-project pip-audit checks can be marked verified. A queued, cancelled or failed run is not a passing result.
 
+The existing cross-application frontend smoke and Playwright workflows are separately failing at the shared company-workspace `npm ci` step. The `companies/package-lock.json` on base branch `Dev` is malformed JSON (missing delimiters in several dependency entries). This is outside the 20 Python applications and was not modified in this PR; it remains a repository-level frontend CI blocker.
+
 ## Remaining work before claiming full master-prompt compliance
 
 1. Complete the latest 20-project Python matrix and resolve every test or dependency-audit failure.
