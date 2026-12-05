@@ -49,6 +49,16 @@ export function Reader({ item, prefs, mode, hasPrev, hasNext, position, onPrev, 
     if (!root) return;
     root.querySelectorAll('img').forEach((img) => { img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer'; });
     root.querySelectorAll('a[href]').forEach((a) => { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener noreferrer nofollow'); });
+    // Only add a tab stop when article content really overflows. This preserves
+    // the normal reading order for short blocks while making long code/table
+    // regions keyboard-scrollable instead of mouse-only.
+    root.querySelectorAll<HTMLElement>('pre, table').forEach((region) => {
+      if (region.scrollWidth <= region.clientWidth + 1) return;
+      region.tabIndex = 0;
+      if (!region.hasAttribute('aria-label')) {
+        region.setAttribute('aria-label', region.tagName === 'PRE' ? 'Scrollable code block' : 'Scrollable article table');
+      }
+    });
   }, [full]);
 
   const html = full?.content_html?.trim();
@@ -105,7 +115,7 @@ export function Reader({ item, prefs, mode, hasPrev, hasNext, position, onPrev, 
         {item.url && <a className="btn btn-sm btn-primary reader-original" href={item.url} target="_blank" rel="noopener noreferrer" onClick={() => onOriginal(live)}>Original <ExternalLink size={14} aria-hidden /></a>}
       </header>
 
-      <div className="reader-scroll" ref={scrollRef}>
+      <div className="reader-scroll" ref={scrollRef} tabIndex={0} aria-label="Article content">
         <article className="reader-article">
           <div className="reader-source"><FeedIcon id={item.feed_id} title={item.feed_title} src={item.feed_icon} size={18} /><span>{item.feed_title}</span></div>
           <h1 className="reader-title">{item.title}</h1>

@@ -188,3 +188,24 @@ The latest checked branch head at the time of this update is under PR #185. Evid
 - External Vercel deployment status contexts remain blocked by the platform's build-rate limits. These checks are not application test failures, but there is no deployment-success evidence on this branch.
 
 Phase 5 remains open until all 20 cross-app smoke jobs and all detailed company browser jobs are green, the low-confidence scroll cues and 644 token-spacing review items are appropriately addressed or accepted with owners, and representative manual keyboard/screen-reader review is documented. Phase 6 automated Node/security/build/mobile checks are green on the observed head, but release is not closed until final-head CI completes, platform limitations are accepted, and release/tag approval is recorded. Windows/macOS CI remains unverified.
+## Final browser and human-accessibility evidence work — 2026-12-04
+
+Implementation is carried on branch fix/phase5-browser-a11y-evidence; no Northstar product capabilities are introduced.
+
+### Browser journeys added
+- FrontPage guest workspace: deterministic 18-category fixture exercises sidebar vertical scrolling, article reader vertical scrolling, overflowing article code/table horizontal scrolling, command palette result scrolling and dialog focus restoration. The sidebar is now keyboard-focusable; overflowing code/table regions receive a focusable name only when they actually overflow.
+- Vocal Separator: a deterministic API/session fixture opens a long processing report, verifies keyboard focus and PageDown scrolling of the raw JSON output, and applies axe's scroll-region rule. No real audio is uploaded and no separation job is started.
+- ChessScope: browser fixture checks the chessboard grid's 64 named cells, single roving tab stop, arrow-key movement, pawn promotion dialog focus, backward Tab wrap, Escape and source-square focus restoration.
+- Company Platform: composed /openjarvis heading outline and /contact accessible field names, input types, required/minimum-length constraints and axe WCAG 2.2 AA/best-practice scan are checked without submitting the live contact form.
+- Existing TranscriptWise browser journeys and portfolio/Vocal Separator shell, keyboard, responsive and reduced-motion checks remain in place.
+
+### Human accessibility evidence
+docs/UX_ACCESSIBILITY_HUMAN_REVIEW.md now defines five representative sessions (TranscriptWise, FrontPage, ChessScope, Vocal Separator and Company Platform), the test setup and evidence fields, and sign-off rows for NVDA/Windows, VoiceOver/macOS or iOS, and TalkBack/Android. These sessions are intentionally unsigned. Automated browser tests do not reproduce a human user's understanding of screen-reader announcements or real AT/browser combinations.
+
+### Current acceptance boundary
+- The new and existing browser suites must pass on the final PR head, including all cross-app matrix jobs, all company-product E2E jobs, TenantCore, root Playwright and strict Northstar quality/security/release gates.
+- Regenerate the complete detailed audit and reconcile the triage ledger from that exact final scan.
+- Human keyboard/screen-reader sessions must be completed by named reviewers, with actual AT versions, browsers, OS, spoken output, evidence and retest ownership. Do not change Pending to Pass without that record.
+- Vercel deployment/build-rate limits, Windows/macOS support and any other external limitations must be explicitly accepted by maintainers; they are not silently treated as passed.
+
+**Phase status remains open:** Phase 5 cannot close until browser results and human AT sign-offs are recorded. Phase 6 cannot close until every release/security/compatibility gate passes on the final release candidate and the remaining limitations receive maintainer acceptance.

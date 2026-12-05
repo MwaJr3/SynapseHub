@@ -1392,7 +1392,7 @@ export default function App() {
                 </div>
                 <details className="raw-json">
                   <summary>View raw processing report</summary>
-                  <pre>{JSON.stringify(results.report, null, 2)}</pre>
+                  <pre tabIndex={0} aria-label="Raw processing report JSON">{JSON.stringify(results.report, null, 2)}</pre>
                 </details>
               </section>
             </>
