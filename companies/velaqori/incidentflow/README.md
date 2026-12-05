@@ -1,53 +1,70 @@
-# IncidentFlow — Incident Lifecycle & Response Record
+# IncidentFlow — Incident Lifecycle and Forensic Casework Web Companion
 
-**Keep the response moving — and keep the record honest.** A working
-React/TypeScript + FastAPI application: lifecycle state machine, role-based
-rights, append-only audit trail, tasks, evidence intake (hashing engine reused
-from `apps/incidentflow-cli`), and reports that state their limitations.
+## 1. Project Title and Summary
+**Web Companion to Project 14 (`IncidentFlow CLI`)**
 
-## What is implemented
+Full-stack FastAPI + React incident response casework application enforcing lifecycle transitions (`new -> triaged -> contained -> resolved -> closed`), RBAC (`observer`, `responder`, `lead`), append-only audit trails, responder tasks, and SHA-256 evidence intake.
 
-| Area | Working functionality | Important boundary |
-|---|---|---|
-| Lifecycle | new → triaged → contained → resolved → closed (+ reopened); illegal transitions refused with 409 (tested) | State machine enforced server-side, never client-side only |
-| RBAC | observer (read-only) / responder / lead; closing is lead-only (tested) | Role rights enforced on every route |
-| Audit | Append-style audit log of every mutation (create/transition/task/evidence/assign) | "Entries are recorded, never edited or removed" — no mutation endpoints exist |
-| Timeline | Recorded sequence of responder entries + transitions | "Not proof of chronology or fact" — stated in-product |
-| Evidence | Streamed SHA-256 intake, content-based duplicate refusal (409), custody entries | "Integrity since collection only — not authenticity" (tested) |
-| Tasks | Create + status (todo/in_progress/done) per incident | — |
-| Reports | Per-incident JSON export with timeline/evidence/tasks + limitations | "Not a forensic/legal admissibility tool" |
-| Accounts | Gold auth: PBKDF2 sessions, password reset (dev-token delivery), TOTP MFA, session revocation | Generic sign-in errors |
+## 2. Real-World Security Problem
+Coordinating multi-responder incident tasks, lifecycle approvals, and evidence checksums across chat threads leads to lost decisions and unauthorized premature case closure.
 
-## Screens
-Board (filter by status + create), Incident detail (lifecycle transitions with
-notes, assignee, timeline, tasks, evidence, export), Audit trail, Login with
-role selection. Loading, empty, error and success states throughout.
+## 3. Learning Objectives
+- Server-side state-machine enforcement (`409` on illegal transitions) and lead-only case closure.
+- Append-only mutation auditing and PBKDF2 + TOTP MFA authentication.
 
-## Run
+## 4. Threat Model and Trust Boundaries
+- **Protected asset:** Case lifecycle records, audit trail immutability, and user sessions.
+- **Mitigations:** Role checks on every endpoint, duplicate evidence SHA-256 detection, generic auth errors, and explicit non-admissibility disclaimers.
 
-```bash
-cd backend
-pip install -r requirements-dev.txt
-cp ../.env.example ../.env
-alembic upgrade head
-uvicorn app.main:app --reload --port 8017
-
-cd ../frontend
-npm install --legacy-peer-deps
-npm run dev                          # http://localhost:5303
+## 5. Architecture Overview
+```text
+frontend (React/Vite) -> backend/app/main.py -> services.py + engine/intake.py -> SQLite/PostgreSQL
 ```
 
-## Test
-```bash
-cd backend && python3 -m pytest tests/ -q     # 9 tests: state machine legality, role
-                                              # rights, lifecycle flow + audit,
-                                              # evidence dedup + hashing caveat, migrations
-cd frontend && npm run typecheck && npm test  # 2 tests
-```
-E2E + screenshots: `scripts/run-e2e.sh incidentflow` (needs Playwright browsers).
+## 6. Feature List
+- Lifecycle state machine, RBAC (`observer`/`responder`/`lead`), append-only audit log, responder task board, SHA-256 evidence intake, and per-incident JSON export.
 
-## Known limitations
-- Evidence is pasted text in this build (the CLI's file-based intake path is
-  reused for hashing semantics); filesystem journaling is out of scope.
-- Not a forensic/legal admissibility tool (stated in-product).
-- Screenshots via `scripts/run-e2e.sh incidentflow`; pending in the build sandbox.
+## 7. Safety and Ethical Use Notes
+- Operational workflow tracker only; timestamps reflect entry time and do not establish legal admissibility.
+
+## 8. Tech Stack
+- **Backend:** Python 3.11+, FastAPI, SQLAlchemy, Alembic.
+- **Frontend:** React, TypeScript, Vite.
+
+## 9. Project Structure
+```text
+companies/velaqori/incidentflow/
+├── .env.example
+├── backend/ (app/, alembic/, tests/, pyproject.toml, requirements.txt)
+└── frontend/
+```
+
+## 10. Installation and Setup
+```bash
+cd companies/velaqori/incidentflow/backend
+python -m pip install -r requirements.txt
+```
+
+## 11. Configuration and Environment Variables
+See `.env.example` (`DATABASE_URL`, session configuration).
+
+## 12. Usage Examples
+```bash
+cd companies/velaqori/incidentflow/backend
+python -m uvicorn app.main:app --port 8017
+```
+
+## 13. Sample Inputs and Expected Outputs
+Exports structured incident JSON containing `status`, `timeline`, `tasks`, `evidence`, and forensic boundary notes.
+
+## 14. Testing and Verification
+```bash
+cd companies/velaqori/incidentflow/backend && python -m pytest tests/ -v
+cd ../frontend && npm test
+```
+
+## 15. Known Limitations
+- Web companion ingests text artifacts; use `incidentflow-cli` for local binary/document filesystem intake.
+
+## 16. Future Improvements
+- Direct import of signed `incidentflow-cli` JSON bundles.

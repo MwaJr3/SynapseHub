@@ -11,12 +11,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="secretscan",
                                      description="Scan an explicitly selected directory for secret candidates.")
     parser.add_argument("root", help="Directory to scan (explicit scope; excluded dirs are skipped).")
+    parser.add_argument("--exclude", action="append", default=[], help="Additional directory name to exclude (repeatable).")
     parser.add_argument("--json", help="Write a redacted JSON report to this path.")
     parser.add_argument("--fail-on-findings", action="store_true",
                         help="Exit 1 when candidates are found (for pre-commit hooks).")
     args = parser.parse_args(argv)
     try:
-        report = scan(args.root)
+        report = scan(args.root, exclude_dirs=set(args.exclude))
         for f in report.findings:
             print(f"[{f.severity}] {f.file}:{f.line} {f.title}: {f.redacted}")
         for s in report.skipped:

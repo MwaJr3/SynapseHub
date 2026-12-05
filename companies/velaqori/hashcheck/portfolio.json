@@ -1,0 +1,22 @@
+{
+  "name": "HashCheck",
+  "slug": "hashcheck",
+  "shortDescription": "Streaming SHA-256 hashing and JSON integrity-manifest verification for local files and directories.",
+  "tags": ["security", "cli", "python", "file-integrity", "forensics"],
+  "stack": ["Python 3.10+", "hashlib", "argparse", "pytest"],
+  "repositoryUrl": "",
+  "demoUrl": "",
+  "coverImage": "",
+  "features": [
+    "Streaming SHA-256 hashing for individual and batch files",
+    "Versioned JSON baseline manifests with relative paths and sizes",
+    "Detection of changed, missing, new and inaccessible files",
+    "Path traversal and symbolic-link protections; read-only verification",
+    "Human-readable and JSON reports with meaningful exit codes"
+  ],
+  "knownLimitations": [
+    "Baseline authenticity depends on protecting the manifest separately",
+    "Symbolic links are intentionally skipped",
+    "Concurrent filesystem changes can affect a scan; no forensic acquisition guarantee"
+  ]
+}

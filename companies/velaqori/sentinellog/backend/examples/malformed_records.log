@@ -1,0 +1,4 @@
+This line has no timestamp or structured syslog fields.
+Oct 99 25:61:61 broken-host sshd[not-a-number]: Failed password for fake-user from 203.0.113.88
+2026-13-40T25:61:61Z malformed-host ERROR impossible timestamp in synthetic fixture
+# Synthetic malformed input: parser should preserve these lines as records, not crash.

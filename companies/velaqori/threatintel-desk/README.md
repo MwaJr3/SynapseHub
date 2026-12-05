@@ -1,53 +1,94 @@
-# ThreatIntel Desk — Indicator Ingestion, Dedup & Triage
+# ThreatIntel Desk — Threat Intelligence Lookup and Enrichment (Web + CLI)
 
-**Collect the observations. Keep the doubt. Make the call yourself.** A
-working React/TypeScript + FastAPI application wrapping the tested
-ThreatIntel Desk indicator engine (reused from `apps/threatintel-desk-cli`).
+## 1. Project Title and Summary
+**Python Cybersecurity Engineering Lab · Project 17 (Advanced)**
 
-## What is implemented
+ThreatIntel Desk validates and canonicalizes IOCs (IPv4/IPv6, domains, URLs, MD5/SHA-1/SHA-256 hashes), queries local offline datasets by default (with opt-in adapter support for external HTTP reputation APIs), caches responses with timestamps and source provenance, refuses private/internal IP leakage, and consolidates multi-source verdicts while keeping `unavailable` and `no-data` explicitly distinct from `clean`.
 
-| Area | Working functionality | Important boundary |
-|---|---|---|
-| Ingestion | Feeds (manual / file-import / simulated), operator-triggered runs + per-feed intervals (scheduler-target endpoint), run history with fetched/new/merged/error counts | Simulated feeds produce **labelled fictional demo data** (deterministic) |
-| Parsing | IP/domain/URL/hash validation via the reused engine; bad lines rejected with counts, never crashes | — |
-| Dedup | Canonicalization (case/trailing-dot/hash-case) then source merge: one record, every source listed | Dedup happens before triage — merged records keep full provenance |
-| Framing | Source count + framing text on every indicator | "Appearing in one feed is **NOT proof of maliciousness**; absence is NOT proof of safety" (tested) |
-| Triage | unreviewed / suspicious / confirmed-malicious / false-positive / accepted-risk + case references + analyst notes | Triage is explicitly a human judgment |
-| Reports | Per-indicator JSON export with provenance + disclaimers | "Provider responses are unverified third-party claims" |
-| Accounts | Gold auth: PBKDF2 sessions, password reset (dev-token delivery), TOTP MFA, session revocation | Generic sign-in errors |
+## 2. Real-World Security Problem
+Analysts pasting internal IPs or sensitive URLs into public reputation portals accidentally leak confidential infrastructure, and naive enrichment scripts treat 'not found in feed' as 'safe'.
 
-## Screens
-Feeds (create/run/history + line import), Indicators (search/filter, detail
-with triage + case linking + export), Login. Loading, empty, error and
-success states throughout.
+## 3. Learning Objectives
+- Validate and normalize heterogeneous IOC types before enrichment.
+- Implement clean provider interfaces (`LocalDatasetProvider`, `HttpReputationProvider`) with provenance-preserving local caching.
+- Block RFC 1918 / loopback / localhost indicators from external transmission.
 
-## Run
+## 4. Threat Model and Trust Boundaries
+- **Protected asset:** Confidentiality of internal indicators and accuracy of provenance metadata.
+- **Mitigations:** Offline local dataset by default; `--external` requires explicit `TI_PROVIDER_URL`; private/loopback IPs and `localhost` URLs raise `ProviderError` before any outbound HTTP call; API keys read from env vars only.
 
-```bash
-cd backend
-pip install -r requirements-dev.txt
-cp ../.env.example ../.env
-alembic upgrade head
-uvicorn app.main:app --reload --port 8018
-
-cd ../frontend
-npm install --legacy-peer-deps
-npm run dev                          # http://localhost:5307
+## 5. Architecture Overview
+```text
+CLI companion: companies/velaqori/threatintel-desk-cli/app/{indicators,providers,cache,report,cli}.py
+Web platform:  frontend (React) -> backend/app/main.py -> indicator canonicalization, feed merge & triage -> SQLite
 ```
 
-## Test
-```bash
-cd backend && python3 -m pytest tests/ -q     # 10 tests: indicator parsing/canonicalization,
-                                              # single-feed framing, ingest dedup + source merge,
-                                              # simulated labelling, triage validation, migrations
-cd frontend && npm run typecheck && npm test  # 2 tests
-```
-E2E + screenshots: `scripts/run-e2e.sh threatintel-desk` (needs Playwright browsers).
+## 6. Feature List
+- Strict IOC parser (`ip`, `domain`, `url`, `hash-md5`, `hash-sha256`).
+- Batch indicator file enrichment (`--file indicators.txt --no-cache --json`) integrated with `SecOps Dash`.
+- Provenance-tracked caching (`retrieved_at`, `provider`, `cached`).
+- Honest consensus engine distinguishing `reported-malicious (unverified)`, `inconclusive (no data — not a clearance)`, and `unavailable`.
 
-## Known limitations
-- The bundled dataset/simulated feeds are fictional demo data, labelled everywhere.
-- External reputation lookups (the CLI's HTTP provider) stay opt-in server-side;
-  this deployment runs offline-first and contacted no live feeds.
-- Scheduled ingestion is interval-configured and triggered via the run endpoint —
-  wire your scheduler (cron) to it in deployment.
-- Screenshots via the e2e script; pending in the build sandbox.
+## 7. Safety and Ethical Use Notes
+- Never upload raw sensitive files to third-party threat feeds; enrich hashes or public indicators only when authorized.
+- Third-party threat feeds contain false positives (shared CDNs, recycled IPs) and are **unverified context, never proof**.
+
+## 8. Tech Stack
+- **CLI:** Python 3.11+ standard library only.
+- **Web Backend:** FastAPI, SQLAlchemy, Alembic.
+- **Frontend:** React, TypeScript, Vite.
+
+## 9. Project Structure
+```text
+companies/velaqori/threatintel-desk/
+├── .env.example
+├── backend/ (app/, alembic/, tests/, pyproject.toml, requirements.txt)
+└── frontend/
+companies/velaqori/threatintel-desk-cli/ (standalone stdlib CLI + tests)
+```
+
+## 10. Installation and Setup
+```bash
+cd companies/velaqori/threatintel-desk/backend
+python3 -m venv .venv && . .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+## 11. Configuration and Environment Variables
+See `.env.example`: optional `TI_PROVIDER_URL` and `TI_PROVIDER_KEY` (used only when `--external` is explicitly passed).
+
+## 12. Usage Examples
+```bash
+# Standalone CLI
+cd companies/velaqori/threatintel-desk-cli
+python3 -m app.cli 203.0.113.66 evil-demo.example --json
+python3 -m app.cli --file indicators.txt --no-cache --json
+
+# Web Backend
+cd ../threatintel-desk/backend
+python3 -m uvicorn app.main:app --port 8018
+```
+
+## 13. Sample Inputs and Expected Outputs
+```json
+{
+  "indicator": "203.0.113.66",
+  "consensus": "reported-malicious by at least one source (unverified)",
+  "disclaimer": "A provider response is unverified third-party information, not conclusive proof..."
+}
+```
+
+## 14. Testing and Verification
+```bash
+cd companies/velaqori/threatintel-desk/backend && python -m pytest tests/ -v
+cd ../../threatintel-desk-cli && python -m pytest tests/ -v --cov=app
+```
+Covers IOC validation, local lookup, cache provenance, private-IP external refusal, unavailable provider handling, and `--file` batch enrichment.
+
+## 15. Known Limitations
+- Bundled dataset (`synthetic_intel.json`) contains synthetic RFC 5737 / `.example` indicators only.
+- Does not perform active DNS or WHOIS probing.
+
+## 16. Future Improvements
+- STIX 2.1 bundle import/export.
+- Per-provider token-bucket rate limiting and TTL cache expiration.

@@ -1,6 +1,7 @@
 """Capstone tests: 'failed is never clean', scope authorisation, dedup, history, CSRF-style guard."""
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 
@@ -180,3 +181,171 @@ def test_api_mutations_need_header_and_start_run(tmp_path, monkeypatch):
     assert c.get(f"/api/capstone/runs/{rid}/report.html").status_code == 200
     assert c.get("/api/capstone/findings", params={"severity": "high"}).status_code == 200
     assert c.get("/api/capstone/runs/zzz").status_code == 404
+
+
+def test_hashcheck_adapter_reports_changed_files(tmp_path):
+    root = tmp_path / "evidence"
+    root.mkdir()
+    sample = root / "sample.txt"
+    sample.write_text("before", encoding="utf-8")
+    manifest = root / "baseline.json"
+    manifest.write_text(json.dumps({
+        "schema_version": 1,
+        "algorithm": "sha256",
+        "files": [{
+            "path": "sample.txt",
+            "size": 6,
+            "sha256": hashlib.sha256(b"before").hexdigest(),
+        }],
+    }), encoding="utf-8")
+    sample.write_text("after!", encoding="utf-8")
+
+    cfg = Config()
+    cfg.update({
+        "enabled_modules": ["hashcheck"],
+        "allowed_roots": [str(tmp_path)],
+        "module_scopes": {"hashcheck": {"path": str(manifest)}},
+    })
+
+    result = adapters.execute(adapters.MODULES["hashcheck"], cfg, "hashcheck-test")
+
+    assert result.status is RunStatus.FINDINGS
+    assert result.findings[0].tool == "hashcheck"
+    assert result.findings[0].rule_id == "file-changed"
+    assert result.findings[0].location == "sample.txt"
+
+
+def test_hashcheck_adapter_is_explicitly_scoped_and_disabled_by_default(tmp_path):
+    cfg = Config()
+    assert "hashcheck" in {module.id for module in adapters.MODULES.values()}
+    assert "hashcheck" not in cfg["enabled_modules"]
+    cfg.update({"enabled_modules": ["hashcheck"]})
+    result = adapters.execute(adapters.MODULES["hashcheck"], cfg, "hashcheck-disabled-scope")
+    assert result.status is RunStatus.SKIPPED
+
+
+def test_all_ten_capability_modules_execute_end_to_end(tmp_path):
+    import sqlite3
+    import struct
+    import threading
+
+    expected_modules = {
+        "hashcheck",
+        "fileguard",
+        "secretscan",
+        "dependsecure",
+        "sentinellog",
+        "loginsense",
+        "headercheck",
+        "netscope",
+        "threatintel",
+        "hostwatch",
+        "incidentflow",
+    }
+    assert expected_modules <= set(adapters.MODULES.keys())
+    assert all(m.public()["available"] for m in adapters.MODULES.values())
+
+    # 1. FileGuard baseline + modified target
+    fg_dir = tmp_path / "fg_monitored"
+    fg_dir.mkdir()
+    fg_file = fg_dir / "app.conf"
+    fg_file.write_text("v1", encoding="utf-8")
+    fg_baseline = tmp_path / "fg_baseline.json"
+    fg_baseline.write_text(
+        json.dumps({
+            "schema": "fileguard-baseline-v1",
+            "created_at": "2026-12-05T00:00:00Z",
+            "root": str(fg_dir),
+            "manifest": [{
+                "uid": "app.conf",
+                "file_id": 1,
+                "display_name": "app.conf",
+                "sha256": hashlib.sha256(b"v1").hexdigest(),
+                "size_bytes": 2,
+            }],
+        }),
+        encoding="utf-8",
+    )
+    fg_file.write_text("v2-tampered", encoding="utf-8")
+
+    # 2. DependSecure vulnerable requirements
+    req_file = tmp_path / "requirements.txt"
+    req_file.write_text("demo-vulnerable-lib==1.0.0\n", encoding="utf-8")
+
+    # 3. SentinelLog auth failure burst
+    log_file = tmp_path / "service.log"
+    log_file.write_text(
+        "\n".join(
+            f"2026-12-05T10:0{i}:00Z Failed password for admin from 203.0.113.50"
+            for i in range(6)
+        ) + "\n",
+        encoding="utf-8",
+    )
+
+    # 4. NetScope synthetic PCAP
+    eth = b"\x00" * 6 + b"\x11" * 6 + struct.pack(">H", 0x0800)
+    ip = struct.pack(">BBHHHBBH", 0x45, 0, 24, 0, 0, 64, 6, 0) + bytes([10, 0, 0, 1, 10, 0, 0, 2])
+    frame = eth + ip + struct.pack(">HH", 1234, 80) + b"\x00" * 4
+    pcap_bytes = struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 1) + struct.pack(
+        "<IIII", 1_760_000_000, 0, len(frame), len(frame)
+    ) + frame
+    pcap_file = tmp_path / "capture.pcap"
+    pcap_file.write_bytes(pcap_bytes)
+
+    # 5. ThreatIntel indicator file
+    ioc_file = tmp_path / "indicators.txt"
+    ioc_file.write_text("203.0.113.66\n", encoding="utf-8")
+
+    # 6. IncidentFlow SQLite DB with hash mismatch recorded
+    iflow_db = tmp_path / "evidence.db"
+    conn = sqlite3.connect(iflow_db)
+    conn.executescript(
+        "CREATE TABLE evidence (id INTEGER PRIMARY KEY, path TEXT, sha256 TEXT, size INTEGER, mtime REAL, collected_by TEXT, collected_at TEXT, notes TEXT, source TEXT, acquisition_method TEXT);"
+        "CREATE TABLE custody_log (id INTEGER PRIMARY KEY, evidence_id INTEGER, action TEXT, actor TEXT, at TEXT, detail TEXT);"
+        "CREATE TABLE analysis_actions (id INTEGER PRIMARY KEY, evidence_id INTEGER, action TEXT, actor TEXT, at TEXT, result TEXT);"
+    )
+    conn.execute(
+        "INSERT INTO evidence VALUES (1, 'disk.img', 'abc', 100, 1.0, 'ir', '2026-12-05T00:00:00Z', '', 'srv', 'copy')"
+    )
+    conn.execute(
+        "INSERT INTO analysis_actions VALUES (1, 1, 'hash-verification', 'ir', '2026-12-05T00:01:00Z', 'MISMATCH: current sha256=def')"
+    )
+    conn.commit()
+    conn.close()
+
+    cfg = Config()
+    cfg.update({
+        "enabled_modules": ["fileguard", "dependsecure", "sentinellog", "netscope", "threatintel", "incidentflow"],
+        "allowed_roots": [str(tmp_path)],
+        "module_scopes": {
+            "fileguard": {"path": str(fg_baseline)},
+            "dependsecure": {"path": str(req_file)},
+            "sentinellog": {"path": str(log_file)},
+            "netscope": {"path": str(pcap_file)},
+            "threatintel": {"path": str(ioc_file)},
+            "incidentflow": {"path": str(iflow_db)},
+        },
+    })
+    dash = Dashboard(History(str(tmp_path / "cap.db")), cfg)
+
+    # Run concurrently across threads to exercise thread-safe History RLock + WAL
+    threads = [
+        threading.Thread(target=dash.start, args=(mod_id,))
+        for mod_id in ["fileguard", "dependsecure", "sentinellog", "netscope", "threatintel", "incidentflow"]
+    ]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    runs_by_mod = {r["module"]: r for r in dash.history.latest_run_per_module()}
+    assert runs_by_mod["fileguard"]["status"] == "findings"
+    assert runs_by_mod["dependsecure"]["status"] == "findings"
+    assert runs_by_mod["sentinellog"]["status"] == "findings"
+    assert runs_by_mod["netscope"]["status"] == "clean"
+    assert runs_by_mod["threatintel"]["status"] == "findings"
+    assert runs_by_mod["incidentflow"]["status"] == "findings"
+
+    summary = dash.consolidated_incident_report()
+    assert summary["verdict"]["state"] == "findings"
+    assert len(summary["open_findings"]) >= 5

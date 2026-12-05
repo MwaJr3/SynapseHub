@@ -1,44 +1,69 @@
-# ThreatIntel Desk — threat intelligence lookup & enrichment (CLI)
+# ThreatIntel Desk CLI — Standalone Indicator Lookup and Enrichment
 
-Cybersecurity catalogue **Project 17** (Advanced).
+## 1. Project Title and Summary
+**CLI Companion to Project 17 (`ThreatIntel Desk`)**
 
-## Overview
-Imports and normalises indicators (IP, domain, URL, file hashes), validates
-formats, queries **configured** intelligence sources, caches results with
-provenance and retrieval times, and consolidates reports that represent
-unavailable and inconclusive results **explicitly**.
+Offline-first stdlib CLI for validating IPs, domains, URLs, and hashes, enriching against local JSON datasets (or opt-in HTTP providers), caching with timestamps, and exporting consolidated reports.
 
-## Security design (enforced + tested)
-- **External lookups are disabled by default** — they require `--external` and
-  explicit `TI_PROVIDER_URL` configuration.
-- **Private/internal indicators are refused** for external submission.
-- API keys come from the environment and are never logged or committed.
-- Bundled dataset is **synthetic demo data** (labelled in every detail string).
-- **Honesty (in-product):** a provider response is unverified third-party
-  information — **not conclusive proof** of maliciousness; `no-data` is **not a
-  clearance**; unavailable sources are shown as unavailable, never as clean.
+## 2. Real-World Security Problem
+Analysts need scriptable, privacy-preserving IOC enrichment on the command line without leaking RFC 1918 addresses or conflating missing feed data with safety.
 
-## Architecture
-```
-indicators.py -> providers.py (LocalDataset | HttpReputation adapters)
-              -> cache.py (provenance-tracked results)
-              -> report.py (consolidated verdicts + explicit consensus)
+## 3. Learning Objectives
+- Strict IOC parsing, provider abstraction, provenance caching, and private-indicator egress blocking.
+
+## 4. Threat Model and Trust Boundaries
+- **Mitigations:** External HTTP lookups disabled unless `--external` + `TI_PROVIDER_URL` are set; private/loopback indicators refused externally; `--no-cache` read-only mode.
+
+## 5. Architecture Overview
+```text
+app/cli.py -> app/indicators.py -> app/providers.py -> app/cache.py -> app/report.py
 ```
 
-## Usage
+## 6. Feature List
+- Positional indicators or `--file <path>`, `--no-cache`, `--external`, and `--json` consolidated output.
+
+## 7. Safety and Ethical Use Notes
+- Third-party feed hits are unverified enrichment, and `no-data` is never a clearance.
+
+## 8. Tech Stack
+- **Runtime:** Python 3.11+ standard library.
+- **Testing:** `pytest`.
+
+## 9. Project Structure
+```text
+companies/velaqori/threatintel-desk-cli/
+├── .env.example
+├── pyproject.toml
+├── requirements.txt
+├── app/
+├── data/synthetic_intel.json
+└── tests/
+```
+
+## 10. Installation and Setup
 ```bash
-python3 -m app.cli 203.0.113.66 evil-demo.example --json
-python3 -m app.cli 203.0.113.9            # shows no-data explicitly
+cd companies/velaqori/threatintel-desk-cli && python -m pip install -r requirements.txt
 ```
 
-## Testing
-`python3 -m pytest tests/ -q` — indicator parsing, local lookups, cache
-provenance, private-indicator refusals, explicit unavailability, report honesty.
+## 11. Configuration and Environment Variables
+See `.env.example` (`TI_PROVIDER_URL`, `TI_PROVIDER_KEY`).
 
-## Limitations
-Synthetic dataset; single HTTP adapter shape; no evidence-file upload ever
-(that would be a privacy hazard).
+## 12. Usage Examples
+```bash
+python3 -m app.cli --file iocs.txt --no-cache --json
+```
 
-## Future improvements
-More provider adapters, result reranking, integration into the SIEM-style
-investigation workflow, rate limiting per provider.
+## 13. Sample Inputs and Expected Outputs
+JSON report with `indicators`, per-provider `retrieved_at`, `consensus`, and provenance disclaimer.
+
+## 14. Testing and Verification
+```bash
+cd companies/velaqori/threatintel-desk-cli && python -m pytest tests/ -v --cov=app
+```
+7 tests (82% coverage).
+
+## 15. Known Limitations
+- Bundled feed is synthetic.
+
+## 16. Future Improvements
+- Cache TTL pruning.

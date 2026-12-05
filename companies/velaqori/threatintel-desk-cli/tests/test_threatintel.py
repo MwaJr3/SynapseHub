@@ -64,3 +64,16 @@ def test_consolidated_report_honesty():
     assert "unverified" in payload["consensus"]
     assert "NOT a clearance" in payload["disclaimer"]
     assert any(r["result"] == "unavailable" for r in payload["results"])
+
+
+def test_cli_file_input_no_cache_json(tmp_path, capsys):
+    import json
+    from app.cli import main
+
+    ioc_file = tmp_path / "iocs.txt"
+    ioc_file.write_text("# comment\n203.0.113.66\n192.0.2.1\n", encoding="utf-8")
+    rc = main(["--file", str(ioc_file), "--no-cache", "--json"])
+    assert rc == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["count"] == 2
+    assert out["indicators"][0]["indicator"] == "203.0.113.66"

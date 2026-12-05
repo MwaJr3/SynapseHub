@@ -32,6 +32,10 @@ const EXCLUDED = [
     path: 'sites/archive/WebstormProjects',
     reason: 'scratch folder: no README, no tests, no build',
   },
+  {
+    path: 'companies/velaqori/docs',
+    reason: 'shared architecture, security and testing documentation for the Velaqori cybersecurity portfolio',
+  },
 ];
 
 /**
@@ -63,7 +67,7 @@ const COURSEWORK_ROOT = 'coursework/cbu-assignments';
  * publishes it, but its `kind` is `project`.
  */
 const CATALOGUE_BUILDS = new Set([
-  'authgate', 'budgetbook', 'creadesk', 'datadesk', 'docsage', 'fileseal',
+  'authgate', 'budgetbook', 'creadesk', 'datadesk', 'docsage', 'fileseal', 'hashcheck',
   'flashkit', 'frontpage', 'gradeflow', 'guessmaster', 'headercheck', 'hostwatch',
   'loginsense', 'notekit', 'passforge', 'passmeter', 'prepwise', 'quizarena',
   'quizbox', 'secops-dash', 'secretscan', 'secweblab', 'shelfwise', 'shopdeck',
@@ -160,6 +164,7 @@ const DEPLOYS = {
 };
 
 const DISPLAY_NAME = {
+  'companies/velaqori/hashcheck': 'HashCheck',
   'companies/velaqori/incidentflow-cli': 'IncidentFlow (CLI)',
   'companies/velaqori/netscope-cli': 'NetScope (CLI)',
   'companies/velaqori/phishlens-cli': 'PhishLens (CLI)',
@@ -390,6 +395,31 @@ if (process.argv.includes('--check')) {
   const current = existsSync(REGISTRY) ? readFileSync(REGISTRY, 'utf8') : '';
   if (current !== serialised) {
     console.error('projects.json is stale — run: npm run registry');
+    try {
+      const existing = JSON.parse(current);
+      const key = (entry) => entry.path ?? entry.slug;
+      const existingByPath = new Map(existing.projects.map((entry) => [key(entry), entry]));
+      const generatedByPath = new Map(doc.projects.map((entry) => [key(entry), entry]));
+      const missing = [...generatedByPath.keys()].filter((path) => !existingByPath.has(path));
+      const unexpected = [...existingByPath.keys()].filter((path) => !generatedByPath.has(path));
+      const changed = [...generatedByPath.keys()].filter((path) =>
+        existingByPath.has(path) &&
+        JSON.stringify(existingByPath.get(path)) !== JSON.stringify(generatedByPath.get(path))
+      );
+      if (missing.length) console.error('Missing entries:', missing.join(', '));
+      if (unexpected.length) console.error('Unexpected entries:', unexpected.join(', '));
+      for (const path of changed) {
+        console.error(`Changed entry ${path}: expected ${JSON.stringify(generatedByPath.get(path))}; actual ${JSON.stringify(existingByPath.get(path))}`);
+      }
+      if (JSON.stringify(existing.excluded) !== JSON.stringify(doc.excluded)) {
+        console.error('Excluded paths differ:', JSON.stringify({ expected: doc.excluded, actual: existing.excluded }));
+      }
+      if (JSON.stringify(existing.blocks) !== JSON.stringify(doc.blocks)) {
+        console.error('Port blocks differ:', JSON.stringify({ expected: doc.blocks, actual: existing.blocks }));
+      }
+    } catch (error) {
+      console.error('Could not compare the existing registry:', error.message);
+    }
     process.exit(1);
   }
   console.log('projects.json is up to date');

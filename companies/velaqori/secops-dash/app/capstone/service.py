@@ -97,7 +97,32 @@ class Dashboard:
         rep = self.report_json(run_id)
         if rep is None:
             return None
-        out = Path(self.config["report_dir"]); out.mkdir(parents=True, exist_ok=True)
+        out = Path(self.config["report_dir"])
+        out.mkdir(parents=True, exist_ok=True)
         path = out / f"run-{run_id}.json"
-        path.write_text(json.dumps(rep, indent=2))
+        path.write_text(json.dumps(rep, indent=2), encoding="utf-8")
         return path
+
+    def consolidated_incident_report(self) -> dict:
+        ov = self.overview()
+        open_items = self.history.open_findings()
+        return {
+            "generated_at": self.history.runs(limit=1)[0]["finished_at"] if self.history.runs(limit=1) else "",
+            "verdict": ov["verdict"],
+            "by_severity": ov["by_severity"],
+            "warnings": ov["warnings"],
+            "modules": [
+                {
+                    "id": m["id"],
+                    "name": m["name"],
+                    "enabled": m["enabled"],
+                    "status": m["last_run"]["status"] if m["last_run"] else "never_run",
+                }
+                for m in ov["modules"]
+            ],
+            "open_findings": open_items,
+            "disclaimer": (
+                "Consolidated defensive review report. Failed, skipped, partial, or never-run modules "
+                "are NOT clean. SecOps Dash performs zero automatic remediation."
+            ),
+        }

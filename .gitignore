@@ -24,6 +24,14 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .coverage
+*.db
+*.db-shm
+*.db-wal
+*.db.key
+*.sqlite
+*.sqlite3
+*.model
+*.model.sha256
 
 # SynapseHub tooling and native build caches
 .cache/

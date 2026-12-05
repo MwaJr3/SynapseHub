@@ -67,7 +67,7 @@ def test_demo_seed_works_end_to_end(app_env):
 
     result = seed()
     assert result["skipped"] is False
-    assert result["events"] == 7 and result["rules"] == 3
+    assert result["events"] == 7 and result["rules"] == 4
 
     from fastapi.testclient import TestClient
 

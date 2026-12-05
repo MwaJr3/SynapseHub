@@ -1,45 +1,72 @@
-# PhishLens — phishing email analyzer (CLI)
+# PhishLens CLI — Standalone Phishing Email Indicator Analyzer
 
-Cybersecurity catalogue **Project 6** (Intermediate).
+## 1. Project Title and Summary
+**CLI Companion to Project 6 (`PhishLens`)**
 
-## Overview
-Analyzes **saved** email content: sender/Reply-To relationships, displayed-link
-vs actual-href mismatches, suspicious URL structures (userinfo, long labels,
-deep subdomains), risky attachment extensions, and pressure language — each
-warning with a plain-language explanation.
+Standalone zero-network Python CLI for inspecting saved `.eml` messages, defanging URLs, and reporting sender/link/attachment phishing heuristics.
 
-## Security design (enforced + tested)
-- **Never visits extracted URLs. Never executes attachments.** No uploads.
-- URLs in reports are **defanged** (`hxxp[://]…`) so accidental clicks are less
-  likely.
-- Malformed messages raise `ParseError` — they never crash the tool.
-- **Honesty (in-product + reports):** a suspicious pattern is **NOT proof** a
-  message is malicious; no warnings is **NOT proof** of safety. Findings are
-  review aids.
+## 2. Real-World Security Problem
+Responders on headless jump hosts need fast, offline `.eml` header and link triage without spinning up a database or web browser.
 
-## Architecture
-```
-Email input -> parse.py (headers/URLs/attachment metadata)
-            -> rules.py (rule engine, findings with explanations)
-            -> report.py / cli.py (text + JSON, defanged)
+## 3. Learning Objectives
+- Reuse clean MIME parsing and defanged indicator rules in a dependency-light CLI.
+- Emit machine-readable JSON and human-readable explanations.
+
+## 4. Threat Model and Trust Boundaries
+- **Untrusted input:** Raw `.eml` files.
+- **Mitigations:** Offline stdlib parsing, HTML tag stripping, URL defanging (`hxxp`), and zero attachment execution.
+
+## 5. Architecture Overview
+```text
+app/cli.py -> app/parse.py -> app/rules.py -> app/report.py
 ```
 
-## Usage
+## 6. Feature List
+- Reply-To/From mismatch, deceptive anchor text, userinfo URLs, deep subdomains, risky attachment suffixes, and urgency phrasing.
+- Text and `--json` output with defanged URLs.
+
+## 7. Safety and Ethical Use Notes
+- Passive analysis only; links are never visited and findings are review signals, not verdicts.
+
+## 8. Tech Stack
+- **Runtime:** Python 3.11+ standard library.
+- **Testing:** `pytest`.
+
+## 9. Project Structure
+```text
+companies/velaqori/phishlens-cli/
+├── .env.example
+├── pyproject.toml
+├── requirements.txt
+├── app/
+├── data/
+└── tests/
+```
+
+## 10. Installation and Setup
 ```bash
-python3 -m app.cli data/phishy.eml
-python3 -m app.cli data/legit.eml --json
+cd companies/velaqori/phishlens-cli
+python -m pip install -r requirements.txt
 ```
 
-## Testing
-`python3 -m pytest tests/ -q` — legitimate vs phishy fixtures, each rule,
-defanging, disclaimer presence, malformed-input handling.
+## 11. Configuration and Environment Variables
+None required (offline CLI).
 
-## Limitations
-Rule-based only (an optional ML classifier is a documented future extension,
-kept separate from rules). HTML is minimally sanitised for display (tags
-stripped in link text extraction).
+## 12. Usage Examples
+```bash
+python3 -m app.cli data/sample_phish.eml --json
+```
 
-## Future improvements
-Optional licensed-dataset classifier with a strict rules/ML separation,
-internationalized-domain handling, header-authentication (SPF/DKIM) checks
-where headers are present.
+## 13. Sample Inputs and Expected Outputs
+Outputs defanged URLs (`hxxps://...`), rule IDs, severities, and review disclaimers.
+
+## 14. Testing and Verification
+```bash
+cd companies/velaqori/phishlens-cli && python -m pytest tests/ -v
+```
+
+## 15. Known Limitations
+- Offline header inspection only; no live DNS SPF/DKIM lookup.
+
+## 16. Future Improvements
+- Batch directory `.eml` summary table.

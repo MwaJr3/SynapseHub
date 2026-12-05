@@ -5,6 +5,6 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  server: { port: 5320, proxy: { '/api': { target: 'http://127.0.0.1:8020', changeOrigin: true } } },
+  server: { port: 5328, proxy: { '/api': { target: 'http://127.0.0.1:8020', changeOrigin: true } } },
   test: { environment: 'jsdom', globals: true },
 });

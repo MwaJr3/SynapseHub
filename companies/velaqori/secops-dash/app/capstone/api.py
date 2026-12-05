@@ -3,6 +3,7 @@ cookie-less API) and never start work as a side effect of a GET."""
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query
 from fastapi.responses import HTMLResponse
@@ -14,8 +15,13 @@ from app.capstone.db import FINDING_STATUSES, History
 from app.capstone.service import Dashboard
 
 router = APIRouter(prefix="/api/capstone")
-CONFIG_PATH = os.environ.get("SECOPS_CONFIG", "secops-config.json")
-dash = Dashboard(History(os.environ.get("SECOPS_DB", "secops-history.db")), Config.load(CONFIG_PATH), CONFIG_PATH)
+_DEFAULT_DATA_DIR = Path(__file__).resolve().parents[2] / "data"
+CONFIG_PATH = os.environ.get("SECOPS_CONFIG", str(_DEFAULT_DATA_DIR / "secops-config.json"))
+dash = Dashboard(
+    History(os.environ.get("SECOPS_DB", str(_DEFAULT_DATA_DIR / "secops-history.db"))),
+    Config.load(CONFIG_PATH),
+    CONFIG_PATH,
+)
 
 
 def _guard(x_requested_with: str | None) -> None:
@@ -124,12 +130,15 @@ def findings(q: str = "", severity: str = "", status: str = "", module: str = ""
 
 @router.get("/findings/{fingerprint}")
 def finding(fingerprint: str):
-    orig = dash.history.original(fingerprint)
-    if not orig:
+    detail = dash.history.finding_detail(fingerprint)
+    if not detail:
         raise HTTPException(404, "no such finding")
-    state = dash.history.conn.execute("SELECT status,note,first_seen,last_seen,seen_count FROM finding_state WHERE fingerprint=?",
-                                      (fingerprint,)).fetchone()
-    return {"original": orig, "state": dict(state)}
+    return detail
+
+
+@router.get("/incident-report.json")
+def consolidated_incident_report():
+    return dash.consolidated_incident_report()
 
 
 @router.put("/findings/{fingerprint}/state")

@@ -20,7 +20,7 @@ how they are presented, and `projects.json` records it as `kind`.
 
 | Company | Directories | Products | Catalogue builds |
 | --- | ---: | ---: | ---: |
-| `velaqori/` | 43 | 13 products (17 directories — four exist as both a web app and a CLI) | 26 |
+| `velaqori/` | 44 | 13 products (17 directories — four exist as both a web app and a CLI) | 27 |
 | `tamuzi/` | 20 | 12 products (12 directories) | 8 |
 
 Which is which is recorded in `projects.json`, not here: that file is generated from
@@ -36,7 +36,7 @@ The 34 builds that were in `apps/` and owned by nobody were split by subject on
   `flashkit`, `gradeflow`, `prepwise`, `quizarena`, `quizbox`, `shelfwise`,
   `tessera`, `unicore`.
 - **Velaqori** — security tooling and general engineering/utility builds: the other
-  twenty-six.
+  twenty-seven.
 
 The judgement calls worth re-checking, because they are judgement and not fact:
 `prepwise` (interview preparation — career rather than school, filed with Tamuzi as
@@ -44,6 +44,10 @@ a learning tool), `unicore` (university administration — an institution, not a
 learner), and `notekit` (personal knowledge management with lesson summaries —
 filed with Velaqori as a general productivity tool). Moving any of them is a
 `git mv` and one row in the registry.
+
+## Python cybersecurity engineering portfolio
+
+Velaqori maintains a 20-application Python cybersecurity portfolio spanning beginner CLI utilities through an expert security-automation dashboard. Its project map, architecture, security model, testing strategy and roadmap are documented in [companies/velaqori/README.md](velaqori/README.md). A dedicated GitHub Actions matrix executes the Python tests for all 20 projects; frontend/browser checks remain separate.
 
 ## One CLI variant sits beside its product
 

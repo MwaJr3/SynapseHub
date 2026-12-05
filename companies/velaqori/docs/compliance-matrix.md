@@ -1,0 +1,36 @@
+# Master-Prompt Compliance Matrix
+
+**Scope:** Velaqori's 20 Python cybersecurity applications (`companies/velaqori/`).  
+**Branch:** `arena/6a86a9a2-synapsehub`  
+**Verification rule:** Status entries reflect code, tests, dependency audits, and documentation actually present and executed in this workspace. Passing tests do not imply production deployment readiness.
+
+## 20-Project Review
+
+| # | Project | Implementation | Status | Verified Capabilities & Honest Qualifications |
+|---:|---|---|---|---|
+| 1 | Secure Password Generator | `passforge` | Verified | `secrets` CSPRNG password/passphrase generation, policy presets, property explanations, `0600` explicit file export, zero secret logging. |
+| 2 | File Hashing & Integrity Checker | `hashcheck` | Verified | Modular `discovery`/`hashing`/`manifest`/`reporting`/`cli`, streaming SHA-256, `compare` subcommand, versioned JSON manifests, `unchanged`/`changed`/`missing`/`new`/`inaccessible` states, and optional `--hmac-key-env` baseline authentication (`17` tests, `87%` coverage). |
+| 3 | Password Strength Analyzer | `passmeter` | Verified | Offline explainable strength rules (length, classes, repeats, sequences, weak patterns), hidden `getpass` input, and strict password redaction in text/JSON output. |
+| 4 | File Encryption & Decryption | `fileseal` | Verified | `cryptography` `Scrypt` + `AES-256-GCM` with `FSEAL1` header bound as AEAD AAD, atomic writes, overwrite refusal, and passphrase via prompt/env only. Whole-file RAM model documented. |
+| 5 | Cybersecurity Log Analyzer | `sentinellog` | Verified | Standalone stdlib CLI (`app.cli`, `--json`/`--html`, secret redaction) + FastAPI/React workspace; syslog/CSV parsing, malformed-line accounting, and 4 sliding-window rules (`31` backend + `5` frontend tests). |
+| 6 | Phishing Email Analyzer | `phishlens` + `phishlens-cli` | Verified | Passive RFC 5322 `.eml` parsing, From/Reply-To/link mismatch rules, risky attachment warnings, defanged URLs (`hxxp`), MFA-protected triage workspace, zero link fetching. |
+| 7 | File Integrity Monitoring | `fileguard` | Verified | Standalone scoped FIM CLI (`baseline` & `scan` with `O_NOFOLLOW`) + FastAPI/React multi-workspace FIM with immutable file UIDs and zero destructive auto-repair (`17` backend + `3` frontend tests). |
+| 8 | Secret & API-Key Scanner | `secretscan` | Verified | Scoped directory scanning, binary/vendor exclusions, line-accurate findings, `--fail-on-findings` CI gate, and mandatory secret value redaction. |
+| 9 | Dependency Vulnerability Auditor | `dependsecure` | Verified | Safe text-only `requirements.txt` & `pyproject.toml` parsing, standalone CLI (`pip-audit` + `--offline-advisories`), strict `failed != clean` semantics, and remediation/exception workflow (`22` backend + `2` frontend tests). |
+| 10 | HTTP Security Headers Checker | `headercheck` | Verified | Offline fixture evaluation by default + allowlist-gated live checks (`assert_allowed`), HSTS/CSP/nosniff/framing/Referrer-Policy/Permissions-Policy rules with context-aware guidance. |
+| 11 | Network Traffic Analyzer | `netscope` + `netscope-cli` | Verified | Dependency-free `libpcap` Ethernet/IPv4/TCP/UDP/ICMP header parser, per-minute volume heuristics, deterministic IP pseudonymization (`--redact`), and zero payload export. |
+| 12 | Suspicious Login Detection | `loginsense` | Verified | Auth-event normalization, transparent additive risk weights (brute force, spray, failure-to-success, off-hours), zero GeoIP fabrication, and benign baseline verification. |
+| 13 | Mini SIEM | `sentinelcore` | Verified | RBAC (`admin`/`analyst`/`viewer`), secret-redacted event ingestion, pattern + **configurable cross-source correlation rules** (`window_minutes`, `min_sources`), **confidence scoring** (`low`/`medium`/`high`), incident state machine, chronological timelines, and audit log (`20` backend tests, `87%` coverage). |
+| 14 | Digital Forensics Evidence Analyzer | `incidentflow-cli` + `incidentflow` | Verified | Read-only `O_NOFOLLOW` SHA-256 intake, provenance metadata (`--source`, `--acquisition-method`), custody log, bounded stdlib text extraction across `.txt`/`.csv`/`.json`/`.html`/`.xml`/`.eml`/`.docx`/`.odt`/`.pdf` with zip-bomb & XXE guards, secret redaction, and `--hmac-key-env` signed reports (`12` CLI + `9` web backend tests). |
+| 15 | Secure Login System with MFA | `authgate` | Verified | `scrypt` hashing + dummy-hash timing mitigation, Fernet-encrypted TOTP MFA + step-replay guard + 8 hashed recovery codes, lockout/rate-limiting, CSRF, RBAC, session rotation, CSP headers, and runtime `.db.key` removed from Git. |
+| 16 | Web Application Security Testing Lab | `secweblab` | Verified | Paired `vulnerable` and `hardened` in-process FastAPI training fixtures (6 repeatable checks: IDOR, admin RBAC, validation, generic auth errors, headers, audit logs) + passive code reviewer + explicit external URL & symlink refusal (`8` tests). |
+| 17 | Threat Intelligence Enrichment | `threatintel-desk` + `threatintel-desk-cli` | Verified | IOC canonicalization, offline local dataset default, opt-in HTTP adapter blocking RFC 1918/localhost egress, provenance caching, `--file` batch mode, and explicit `unavailable`/`inconclusive` reporting. |
+| 18 | Endpoint Security Monitoring | `hostwatch` | Verified | Explicit `--watch` read-only path + process metadata observation (no command lines), SQLite history (`ObservationStore`), cross-run SHA-256/size/create/delete alerts, graceful `psutil` fallback, and `--disable`/`--enable`/`--timeline`/`--report`/`--purge` controls (`7` tests, `88%` coverage). |
+| 19 | Phishing URL Detection Model | `urlshield` | Verified | 15 offline lexical features, real **CC-BY-4.0 UCI PhiUSIIL benchmark slice** (`993` URLs, `892` domains) with documented provenance, domain-disjoint `GroupShuffleSplit` (`0` overlap), `RuleBaseline` vs `LogisticRegression` (`F1=0.914, PR-AUC=0.976`) vs `RandomForest` (`F1=0.988, PR-AUC=0.991`), HTTPS-ablated shortcut check (`F1=0.742`), FP/FN error analysis, per-URL log-odds explanations, and `.model.sha256` verification (`7` tests, `91%` coverage). |
+| 20 | Security Automation Dashboard | `secops-dash` | Verified | Thread-safe SQLite WAL (`RLock`) + FastAPI + React capstone (`port 5328` dev) orchestrating **11 sibling modules across all 10 Master-Prompt capabilities** (`hashcheck`, `fileguard`, `secretscan`, `dependsecure`, `sentinellog`, `loginsense`, `headercheck`, `netscope`, `threatintel`, `hostwatch`, `incidentflow`) via `shell=False` subprocess contracts with strict `failed != clean` posture verdicts (`26` backend + `2` frontend tests). |
+
+## Repository & CI Remediation Summary
+
+- **Git & Secret Hygiene:** Removed committed `companies/velaqori/authgate/authgate.db.key`, hardened `.gitignore` (`*.db`, `*.db.key`, `*.sqlite*`, `*.model*`), and verified zero leaked secrets with `SecretScan`.
+- **Workspace Lockfile & Registry:** Repaired merge-corrupted JSON in `companies/package-lock.json` (`npm ci` clean), resolved duplicate dev port (`secops-dash` -> `5328`), and synchronized `projects.json` + `src/data/catalogue.generated.json`.
+- **16-Section Documentation & Packaging:** Standardized all 20 standalone `README.md` files, `.env.example` templates, and `pyproject.toml` files, enforced continuously by `companies/velaqori/scripts/validate_portfolio.py` in CI.

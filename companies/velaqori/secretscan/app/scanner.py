@@ -7,7 +7,10 @@ from pathlib import Path
 
 from .rules import DEFAULT_RULES, Rule, redact
 
-SKIP_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "dist", "build", ".tox", ".mypy_cache"}
+SKIP_DIRS = {
+    ".git", "node_modules", "venv", ".venv", "__pycache__",
+    "dist", "build", ".tox", ".mypy_cache", ".pytest_cache", ".ruff_cache",
+}
 DEFAULT_EXTENSIONS = {".py", ".js", ".ts", ".tsx", ".jsx", ".json", ".yml", ".yaml", ".toml", ".env", ".sh", ".txt", ".md", ".ini", ".cfg"}
 BINARY_SNIFF_BYTES = 1024
 
@@ -46,14 +49,16 @@ HIGH_RULES = {"aws-access-key", "github-token", "private-key", "slack-token", "g
 
 
 def scan(root: str | Path, rules: tuple[Rule, ...] = DEFAULT_RULES,
-         extensions: set[str] | None = None) -> ScanReport:
+         extensions: set[str] | None = None,
+         exclude_dirs: set[str] | None = None) -> ScanReport:
     base = Path(root).resolve()
     if not base.is_dir():
         raise ValueError(f"{root} is not a directory.")
     exts = extensions if extensions is not None else DEFAULT_EXTENSIONS
+    skip_set = SKIP_DIRS | (exclude_dirs or set())
     report = ScanReport(root=str(base))
     for path in sorted(base.rglob("*")):
-        if any(part in SKIP_DIRS for part in path.relative_to(base).parts):
+        if any(part in skip_set for part in path.relative_to(base).parts):
             continue
         if path.is_dir():
             continue
