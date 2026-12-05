@@ -32,6 +32,10 @@ const EXCLUDED = [
     path: 'sites/archive/WebstormProjects',
     reason: 'scratch folder: no README, no tests, no build',
   },
+  {
+    path: 'companies/velaqori/docs',
+    reason: 'shared architecture, security and testing documentation for the Velaqori cybersecurity portfolio',
+  },
 ];
 
 /**
