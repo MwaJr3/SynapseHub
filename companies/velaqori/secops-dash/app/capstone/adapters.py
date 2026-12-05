@@ -75,6 +75,27 @@ def _parse_headercheck(payload: dict, _: dict) -> AdapterResult:
     return AdapterResult(RunStatus.CLEAN, findings, "", {"url": payload.get("url")}).finalize()
 
 
+def _parse_hashcheck(payload: dict, _: dict) -> AdapterResult:
+    severity_by_status = {"changed": "high", "missing": "high", "inaccessible": "high", "new": "medium"}
+    findings = []
+    for item in payload.get("files", []):
+        status = item.get("status")
+        if status not in severity_by_status:
+            continue
+        findings.append(Finding(
+            "hashcheck",
+            f"file-{status}",
+            severity_by_status[status],
+            f"File integrity: {status}",
+            item.get("path", ""),
+            f"status={status}; expected={item.get('expected_sha256', 'not recorded')}; actual={item.get('actual_sha256', 'not available')}",
+            "Review the file against the trusted baseline and confirm whether the change is authorized; do not overwrite evidence automatically.",
+            item,
+        ))
+    summary = payload.get("summary", {})
+    return AdapterResult(RunStatus.CLEAN, findings, "", {"summary": summary, "root": payload.get("root")}).finalize()
+
+
 # -I would drop the module's own directory from sys.path, so bootstrap it explicitly (cwd is the module dir).
 _BOOT = "import sys; sys.path.insert(0, '.'); from app.cli import main; raise SystemExit(main())"
 
@@ -92,6 +113,9 @@ MODULES: dict[str, Module] = {m.id: m for m in [
            "hostwatch", "directory", _parse_hostwatch, lambda scope: _cli("hostwatch") + ["--watch", scope, "--hash", "--json"]),
     Module("headercheck", "Security-header check", "Evaluates a saved HTTP response dump (no live requests).",
            "headercheck", "file", _parse_headercheck, lambda scope: _cli("headercheck") + [scope, "--json"]),
+    Module("hashcheck", "File integrity verification", "Verifies a selected directory against a trusted SHA-256 JSON manifest.",
+           "hashcheck", "file", _parse_hashcheck,
+           lambda scope: _cli("hashcheck") + ["manifest", "verify", str(Path(scope).parent), scope, "--json"]),
 ]}
 
 
