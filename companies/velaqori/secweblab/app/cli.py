@@ -8,15 +8,36 @@ from pathlib import Path
 
 from app.extract import scan_markup, scan_python
 from app.findings import SEVERITY_NOTE
+from app.training import run_lab
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="secweblab",
                                      description="Security code-review lab (in-repo samples only; passive analysis).")
-    parser.add_argument("path", help="Lab sample file or directory (in-repo).")
-    parser.add_argument("--json", action="store_true", help="Emit JSON findings.")
+    parser.add_argument("path", nargs="?", help="Lab sample file or directory (in-repo).")
+    parser.add_argument("--lab", choices=("vulnerable", "hardened", "both"),
+                        help="run the isolated in-process web security lab; no network listener is started")
+    parser.add_argument("--json", action="store_true", help="Emit JSON output.")
     args = parser.parse_args(argv)
     try:
+        if args.lab:
+            fixtures = ("vulnerable", "hardened") if args.lab == "both" else (args.lab,)
+            runs = [run_lab(fixture) for fixture in fixtures]
+            result = {"runs": runs, "limitations": runs[0]["limitations"]}
+            if args.json:
+                print(json.dumps(result, indent=2))
+            else:
+                for run in runs:
+                    print(f"{run['fixture']}: {run['status']}")
+                    for check in run["checks"]:
+                        state = "PASS" if check["passed"] else "FAIL"
+                        print(f"  [{state}] {check['test_case']}: {check['observed']}")
+                    for finding in run["findings"]:
+                        print(f"  [{finding['severity']}] {finding['title']} — {finding['remediation']}")
+            return 1 if any(run["findings"] for run in runs) else 0
+
+        if not args.path:
+            parser.error("provide a sample path or select --lab")
         root = Path(args.path)
         files = sorted(root.rglob("*")) if root.is_dir() else [root]
         all_findings = []
