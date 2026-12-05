@@ -15,6 +15,7 @@ data/
 !velaqori/frontpage/data/
 
 # Synthetic fixtures shipped for tests/demos
+!velaqori/secops-dash/data/
 !velaqori/loginsense/data/
 !velaqori/secweblab/data/
 !velaqori/threatintel-desk-cli/data/
