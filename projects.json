@@ -891,12 +891,15 @@
       "kind": "catalogue",
       "block": "companies",
       "interface": [
+        "react",
         "python",
         "cli"
       ],
-      "deployment": "catalogue",
+      "deployment": "separate",
       "deploys": [],
-      "pythonPackage": "app"
+      "pythonPackage": "app",
+      "devPort": 5320,
+      "package": "secops-dash-frontend"
     },
     {
       "slug": "secretscan",
