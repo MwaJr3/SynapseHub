@@ -70,3 +70,11 @@ jobs:
         run: python -m compileall -q app
       - name: Run project tests
         run: python -m pytest tests/ -q
+      - name: Audit declared dependencies
+        run: |
+          python -m pip install pip-audit
+          if [ -f requirements-dev.txt ]; then
+            pip-audit -r requirements-dev.txt --progress-spinner off
+          elif [ -f requirements.txt ]; then
+            pip-audit -r requirements.txt --progress-spinner off
+          fi
