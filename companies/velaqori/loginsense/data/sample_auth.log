@@ -1,0 +1,12 @@
+2026-10-23T08:10:00Z host sshd[100]: Failed password for root from 203.0.113.9 port 40000 ssh2
+2026-10-23T08:10:10Z host sshd[101]: Failed password for root from 203.0.113.9 port 40001 ssh2
+2026-10-23T08:10:20Z host sshd[102]: Failed password for root from 203.0.113.9 port 40002 ssh2
+2026-10-23T08:10:30Z host sshd[103]: Failed password for root from 203.0.113.9 port 40003 ssh2
+2026-10-23T08:10:40Z host sshd[104]: Failed password for root from 203.0.113.9 port 40004 ssh2
+2026-10-23T08:10:50Z host sshd[105]: Failed password for root from 203.0.113.9 port 40005 ssh2
+2026-10-23T08:12:00Z host sshd[200]: Failed password for invalid user admin from 198.51.100.4 port 41000 ssh2
+2026-10-23T08:12:30Z host sshd[201]: Failed password for alice from 198.51.100.4 port 41001 ssh2
+2026-10-23T08:13:00Z host sshd[202]: Accepted password for alice from 198.51.100.4 port 41002 ssh2
+2026-10-23T08:30:00Z host sshd[203]: Accepted publickey for bob from 192.0.2.10 port 50000 ssh2
+2026-10-23T08:31:00Z host sshd[204]: Accepted publickey for bob from 192.0.2.10 port 50001 ssh2
+garbage line that should be ignored
