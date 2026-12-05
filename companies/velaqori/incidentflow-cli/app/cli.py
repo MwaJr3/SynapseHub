@@ -16,7 +16,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("collect"); p.add_argument("path"); p.add_argument("--actor", required=True); p.add_argument("--notes", default="")
     p = sub.add_parser("verify"); p.add_argument("evidence_id", type=int); p.add_argument("--actor", required=True)
     p = sub.add_parser("note"); p.add_argument("evidence_id", type=int); p.add_argument("result"); p.add_argument("--actor", required=True)
-    p = sub.add_parser("search"); p.add_argument("query")
+    p = sub.add_parser("search"); p.add_argument("query"); p.add_argument("--max-bytes", type=int, default=1_048_576, help="maximum bytes to inspect per text file (default: 1 MiB)")
     sub.add_parser("timeline")
     sub.add_parser("report")
     args = parser.parse_args(argv)
@@ -30,8 +30,12 @@ def main(argv: list[str] | None = None) -> int:
             store.log_action(args.evidence_id, "analyst-note", args.actor, args.result)
             print("recorded")
         elif args.command == "search":
-            for row in store.search(args.query):
-                print(f"#{row['id']} {row['path']} ({row['sha256'][:12]}…)")
+            for row in store.search(args.query, max_bytes=args.max_bytes):
+                locations = ", ".join(
+                    f"{match['field']} lines {match['line_numbers']}" if match["field"] == "content" else match["field"]
+                    for match in row["matches"]
+                )
+                print(f"#{row['id']} {row['path']} [{locations}] ({row['sha256'][:12]}…)")
         elif args.command == "timeline":
             for row in store.timeline():
                 print(f"{row['timestamp']}  [{row['source']}] {row['description']}")
