@@ -58,3 +58,46 @@ def test_alert_dismiss(admin, scenario):
     alert = admin.get("/api/alerts").json()[0]
     admin.patch(f"/api/alerts/{alert['id']}", json={"note": "dismiss"})
     assert admin.get("/api/alerts", params={"status": "dismissed"}).json()[0]["id"] == alert["id"]
+
+
+def test_cross_source_correlation_requires_same_indicator_and_distinct_sources():
+    rule = make_rule(
+        name=rule_engine.CORRELATION_RULE_NAME,
+        severity="high",
+    )
+    first = make_event(
+        id=1,
+        source_ip="203.0.113.44",
+        occurred_at="2026-10-21T08:00:00Z",
+        raw_json='{"source": "identity-provider"}',
+    )
+    second = make_event(
+        id=2,
+        source_ip="203.0.113.44",
+        occurred_at="2026-10-21T08:20:00Z",
+        raw_json='{"source": "endpoint-agent"}',
+    )
+
+    matches = rule_engine.evaluate([rule], [first, second])
+
+    assert {match.event_id for match in matches} == {1, 2}
+    assert all(match.rule_name == rule_engine.CORRELATION_RULE_NAME for match in matches)
+
+
+def test_cross_source_correlation_ignores_same_source_and_out_of_window_events():
+    rule = make_rule(name=rule_engine.CORRELATION_RULE_NAME)
+    same_source = [
+        make_event(id=1, source_ip="203.0.113.44", occurred_at="2026-10-21T08:00:00Z",
+                   raw_json='{"source": "identity-provider"}'),
+        make_event(id=2, source_ip="203.0.113.44", occurred_at="2026-10-21T08:10:00Z",
+                   raw_json='{"source": "identity-provider"}'),
+    ]
+    outside_window = [
+        make_event(id=3, source_ip="203.0.113.55", occurred_at="2026-10-21T08:00:00Z",
+                   raw_json='{"source": "identity-provider"}'),
+        make_event(id=4, source_ip="203.0.113.55", occurred_at="2026-10-21T08:45:00Z",
+                   raw_json='{"source": "endpoint-agent"}'),
+    ]
+
+    assert rule_engine.evaluate([rule], same_source) == []
+    assert rule_engine.evaluate([rule], outside_window) == []
