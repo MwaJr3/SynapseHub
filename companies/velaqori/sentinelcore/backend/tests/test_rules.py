@@ -65,6 +65,7 @@ def test_cross_source_correlation_requires_same_indicator_and_distinct_sources()
         name=rule_engine.CORRELATION_RULE_NAME,
         severity="high",
     )
+    rule.id = 99
     first = make_event(
         id=1,
         source_ip="203.0.113.44",
@@ -86,6 +87,7 @@ def test_cross_source_correlation_requires_same_indicator_and_distinct_sources()
 
 def test_cross_source_correlation_ignores_same_source_and_out_of_window_events():
     rule = make_rule(name=rule_engine.CORRELATION_RULE_NAME)
+    rule.id = 100
     same_source = [
         make_event(id=1, source_ip="203.0.113.44", occurred_at="2026-10-21T08:00:00Z",
                    raw_json='{"source": "identity-provider"}'),
