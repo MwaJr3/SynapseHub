@@ -24,31 +24,10 @@ import type { ScanReport } from './scanner/types';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const strict = process.argv.includes('--strict');
 
-/**
- * Products that are not yet in the strict gate.
- *
- * Before the 2026-10-29 move these nine lived under `projects/`, which this scan
- * never walked; the gate covered `apps/` and the root applications. The move filed
- * them under companies/ with everything else, so naming them here keeps the gate
- * meaning what it meant — rather than quietly passing because their paths changed,
- * or failing the build on findings nobody has triaged.
- *
- * Measured on 2026-10-29, with the detectors as they stand: 631 findings in
- * transcriptwise (29 critical), 10 in cyberaware-lab (1 critical), 5–6 each in the
- * seven other products. The audit report still lists all of them — this list only
- * decides what `--strict` fails on. Removing a name from this list is the work.
- */
-const OUTSIDE_STRICT_GATE = new Set([
-  'companies/velaqori/assetwatch',
-  'companies/velaqori/hashsight',
-  'companies/velaqori/incidentflow',
-  'companies/velaqori/netscope',
-  'companies/velaqori/phishlens',
-  'companies/velaqori/securecode-workbench',
-  'companies/velaqori/threatintel-desk',
-  'companies/tamuzi/cyberaware-lab',
-  'companies/tamuzi/transcriptwise',
-]);
+// Every discovered UI target is now included in the strict scan. A target is
+// excluded only through a reviewed, owner-recorded exception with an expiry; no
+// temporary product-wide exceptions remain in this repository snapshot.
+const OUTSIDE_STRICT_GATE = new Set<string>();
 
 async function discoverTargets(): Promise<ScanTarget[]> {
   const targets: ScanTarget[] = [
@@ -173,9 +152,10 @@ function renderReport(reports: ScanReport[]): string {
     '',
     '## Triage decisions and deferred findings',
     '',
-    '- **Fixed in this pass (all critical and major defects):** removed focus outlines without replacement, sub-44px touch targets, unlabelled controls, z-index escalation past the named layers, off-vocabulary motion durations, missing reduced-motion fallbacks, skipped heading levels, key handlers on non-interactive containers and a theme-aware contrast failure in the company platform (white text on light accent fills; replaced with a per-theme `--accent-contrast` foreground token). Every fix is re-verified by this scan and by the regression gate in `src/features/ux-engine/scanner/repoScan.test.ts`.',
-    '- **Deferred `TOKEN-SPACING-01` (minor token hygiene):** 75 findings on literal spacing inside the hand-tuned vocal-separator stylesheet. They are convention deviations rather than user-facing defects. Normalising them means choosing between the two nearest scale tokens at each site, which changes rendered geometry; the Playwright visual-regression suite (`e2e/`) now gates that change with committed screenshot baselines, so the cleanup is tracked separately rather than applied blind.',
-    '- **Review cues `A11Y-SCROLL-01` (low confidence):** 9 CSS rules create `overflow: auto/scroll` regions. CSS cannot see rendered overflow or tab order, so each is a review cue rather than a defect claim; the Playwright axe run (`e2e/`) executes `scrollable-region-focusable` against the rendered DOM to confirm or clear every cue, and the pinned location inventory in `repoScan.test.ts` fails the gate on any new cue.',
+    '- **Blocking findings:** all discovered UI targets are in the strict gate. Any remaining critical finding fails CI; there is no temporary product-wide exclusion list.',
+    '- **High-confidence findings:** the independent repository gate fails on any high-confidence finding, including minor-severity items. Remaining medium/low-confidence review cues require a contextual browser or human assessment and a location-pinned triage record.',
+    '- **Deferred `TOKEN-SPACING-01`:** minor scale deviations remain visible in the detailed report. Changes are batched by product and token family, and are accepted only after responsive visual-regression review; no blind mass replacement is applied.',
+    '- **Review cues `A11Y-SCROLL-01`:** low-confidence overflow cues require browser verification of rendered overflow and keyboard reachability. The pinned location inventory in `repoScan.test.ts` fails when a new unreviewed cue appears.',
     '',
   );
 

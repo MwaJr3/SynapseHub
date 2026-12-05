@@ -102,6 +102,7 @@ test('the CLI catalogue and the engine catalogue are the same 76 patterns', () =
   for (const entry of entries) {
     const id = `P${String(entry.number).padStart(2, '0')}`;
     assert.equal(patternById(id)?.name, entry.title, `${id} is "${entry.title}" in both`);
+    assert.equal(patternById(id)?.tagline, entry.tagline, `${id} keeps the same source tagline in both catalogues`);
     assert.equal(engineId(id), `P${entry.number}`);
   }
 });

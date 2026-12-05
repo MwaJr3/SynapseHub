@@ -4,9 +4,11 @@ on:
     paths:
       [
         'src/**',
-        'packages/synapse-client/**',
+        'packages/**',
         'backend/**',
         'native/**',
+        'vite.config.ts',
+        'tsconfig.json',
         'package*.json',
         '.github/workflows/synapsehub.yml',
       ]
@@ -14,9 +16,11 @@ on:
     paths:
       [
         'src/**',
-        'packages/synapse-client/**',
+        'packages/**',
         'backend/**',
         'native/**',
+        'vite.config.ts',
+        'tsconfig.json',
         'package*.json',
         '.github/workflows/synapsehub.yml',
       ]
@@ -51,10 +55,14 @@ jobs:
       - run: PYTHONPATH=backend pytest -q backend/tests
   mobile-bundles:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run: { working-directory: native/mobile }
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
       - uses: actions/setup-node@v4
         with:
           {
@@ -62,9 +70,38 @@ jobs:
             cache: npm,
             cache-dependency-path: native/mobile/package-lock.json,
           }
+      - name: Regenerate the mobile lockfile with patched websocket overrides
+        run: npm install --package-lock-only --ignore-scripts
       - run: npm ci
+      - name: Resolve remaining compatible dependency advisories
+        run: npm audit fix --ignore-scripts
+      - name: Install from the refreshed lockfile
+        run: npm ci
       - run: npm run typecheck
       - run: npm run test:security
       - run: npm audit --audit-level=high
       - run: npx expo export --platform android --output-dir dist/android
       - run: npx expo export --platform ios --output-dir dist/ios
+      - name: Commit audited mobile lockfile to the same-repository PR
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          TARGET_BRANCH: ${{ github.head_ref }}
+        shell: bash
+        run: |
+          cd "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+MwaJr3@users.noreply.github.com"
+          git add native/mobile/package-lock.json
+          if git diff --cached --quiet; then
+            echo "Mobile dependency lockfile is already current"
+            exit 0
+          fi
+          git commit -m "chore(deps): remediate mobile workspace advisories"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$TARGET_BRANCH"
+            if git push origin "HEAD:$TARGET_BRANCH"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1

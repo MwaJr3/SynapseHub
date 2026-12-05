@@ -1,0 +1,4 @@
+{"assets": [
+  {"asset": "db-01", "criticality": "critical"}, {"asset": "web-01", "criticality": "high"},
+  {"asset": "mail-01", "criticality": "medium"}, {"asset": "bucket-logs", "criticality": "high"}
+]}

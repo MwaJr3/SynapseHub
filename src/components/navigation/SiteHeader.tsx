@@ -84,7 +84,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden lg:block">
+        <nav aria-label="Primary" className="hidden min-[1600px]:block">
           <ul className="flex items-center gap-1">
             {navItems.map((item) => (
               <li key={item.to}>
@@ -118,7 +118,7 @@ export function SiteHeader() {
           <button
             ref={toggleRef}
             type="button"
-            className="btn btn-secondary px-3 py-2 text-sm lg:hidden"
+            className="btn btn-secondary px-3 py-2 text-sm min-[1600px]:hidden"
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMenuOpen((open) => !open)}
@@ -137,7 +137,7 @@ export function SiteHeader() {
         id="mobile-navigation"
         ref={menuRef}
         hidden={!menuOpen}
-        className="border-t border-line bg-surface lg:hidden"
+        className="border-t border-line bg-surface min-[1600px]:hidden"
       >
         <nav aria-label="Mobile" className="shell py-4">
           <ul className="grid gap-1">

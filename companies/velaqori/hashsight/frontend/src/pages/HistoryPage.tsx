@@ -14,8 +14,10 @@ export default function HistoryPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    q ? params.set("q", q) : params.delete("q")
-    verdict ? params.set("verdict", verdict) : params.delete("verdict")
+    if (q) params.set("q", q)
+    else params.delete("q")
+    if (verdict) params.set("verdict", verdict)
+    else params.delete("verdict")
     const qs = params.toString()
     window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash)
     api.records(q, verdict)
@@ -29,7 +31,7 @@ export default function HistoryPage() {
       <h1>Scan history</h1>
       <div style={{ display: "flex", gap: "0.75rem" }}>
         <input aria-label="Search hash or filename" className="input" placeholder="search hash or filename" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input" style={{ maxWidth: "14rem" }} value={verdict} onChange={(e) => setVerdict(e.target.value)}>
+        <select aria-label="Filter by scan verdict" className="input" style={{ maxWidth: "14rem" }} value={verdict} onChange={(e) => setVerdict(e.target.value)}>
           <option value="">all verdicts</option>
           <option>KNOWN_MALICIOUS</option><option>NO_KNOWN_DETECTION</option>
           <option>UNKNOWN</option><option>CONFLICTING</option><option>UNAVAILABLE</option>

@@ -75,7 +75,7 @@ export default function SimulationPage() {
       <pre style={{ background: "white", border: "1px solid #e8d9cd", borderRadius: 8, padding: "1rem", whiteSpace: "pre-wrap" }}>{tpl.content}</pre>
       {tpl.questions.length > 0 && (
         <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
-          <h3 style={{ margin: 0 }}>Awareness checkpoint</h3>
+          <h2 style={{ margin: 0 }}>Awareness checkpoint</h2>
           {tpl.questions.map((q, qi) => (
             <div key={qi}>
               <p style={{ margin: "0 0 0.35rem" }}>{q.prompt}</p>
@@ -93,7 +93,8 @@ export default function SimulationPage() {
       )}
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
         <h3 style={{ margin: 0 }}>Reflection</h3>
-        <textarea className="input" rows={3} placeholder="What signals helped you recognize this simulation?"
+        <label htmlFor="simulation-reflection">Reflection</label>
+        <textarea id="simulation-reflection" className="input" rows={3} placeholder="What signals helped you recognize this simulation?"
           value={reflection} onChange={(e) => setReflection(e.target.value)} />
         {saved && <p role="status" style={{ margin: 0, fontSize: "0.85rem", color: "var(--muted)" }}>{saved}. You can leave and come back.</p>}
         <button className="btn" onClick={finish}>Complete exercise</button>

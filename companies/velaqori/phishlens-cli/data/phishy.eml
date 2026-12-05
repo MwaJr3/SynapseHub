@@ -1,0 +1,10 @@
+From: Support <support@bank.example>
+Reply-To: help@collect-mail.example
+To: you@company.example
+Subject: URGENT: verify your account
+Content-Type: text/html
+
+<html><body><p>Dear customer,</p>
+<a href="http://login.evil-demo.example/steal">https://bank.example/secure</a>
+<p>Or visit http://bank.example@203.0.113.50/login or
+http://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.demo.example/x</p></body></html>
