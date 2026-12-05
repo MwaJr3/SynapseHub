@@ -11,6 +11,7 @@ def test_cli_creates_and_verifies_a_manifest(tmp_path: Path, capsys) -> None:
     manifest = tmp_path / "manifest.json"
 
     assert main(["manifest", "create", str(root), str(manifest)]) == 0
+    capsys.readouterr()
     created = json.loads(manifest.read_text(encoding="utf-8"))
     assert created["files"][0]["path"] == "sample.txt"
 
