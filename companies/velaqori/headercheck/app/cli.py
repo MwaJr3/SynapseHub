@@ -6,17 +6,27 @@ import json
 import sys
 
 from app.rules import evaluate
-from app.targets import TargetError, assert_allowed, load_fixture
+from app.targets import TargetError, assert_allowed, fetch_live, load_fixture
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="headercheck",
                                      description="Evaluate HTTP security headers from saved response fixtures.")
-    parser.add_argument("fixture", help="JSON response dump (url, status, headers, redirects).")
+    parser.add_argument("fixture", nargs="?", help="JSON response dump (url, status, headers, redirects).")
+    parser.add_argument("--live", metavar="URL", help="Fetch one URL (requires --allowlist; redirects are re-checked).")
+    parser.add_argument("--allowlist", help="File of permitted hosts for --live.")
+    parser.add_argument("--allow-private", action="store_true", help="Permit private/loopback targets (lab use).")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
-        dump = load_fixture(args.fixture)
+        if args.live:
+            if not args.allowlist:
+                raise TargetError("--live requires --allowlist (scope must be explicit).")
+            dump = fetch_live(args.live, args.allowlist, allow_private=args.allow_private)
+        elif args.fixture:
+            dump = load_fixture(args.fixture)
+        else:
+            parser.error("provide a fixture file or --live URL")
         findings = evaluate(dump.headers)
         payload = {
             "url": dump.url, "status": dump.status, "redirects": dump.redirects,
