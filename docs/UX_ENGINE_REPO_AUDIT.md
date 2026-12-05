@@ -1,8 +1,8 @@
 # UX engine repository audit
 
-Generated 2026-12-04 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
+Generated 2026-12-05 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
 
-Scope: **32 frontends**, **690 source files**, **662 findings**.
+Scope: **33 frontends**, **704 source files**, **662 findings**.
 
 ## Method and limitations
 
@@ -45,6 +45,7 @@ Scope: **32 frontends**, **690 source files**, **662 findings**.
 | companies/velaqori/incidentflow | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/netscope | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/phishlens | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| companies/velaqori/secops-dash | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/securecode-workbench | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/sentinelcore | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/sentinellog | 11 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -881,6 +882,12 @@ No findings — every static detector passed.
 ## companies/velaqori/phishlens
 
 Root: `companies/velaqori/phishlens/frontend/src` — 0 findings.
+
+No findings — every static detector passed.
+
+## companies/velaqori/secops-dash
+
+Root: `companies/velaqori/secops-dash/frontend/src` — 0 findings.
 
 No findings — every static detector passed.
 
