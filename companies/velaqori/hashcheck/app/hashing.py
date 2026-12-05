@@ -21,8 +21,8 @@ class FileDigest:
 
 def hash_file(path: Path, *, chunk_size: int = 1024 * 1024) -> FileDigest:
     """Hash a regular file incrementally without loading it fully into memory."""
-    if chunk_size < 1:
-        raise ValueError("chunk_size must be positive")
+    if isinstance(chunk_size, bool) or not isinstance(chunk_size, int) or chunk_size < 1:
+        raise ValueError("chunk_size must be a positive integer")
     source = Path(path)
     if source.is_symlink():
         raise HashCheckError("symbolic links are not followed")
