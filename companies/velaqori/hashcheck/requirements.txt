@@ -1,2 +1,2 @@
 # Runtime uses only the Python standard library.
-pytest>=8.0
+pytest==9.2.0
