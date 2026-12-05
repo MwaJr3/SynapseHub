@@ -1,6 +1,7 @@
 """Capstone tests: 'failed is never clean', scope authorisation, dedup, history, CSRF-style guard."""
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 
@@ -180,3 +181,44 @@ def test_api_mutations_need_header_and_start_run(tmp_path, monkeypatch):
     assert c.get(f"/api/capstone/runs/{rid}/report.html").status_code == 200
     assert c.get("/api/capstone/findings", params={"severity": "high"}).status_code == 200
     assert c.get("/api/capstone/runs/zzz").status_code == 404
+
+
+def test_hashcheck_adapter_reports_changed_files(tmp_path):
+    root = tmp_path / "evidence"
+    root.mkdir()
+    sample = root / "sample.txt"
+    sample.write_text("before", encoding="utf-8")
+    manifest = root / "baseline.json"
+    manifest.write_text(json.dumps({
+        "schema_version": 1,
+        "algorithm": "sha256",
+        "files": [{
+            "path": "sample.txt",
+            "size": 6,
+            "sha256": hashlib.sha256(b"before").hexdigest(),
+        }],
+    }), encoding="utf-8")
+    sample.write_text("after!", encoding="utf-8")
+
+    cfg = Config()
+    cfg.update({
+        "enabled_modules": ["hashcheck"],
+        "allowed_roots": [str(tmp_path)],
+        "module_scopes": {"hashcheck": {"path": str(manifest)}},
+    })
+
+    result = adapters.execute(adapters.MODULES["hashcheck"], cfg, "hashcheck-test")
+
+    assert result.status is RunStatus.FINDINGS
+    assert result.findings[0].tool == "hashcheck"
+    assert result.findings[0].rule_id == "file-changed"
+    assert result.findings[0].location == "sample.txt"
+
+
+def test_hashcheck_adapter_is_explicitly_scoped_and_disabled_by_default(tmp_path):
+    cfg = Config()
+    assert "hashcheck" in {module.id for module in adapters.MODULES.values()}
+    assert "hashcheck" not in cfg["enabled_modules"]
+    cfg.update({"enabled_modules": ["hashcheck"]})
+    result = adapters.execute(adapters.MODULES["hashcheck"], cfg, "hashcheck-disabled-scope")
+    assert result.status is RunStatus.SKIPPED
