@@ -63,7 +63,7 @@ const COURSEWORK_ROOT = 'coursework/cbu-assignments';
  * publishes it, but its `kind` is `project`.
  */
 const CATALOGUE_BUILDS = new Set([
-  'authgate', 'budgetbook', 'creadesk', 'datadesk', 'docsage', 'fileseal',
+  'authgate', 'budgetbook', 'creadesk', 'datadesk', 'docsage', 'fileseal', 'hashcheck',
   'flashkit', 'frontpage', 'gradeflow', 'guessmaster', 'headercheck', 'hostwatch',
   'loginsense', 'notekit', 'passforge', 'passmeter', 'prepwise', 'quizarena',
   'quizbox', 'secops-dash', 'secretscan', 'secweblab', 'shelfwise', 'shopdeck',
@@ -118,6 +118,7 @@ const REGISTRY_META = {
     repository: 'https://github.com/MwaJr3/contextvault',
     defaultBranch: 'main',
   },
+  'companies/velaqori/hashcheck': {},
   'companies/velaqori/phishlens-cli': { variantOf: 'phishlens' },
   'companies/velaqori/netscope-cli': { variantOf: 'netscope' },
   'companies/velaqori/incidentflow-cli': { variantOf: 'incidentflow' },
@@ -160,6 +161,7 @@ const DEPLOYS = {
 };
 
 const DISPLAY_NAME = {
+  'companies/velaqori/hashcheck': 'HashCheck',
   'companies/velaqori/incidentflow-cli': 'IncidentFlow (CLI)',
   'companies/velaqori/netscope-cli': 'NetScope (CLI)',
   'companies/velaqori/phishlens-cli': 'PhishLens (CLI)',
