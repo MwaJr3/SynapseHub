@@ -64,3 +64,25 @@ def test_consolidated_report_honesty():
     assert "unverified" in payload["consensus"]
     assert "NOT a clearance" in payload["disclaimer"]
     assert any(r["result"] == "unavailable" for r in payload["results"])
+
+
+def test_cache_ttl_and_unavailable_never_cached(tmp_path):
+    from datetime import datetime, timedelta, timezone
+    from app.cache import cached_lookup, save
+    path = tmp_path / "c.json"
+    old = (datetime.now(timezone.utc) - timedelta(hours=30)).isoformat()
+    fresh = datetime.now(timezone.utc).isoformat()
+    save(path, Verdict("p", "old.example", "benign", "x", old))
+    save(path, Verdict("p", "new.example", "benign", "x", fresh))
+    save(path, Verdict("p", "down.example", "unavailable", "x", fresh))
+    assert cached_lookup(path, "p", "old.example") is None          # expired
+    assert cached_lookup(path, "p", "new.example").cached is True   # fresh
+    assert cached_lookup(path, "p", "down.example") is None         # outage not remembered
+
+
+def test_http_provider_rate_limit_is_explicit_unavailable():
+    clock = [0.0]
+    p = HttpReputationProvider("https://ti.invalid.invalid", max_per_minute=1, clock=lambda: clock[0])
+    p.lookup(parse_indicator("93.184.216.34"))
+    v = p.lookup(parse_indicator("93.184.216.35"))
+    assert v.result == "unavailable" and "rate limit" in v.detail

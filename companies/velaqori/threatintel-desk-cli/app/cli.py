@@ -20,6 +20,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--cache", default="cache.json")
     parser.add_argument("--external", action="store_true",
                         help="Explicitly allow configured external lookups (off by default).")
+    parser.add_argument("--cache-ttl-hours", type=float, default=24.0, help="Ignore cached verdicts older than this.")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:
@@ -33,7 +34,7 @@ def main(argv: list[str] | None = None) -> int:
             indicator = parse_indicator(raw)
             verdicts = []
             for provider in providers:
-                cached = cached_lookup(args.cache, provider.name, indicator.value)
+                cached = cached_lookup(args.cache, provider.name, indicator.value, args.cache_ttl_hours)
                 if cached:
                     verdicts.append(cached)
                     continue

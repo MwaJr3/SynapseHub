@@ -14,6 +14,7 @@ from __future__ import annotations
 import ipaddress
 import json
 import urllib.error
+import time
 import urllib.request
 from datetime import datetime, timezone
 from dataclasses import dataclass, field
@@ -75,7 +76,11 @@ class HttpReputationProvider(Provider):
     """Generic HTTP JSON reputation adapter (opt-in; keyed via environment)."""
     name = "http-reputation"
 
-    def __init__(self, base_url: str, api_key: str = "", timeout: float = 8.0) -> None:
+    def __init__(self, base_url: str, api_key: str = "", timeout: float = 8.0,
+                 max_per_minute: int = 30, clock=time.monotonic) -> None:
+        self.max_per_minute = max_per_minute
+        self._clock = clock
+        self._calls: list[float] = []
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.timeout = timeout
@@ -85,6 +90,12 @@ class HttpReputationProvider(Provider):
             raise ProviderError(
                 "Refusing to submit internal/private indicators to an external service.")
         now = datetime.now(timezone.utc).isoformat()
+        t = self._clock()
+        self._calls = [c for c in self._calls if t - c < 60]
+        if len(self._calls) >= self.max_per_minute:  # client-side limit: never hammer a third-party service
+            return Verdict(self.name, indicator.value, "unavailable",
+                           f"Local rate limit reached ({self.max_per_minute}/min); not queried.", now)
+        self._calls.append(t)
         url = f"{self.base_url}/lookup/{indicator.kind}/{indicator.value}"
         req = urllib.request.Request(url, headers={"Authorization": f"Bearer {self.api_key}"} if self.api_key else {})
         try:
