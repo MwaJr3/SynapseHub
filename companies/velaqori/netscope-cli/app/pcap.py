@@ -27,11 +27,23 @@ class Packet:
     malformed: bool = False
 
 
-def read_pcap(path: str | Path) -> list[Packet]:
+MAX_FILE_BYTES = 64 * 1024 * 1024
+MAX_PACKETS = 500_000
+MAX_SNAPLEN = 262_144
+
+
+def read_pcap(path: str | Path, max_bytes: int = MAX_FILE_BYTES, max_packets: int = MAX_PACKETS) -> list[Packet]:
+    """Parse an offline libpcap file. Bounded: oversized files are refused (not partially analysed silently)
+    and packet counts are capped with an explicit error so a truncated analysis is never mistaken for a full one."""
+    size = Path(path).stat().st_size
+    if size > max_bytes:
+        raise PcapError(f"Capture is {size} bytes; the limit is {max_bytes}. Split or filter it first.")
     data = Path(path).read_bytes()
     if len(data) < 24:
         raise PcapError("File is too short to be a pcap capture.")
     magic = struct.unpack("<I", data[:4])[0]
+    if magic == 0x0A0D0D0A:
+        raise PcapError("pcapng captures are not supported; convert with `editcap -F pcap in.pcapng out.pcap`.")
     if magic == 0xA1B2C3D4:
         endian, nano = "<", False
     elif magic == 0xD4C3B2A1:
@@ -48,6 +60,11 @@ def read_pcap(path: str | Path) -> list[Packet]:
     while offset + 16 <= len(data):
         ts_sec, ts_frac, incl_len, _orig_len = struct.unpack(endian + "IIII", data[offset:offset + 16])
         offset += 16
+        if len(packets) >= max_packets:
+            raise PcapError(f"More than {max_packets} packets; refusing to produce a partial analysis.")
+        if incl_len > MAX_SNAPLEN:
+            packets.append(Packet(ts_sec + ts_frac / (1e9 if nano else 1e6), "", "", "other", None, None, 0, True))
+            break  # implausible record length: stop rather than trust a corrupt/hostile header
         frame = data[offset:offset + incl_len]
         offset += incl_len
         if len(frame) < incl_len:

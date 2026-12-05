@@ -79,3 +79,20 @@ def test_text_report_includes_disclaimer(tmp_path):
     frames = [eth_ip("10.0.0.1", "10.0.0.2", 6, sport=1, dport=2)]
     p = tmp_path / "s.pcap"; p.write_bytes(build_pcap(frames))
     assert "not proof of an attack" in to_text(summarise(read_pcap(p)))
+
+
+def test_size_cap_pcapng_and_packet_cap(tmp_path):
+    import struct
+    import pytest
+    from app.pcap import PcapError, read_pcap
+    big = tmp_path / "big.pcap"; big.write_bytes(b"\xd4\xc3\xb2\xa1" + b"\0" * 100)
+    with pytest.raises(PcapError, match="limit"):
+        read_pcap(big, max_bytes=50)
+    ng = tmp_path / "x.pcapng"; ng.write_bytes(b"\x0a\x0d\x0d\x0a" + b"\0" * 40)
+    with pytest.raises(PcapError, match="pcapng"):
+        read_pcap(ng)
+    hdr = struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 1)
+    rec = struct.pack("<IIII", 0, 0, 14, 14) + b"\0" * 14
+    cap = tmp_path / "many.pcap"; cap.write_bytes(hdr + rec * 3)
+    with pytest.raises(PcapError, match="partial"):
+        read_pcap(cap, max_packets=2)
