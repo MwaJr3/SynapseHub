@@ -118,7 +118,6 @@ const REGISTRY_META = {
     repository: 'https://github.com/MwaJr3/contextvault',
     defaultBranch: 'main',
   },
-  'companies/velaqori/hashcheck': {},
   'companies/velaqori/phishlens-cli': { variantOf: 'phishlens' },
   'companies/velaqori/netscope-cli': { variantOf: 'netscope' },
   'companies/velaqori/incidentflow-cli': { variantOf: 'incidentflow' },
