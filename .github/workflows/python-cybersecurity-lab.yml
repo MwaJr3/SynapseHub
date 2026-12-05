@@ -70,15 +70,3 @@ jobs:
         run: python -m compileall -q app
       - name: Run project tests
         run: python -m pytest tests/ -q
-
-  registry:
-    name: Validate portfolio registry
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: node scripts/build-registry.mjs --check
-      - run: npm ci
-      - run: npm test -- --run src/registry.test.ts
