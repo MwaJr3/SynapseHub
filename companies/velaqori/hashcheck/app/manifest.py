@@ -101,7 +101,7 @@ def _validate_manifest(manifest: Any) -> list[dict[str, Any]]:
         if not isinstance(raw_path, str) or not raw_path or "\\" in raw_path:
             raise ManifestError("manifest contains an invalid relative path")
         relative = PurePosixPath(raw_path)
-        if relative.is_absolute() or any(part in ("", ".", "..") for part in relative.parts) or relative.as_posix() != raw_path:
+        if not relative.parts or relative.is_absolute() or any(part in ("", ".", "..") for part in relative.parts) or relative.as_posix() != raw_path:
             raise ManifestError("manifest contains an unsafe relative path")
         if raw_path in seen:
             raise ManifestError("manifest contains duplicate file paths")
@@ -118,7 +118,12 @@ def write_manifest(manifest: dict[str, Any], destination: Path) -> Path:
     """Write a manifest atomically; refuse to overwrite an existing file."""
     _validate_manifest(manifest)
     target = Path(destination).expanduser()
-    parent = target.parent.resolve(strict=True)
+    try:
+        parent = target.parent.resolve(strict=True)
+    except OSError as exc:
+        raise HashCheckError("destination directory is unavailable") from exc
+    if not target.name:
+        raise HashCheckError("destination must name a file")
     target = parent / target.name
     if target.exists() or target.is_symlink():
         raise HashCheckError("destination already exists")
@@ -130,7 +135,10 @@ def write_manifest(manifest: dict[str, Any], destination: Path) -> Path:
             stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary_name, target)
+        # Hard-link publication is atomic and fails rather than replacing a file
+        # created concurrently after the initial existence check.
+        os.link(temporary_name, target)
+        os.unlink(temporary_name)
         return target
     except (OSError, TypeError, ValueError) as exc:
         if temporary_name:
