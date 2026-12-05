@@ -1,0 +1,21 @@
+{
+  "name": "HashCheck",
+  "slug": "hashcheck",
+  "shortDescription": "Compute and verify file hashes and checksum manifests, failing loudly instead of silently passing.",
+  "tags": ["security", "cli", "integrity"],
+  "stack": ["Python", "hashlib", "argparse"],
+  "repositoryUrl": "",
+  "demoUrl": "",
+  "coverImage": "",
+  "features": [
+    "Streaming SHA-2/SHA-3/BLAKE2 digests; constant-time comparison",
+    "Verify one file or a sha256sum-style manifest (path-escape refused)",
+    "MD5/SHA-1 refused unless --allow-weak is passed",
+    "Exit codes: 0 match, 1 mismatch, 2 error or nothing verified"
+  ],
+  "knownLimitations": [
+    "A matching hash proves integrity only if the expected value came from a trusted channel",
+    "No signature verification (use GPG/minisign for authenticity)",
+    "Screenshots pending capture"
+  ]
+}

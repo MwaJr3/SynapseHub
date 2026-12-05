@@ -63,7 +63,7 @@ const COURSEWORK_ROOT = 'coursework/cbu-assignments';
  */
 const CATALOGUE_BUILDS = new Set([
   'authgate', 'budgetbook', 'creadesk', 'datadesk', 'docsage', 'fileseal',
-  'flashkit', 'frontpage', 'gradeflow', 'guessmaster', 'headercheck', 'hostwatch',
+  'flashkit', 'frontpage', 'gradeflow', 'guessmaster', 'hashcheck', 'headercheck', 'hostwatch',
   'loginsense', 'notekit', 'passforge', 'passmeter', 'prepwise', 'quizarena',
   'quizbox', 'secops-dash', 'secretscan', 'secweblab', 'shelfwise', 'shopdeck',
   'simforge', 'skycast', 'stockmate', 'taskdeck', 'tidyfiles',
