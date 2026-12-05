@@ -68,7 +68,7 @@ def test_verify_reports_unchanged_changed_missing_and_new_files(tmp_path: Path) 
 
 
 def test_manifest_rejects_path_traversal_and_absolute_paths() -> None:
-    for unsafe in ("../outside.txt", "/etc/passwd", "nested/../../outside.txt"):
+    for unsafe in ("../outside.txt", "/etc/passwd", "nested/../../outside.txt", "."):
         manifest = {"schema_version": 1, "algorithm": "sha256", "files": [
             {"path": unsafe, "size": 1, "sha256": "a" * 64}
         ]}
@@ -101,3 +101,17 @@ def test_manifest_excludes_its_own_output_when_requested(tmp_path: Path) -> None
 
     assert [item["path"] for item in loaded["files"]] == ["a.txt"]
     assert "manifest.json" not in {item["path"] for item in loaded["files"]}
+
+
+def test_manifest_writer_refuses_to_overwrite_existing_files(tmp_path: Path) -> None:
+    root = tmp_path / "evidence"
+    root.mkdir()
+    (root / "a.txt").write_text("alpha", encoding="utf-8")
+    destination = tmp_path / "baseline.json"
+    write_manifest(build_manifest(root), destination)
+    original = destination.read_bytes()
+
+    with pytest.raises(Exception):
+        write_manifest(build_manifest(root), destination)
+
+    assert destination.read_bytes() == original
