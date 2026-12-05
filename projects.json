@@ -624,6 +624,22 @@
       "pythonPackage": "app"
     },
     {
+      "slug": "hashcheck",
+      "name": "HashCheck",
+      "path": "companies/velaqori/hashcheck",
+      "source": "local",
+      "owner": "velaqori",
+      "kind": "catalogue",
+      "block": "companies",
+      "interface": [
+        "python",
+        "cli"
+      ],
+      "deployment": "catalogue",
+      "deploys": [],
+      "pythonPackage": "app"
+    },
+    {
       "slug": "hashsight",
       "name": "Hashsight",
       "path": "companies/velaqori/hashsight",
