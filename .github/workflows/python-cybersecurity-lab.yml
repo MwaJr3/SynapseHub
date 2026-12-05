@@ -1,0 +1,99 @@
+name: Python cybersecurity portfolio
+
+on:
+  pull_request:
+    paths:
+      - 'companies/velaqori/**'
+      - 'projects.json'
+      - 'scripts/build-registry.mjs'
+      - '.github/workflows/python-cybersecurity-lab.yml'
+  push:
+    branches: [Dev, main]
+    paths:
+      - 'companies/velaqori/**'
+      - 'projects.json'
+      - 'scripts/build-registry.mjs'
+      - '.github/workflows/python-cybersecurity-lab.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  portfolio-structure:
+    name: Portfolio structure, 16-section docs & secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate all 20 projects, READMEs, and Git hygiene
+        run: python companies/velaqori/scripts/validate_portfolio.py
+      - name: Run SecretScan across companies/velaqori application code
+        working-directory: companies/velaqori/secretscan
+        run: python -m app.cli .. --exclude tests --exclude e2e --fail-on-findings
+
+  python-tests:
+    name: ${{ matrix.project }} — Python tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - { project: PassForge, directory: companies/velaqori/passforge }
+          - { project: HashCheck, directory: companies/velaqori/hashcheck }
+          - { project: PassMeter, directory: companies/velaqori/passmeter }
+          - { project: FileSeal, directory: companies/velaqori/fileseal }
+          - { project: SentinelLog, directory: companies/velaqori/sentinellog/backend }
+          - { project: PhishLens, directory: companies/velaqori/phishlens/backend }
+          - { project: PhishLens CLI, directory: companies/velaqori/phishlens-cli }
+          - { project: FileGuard, directory: companies/velaqori/fileguard/backend }
+          - { project: SecretScan, directory: companies/velaqori/secretscan }
+          - { project: DependSecure, directory: companies/velaqori/dependsecure/backend }
+          - { project: HeaderCheck, directory: companies/velaqori/headercheck }
+          - { project: NetScope, directory: companies/velaqori/netscope/backend }
+          - { project: NetScope CLI, directory: companies/velaqori/netscope-cli }
+          - { project: LoginSense, directory: companies/velaqori/loginsense }
+          - { project: SentinelCore, directory: companies/velaqori/sentinelcore/backend }
+          - { project: IncidentFlow CLI, directory: companies/velaqori/incidentflow-cli }
+          - { project: IncidentFlow Web, directory: companies/velaqori/incidentflow/backend }
+          - { project: AuthGate, directory: companies/velaqori/authgate }
+          - { project: SecWebLab, directory: companies/velaqori/secweblab }
+          - { project: ThreatIntel Desk, directory: companies/velaqori/threatintel-desk/backend }
+          - { project: ThreatIntel Desk CLI, directory: companies/velaqori/threatintel-desk-cli }
+          - { project: HostWatch, directory: companies/velaqori/hostwatch }
+          - { project: URLShield, directory: companies/velaqori/urlshield }
+          - { project: SecOps Dash, directory: companies/velaqori/secops-dash }
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install project dependencies and shared test tools
+        run: |
+          python -m pip install --upgrade pip "setuptools>=84.1.0"
+          if [ -f requirements-dev.txt ]; then
+            python -m pip install -r requirements-dev.txt
+          elif [ -f requirements.txt ]; then
+            python -m pip install -r requirements.txt
+          fi
+          python -m pip install pytest==9.2.0 httpx==0.29.0 alembic==1.20.1
+      - name: Compile project modules
+        run: python -m compileall -q app
+      - name: Run project tests
+        run: python -m pytest tests/ -q
+      - name: Audit declared dependencies
+        run: |
+          python -m pip install pip-audit==2.10.1
+          if [ -f requirements-dev.txt ]; then
+            pip-audit -r requirements-dev.txt --progress-spinner off
+          elif [ -f requirements.txt ]; then
+            pip-audit -r requirements.txt --progress-spinner off
+          fi

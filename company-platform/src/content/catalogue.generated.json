@@ -176,6 +176,27 @@
     "runnableLocally": true
   },
   {
+    "slug": "hashcheck",
+    "name": "HashCheck",
+    "path": "companies/velaqori/hashcheck",
+    "companySlug": "velaqori-systems",
+    "companyName": "Velaqori Systems",
+    "summary": "Streaming SHA-256 hashing and JSON integrity-manifest verification for local files and directories.",
+    "title": "HashCheck",
+    "tags": [
+      "security",
+      "cli",
+      "python",
+      "file-integrity",
+      "forensics"
+    ],
+    "interfaces": [
+      "python",
+      "cli"
+    ],
+    "runnableLocally": true
+  },
+  {
     "slug": "headercheck",
     "name": "HeaderCheck",
     "path": "companies/velaqori/headercheck",
@@ -221,7 +242,7 @@
     "companySlug": "velaqori-systems",
     "companyName": "Velaqori Systems",
     "summary": "Forensics evidence intake, chain of custody, hash verification and honest timelines.",
-    "title": "IncidentFlow",
+    "title": "IncidentFlow CLI",
     "tags": [
       "security",
       "cli",
@@ -261,7 +282,7 @@
     "companySlug": "velaqori-systems",
     "companyName": "Velaqori Systems",
     "summary": "Offline packet-capture analysis: protocol summaries, talkers, volume heuristics — payloads never inspected.",
-    "title": "NetScope",
+    "title": "NetScope CLI",
     "tags": [
       "security",
       "cli",
@@ -340,7 +361,7 @@
     "companySlug": "velaqori-systems",
     "companyName": "Velaqori Systems",
     "summary": "Explainable phishing email analysis: header, URL and attachment signals with honest framing.",
-    "title": "PhishLens",
+    "title": "PhishLens CLI",
     "tags": [
       "security",
       "cli",
@@ -405,27 +426,6 @@
       "education",
       "cli",
       "quiz"
-    ],
-    "interfaces": [
-      "python",
-      "cli"
-    ],
-    "runnableLocally": true
-  },
-  {
-    "slug": "secops-dash",
-    "name": "SecOps Dash",
-    "path": "companies/velaqori/secops-dash",
-    "companySlug": "velaqori-systems",
-    "companyName": "Velaqori Systems",
-    "summary": "Offline security-operations triage: events, incidents, timelines and manual response playbooks.",
-    "title": "SecOps Dash",
-    "tags": [
-      "security",
-      "web",
-      "fastapi",
-      "soc",
-      "triage"
     ],
     "interfaces": [
       "python",
@@ -597,7 +597,7 @@
     "companySlug": "velaqori-systems",
     "companyName": "Velaqori Systems",
     "summary": "Indicator normalisation, local enrichment and opt-in provider adapters with provenance and honest verdicts.",
-    "title": "ThreatIntel Desk",
+    "title": "ThreatIntel Desk CLI",
     "tags": [
       "security",
       "cli",

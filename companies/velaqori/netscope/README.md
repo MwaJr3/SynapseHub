@@ -1,51 +1,95 @@
-# NetScope — Offline Packet-Capture Analysis
+# NetScope — Offline Network Traffic Analyzer (Web + CLI)
 
-**See the shape of the traffic. Never the contents.** A working
-React/TypeScript + FastAPI application wrapping the tested NetScope engine
-(reused from `apps/netscope-cli` — dependency-free struct-based pcap parsing).
+## 1. Project Title and Summary
+**Python Cybersecurity Engineering Lab · Project 11 (Intermediate)**
 
-## What is implemented
+NetScope analyzes saved `libpcap` packet captures offline—parsing Ethernet, IPv4, TCP, UDP, and ICMP headers to summarize protocol distributions, top source/destination talkers, per-minute packet rates, and configurable volume anomalies while **never inspecting or exporting packet payloads** and pseudonymizing IP addresses by default.
 
-| Area | Working functionality | Important boundary |
-|---|---|---|
-| Parsing | Classic pcap (Ethernet/IPv4/TCP/UDP/ICMP), bounded reads, malformed files fail cleanly | Payloads are **never inspected or exported** (tested against planted payload markers) |
-| Analysis | Protocol distribution, top talkers, per-minute volumes, malformed counts | — |
-| Volume flags | Configurable per-minute threshold heuristics | "Flagged for review — not proof of an attack" (stated everywhere) |
-| Background jobs | Uploads larger than the inline threshold are analyzed in a worker thread with status polling | Temp files deleted after analysis |
-| Comparison | Capture-to-capture diff: protocol volume deltas, new/resolved flags | Differences are "indicators to review, not confirmed attacks" |
-| Reports | JSON export **pseudonymised by default** (stable pseudonyms — same IP maps to the same token) | Raw IPs available only on explicit unredacted reads |
-| Accounts | Gold auth: PBKDF2 sessions, password reset (dev-token delivery), TOTP MFA, session revocation | Generic sign-in errors |
+## 2. Real-World Security Problem
+Full packet captures often contain sensitive credentials or personal data inside payloads, and live promiscuous sniffing requires elevated privileges. Analysts need safe, offline header-level flow summaries and capture-to-capture comparisons without exposing application payloads.
 
-## Screens
-Captures (upload + status list), Capture detail (protocol bars, talkers,
-volume flags, label/edit/delete, export, compare). Loading, empty, error and
-success states throughout.
+## 3. Learning Objectives
+- Parse binary `libpcap` global/packet headers safely using Python `struct` with strict bounds checks.
+- Summarize protocol distributions, top talkers, malformed frame counts, and per-minute rate spikes.
+- Pseudonymize IP addresses deterministically (`host-<hash>`) for shareable reports.
 
-## Run
+## 4. Threat Model and Trust Boundaries
+- **Untrusted input:** Uploaded or local `.pcap` binary files (potentially truncated, fuzz-corrupted, or carrying sensitive payloads).
+- **Mitigations:** Offline file parsing only (no raw sockets or live capture), zero payload extraction (tested with planted payload markers), bounded upload sizes, deterministic IP redaction, and explicit heuristic disclaimers.
 
-```bash
-cd backend
-pip install -r requirements-dev.txt
-cp ../.env.example ../.env
-alembic upgrade head
-uvicorn app.main:app --reload --port 8016
-
-cd ../frontend
-npm install --legacy-peer-deps
-npm run dev                          # http://localhost:5304
+## 5. Architecture Overview
+```text
+CLI companion: companies/velaqori/netscope-cli/app/{pcap,analysis,report,cli}.py
+Web platform:  frontend (React) -> backend/app/main.py -> engine/{pcap,analysis,report}.py -> SQLite
 ```
 
-## Test
-```bash
-cd backend && python3 -m pytest tests/ -q     # 11 tests: engine (summary, redaction
-                                              # stability, payload-never-exported,
-                                              # malformed, threshold), API (upload,
-                                              # background path, compare, CRUD), migrations
-cd frontend && npm run typecheck && npm test  # 2 tests
-```
-E2E + screenshots: `scripts/run-e2e.sh netscope` (needs Playwright browsers).
+## 6. Feature List
+- Dependency-free `libpcap` binary parser (`Ethernet` + `IPv4` + `TCP`/`UDP`/`ICMP`).
+- Protocol distribution, top source/destination talkers, per-minute timelines, and malformed packet counters.
+- Configurable packets-per-minute volume spike heuristics.
+- Capture-to-capture diffing in the web UI and `--redact` IP pseudonymization in CLI/JSON exports.
 
-## Known limitations
-- Classic pcap only (no pcapng), Ethernet/IPv4 only — same boundary as the engine.
-- No live capture by design.
-- Screenshots via `scripts/run-e2e.sh netscope`; pending in the build sandbox.
+## 7. Safety and Ethical Use Notes
+- Analyze only captures collected from networks you own or are explicitly authorized to monitor.
+- High packet volume is a review heuristic (e.g., backups or media transfers), never proof of a DDoS or exfiltration attack.
+
+## 8. Tech Stack
+- **CLI Engine:** Python 3.11+ standard library (`struct`, `hashlib`, `json`).
+- **Web Backend:** FastAPI, SQLAlchemy, Alembic.
+- **Frontend:** React, TypeScript, Vite.
+
+## 9. Project Structure
+```text
+companies/velaqori/netscope/
+├── .env.example
+├── backend/ (app/, alembic/, tests/, pyproject.toml, requirements.txt)
+└── frontend/
+companies/velaqori/netscope-cli/ (standalone stdlib CLI + tests)
+```
+
+## 10. Installation and Setup
+```bash
+cd companies/velaqori/netscope/backend
+python3 -m venv .venv && . .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+## 11. Configuration and Environment Variables
+See `.env.example` (`DATABASE_URL`, inline vs background worker byte threshold).
+
+## 12. Usage Examples
+```bash
+# Standalone CLI
+cd companies/velaqori/netscope-cli
+python3 -m app.cli sample.pcap --redact --json /tmp/pcap-report.json
+
+# Web Backend
+cd ../netscope/backend
+python3 -m uvicorn app.main:app --port 8016
+```
+
+## 13. Sample Inputs and Expected Outputs
+```json
+{
+  "packets": 10,
+  "by_protocol": {"tcp": 7, "icmp": 3},
+  "malformed_packets": 0,
+  "anomalies": [],
+  "disclaimer": "Metadata analysis only — packet payloads are never inspected or exported."
+}
+```
+
+## 14. Testing and Verification
+```bash
+cd companies/velaqori/netscope/backend && python -m pytest tests/ -v
+cd ../../netscope-cli && python -m pytest tests/ -v
+```
+Covers TCP/UDP/ICMP header parsing, malformed/truncated PCAP handling, payload non-export proof, deterministic IP pseudonymization, and capture comparison.
+
+## 15. Known Limitations
+- Classic `libpcap` (`0xa1b2c3d4`) Ethernet/IPv4 captures only; `pcapng` and IPv6 extension chains are out of scope.
+- Offline file analysis only; no live NIC capture.
+
+## 16. Future Improvements
+- `pcapng` section-block support and IPv6 header summaries.
+- SYN-without-ACK half-open flow ratio heuristics.

@@ -6,6 +6,9 @@ __pycache__/
 venv/
 data/
 *.db
+*.db-shm
+*.db-wal
+.coverage
 .env
 .env.local
 .pytest_cache/
@@ -21,5 +24,7 @@ data/
 !velaqori/threatintel-desk-cli/data/
 !velaqori/headercheck/data/
 !velaqori/phishlens-cli/data/
+!velaqori/urlshield/data/
+!velaqori/urlshield/data/**
 !velaqori/loginsense/data/*.log
 !velaqori/sentinellog/backend/examples/*.log

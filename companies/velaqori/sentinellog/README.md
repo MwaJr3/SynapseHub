@@ -1,103 +1,100 @@
-# SentinelLog — Security Log Analyzer
+# SentinelLog — Cybersecurity Log Analyzer
 
-A full-stack web application for analyzing authentication and application
-logs: import datasets, investigate events, run configurable detection rules,
-and export reports. Part of the portfolio product **SentinelLog** (Tamuzi
-Learning).
+## 1. Project Title and Summary
+**Python Cybersecurity Engineering Lab · Project 5 (Beginner–Intermediate)**
 
-> **Honesty statement.** Detections are *suspicious patterns* produced by
-> transparent rules — a pattern is **not proof of an attack**. All bundled log
-> data is simulated. Nothing here claims a live deployment.
+SentinelLog is a local security log analyzer offering both a standalone Python CLI (`python -m app.cli`) and a full-stack FastAPI + React investigation workspace. It parses untrusted `.log`, `.txt`, and `.csv` telemetry, tolerates malformed lines without crashing, detects suspicious authentication/error bursts, redacts credential tokens, and exports text, JSON, CSV, and HTML reports.
 
-## Stack
+## 2. Real-World Security Problem
+Raw authentication and application logs mix valid events, malformed lines, and accidentally logged tokens. Analysts need structured counts, time-windowed pattern rules, and honest triage framing without treating every failed login as a confirmed intrusion.
 
-- **Backend:** Python, FastAPI, SQLAlchemy (SQLite by default, PostgreSQL-ready
-  via `DATABASE_URL`), stdlib `csv`/`re` parsing, scrypt password hashing,
-  cookie sessions.
-- **Frontend:** React 19, TypeScript (strict), Tailwind CSS 4, Vite, Recharts.
-- **Tests:** pytest (parsing, detection, authorization, reporting) + Vitest
-  (frontend utilities).
+## 3. Learning Objectives
+- Parse untrusted syslog/auth/CSV inputs defensively while recording malformed line numbers and reasons.
+- Implement configurable sliding-window rules (`repeated_failures`, `multi_account_spray`, `success_after_failures`, `error_spike`).
+- Redact `password=`, `token=`, `api_key=`, and `Bearer` strings before exporting evidence.
+- Enforce per-user authorization in the web API and expose a zero-dependency CLI JSON contract for `SecOps Dash`.
 
-## Layout
+## 4. Threat Model and Trust Boundaries
+- **Untrusted input:** Log files and CSV uploads (may contain malformed timestamps, HTML/script payloads, oversized lines, or leaked tokens).
+- **Mitigations:** Bounded upload/file size (`5 MiB` default), `O_NOFOLLOW` regular-file verification, HTML escaping in reports, credential pattern redaction, scrypt password hashing, and server-side ownership checks on every dataset/report.
 
-```
-backend/
-  app/
-    parsing.py     # untrusted .log/.txt/.csv → structured events (+ parse errors)
-    detection.py   # rule engine (repeated failures, spray, success-after-failures, error spikes)
-    reporting.py   # summaries + CSV export
-    security.py    # scrypt hashing, session cookies
-    routes.py      # API: auth, datasets, events, rules, findings, reports
-    seed.py        # clearly-labelled simulated demo data
-  tests/           # 29 pytest tests
-  examples/        # sample_auth.log, sample_events.csv, malformed_records.log
-docs/DETECTION_LOGIC.md
-frontend/          # React dashboard (dark UI)
+## 5. Architecture Overview
+```text
+CLI: backend/app/cli.py -> parsing.py -> detection.py -> JSON / HTML / text
+Web: frontend (React/Vite) -> backend/app/routes.py -> parsing.py + detection.py + reporting.py -> SQLite/PostgreSQL
 ```
 
-## Run it
+## 6. Feature List
+- **Standalone CLI (`app.cli`):** Offline `.log`/`.txt`/`.csv` analysis with `--failure-threshold`, `--spray-threshold`, `--window-minutes`, `--json`, and `--html`.
+- **Web Workspace:** Dataset upload, searchable event table, configurable detection rules, chronological frequency charts, and CSV/JSON exports.
+- **Malformed-record accounting:** Corrupt rows are counted and surfaced rather than crashing or silently vanishing.
+- **Secret redaction:** Inline token/password assignments are scrubbed in exported snippets.
 
+## 7. Safety and Ethical Use Notes
+- Bundled examples (`backend/examples/*.log`, `*.csv`) are 100% synthetic.
+- Detections represent suspicious statistical patterns for human review, never proof of malicious intent.
+
+## 8. Tech Stack
+- **CLI:** Python 3.11+ standard library only.
+- **Web Backend:** FastAPI, SQLAlchemy, Pydantic, SQLite (PostgreSQL-ready).
+- **Frontend:** React 19, TypeScript, Tailwind CSS 4, Vite.
+
+## 9. Project Structure
+```text
+companies/velaqori/sentinellog/
+├── .env.example
+├── docs/DETECTION_LOGIC.md
+├── backend/
+│   ├── pyproject.toml
+│   ├── requirements.txt
+│   ├── examples/ (sample_auth.log, sample_events.csv, malformed_records.log)
+│   ├── app/ (cli.py, parsing.py, detection.py, reporting.py, routes.py, security.py, seed.py)
+│   └── tests/ (31 pytest tests)
+└── frontend/
+```
+
+## 10. Installation and Setup
 ```bash
-# backend
-cd backend
-python3 -m venv .venv && . .venv/bin/activate     # or use your own environment
-pip install -r requirements.txt
-python3 -m app.seed                                # optional demo data
-python3 -m uvicorn app.main:app --reload           # http://127.0.0.1:8000
-
-# frontend (dev)
-cd ../frontend
-npm install
-npm run dev                                        # http://localhost:5173 (proxies /api)
+cd companies/velaqori/sentinellog/backend
+python3 -m venv .venv && . .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Production-style single origin: build the frontend (`npm run build`), then
-`uvicorn app.main:app` serves the API **and** the built UI from `frontend/dist`.
+## 11. Configuration and Environment Variables
+See `.env.example`: `SENTINELLOG_DATA_DIR` (`data`), `DATABASE_URL` (`sqlite:///data/sentinellog.db`), `SENTINELLOG_MAX_UPLOAD_BYTES` (`5242880`).
 
-### Demo account (fictional)
-
-| Email | Password |
-| --- | --- |
-| `demo.analyst@sentinellog.example` | `demo-password-123` |
-
-The demo workspace includes a simulated `auth.log` dataset that demonstrates
-all four detection rules, plus a generated report.
-
-## Tests
-
+## 12. Usage Examples
 ```bash
-cd backend && python3 -m pytest tests/ -q    # 29 tests
-cd ../frontend && npm test                   # 5 tests
+# Standalone CLI
+cd companies/velaqori/sentinellog/backend
+python3 -m app.cli examples/sample_auth.log --json
+python3 -m app.cli examples/sample_auth.log --html /tmp/log-report.html
+
+# Web API + Demo Seed
+python3 -m app.seed
+python3 -m uvicorn app.main:app --port 8000
 ```
 
-Covered: syslog/CSV parsing, malformed-input handling, upload validation
-(type/size/filename sanitisation), all four detection rules incl. window and
-threshold boundaries, per-user data isolation on every protected endpoint,
-report persistence and JSON/CSV export.
+## 13. Sample Inputs and Expected Outputs
+```json
+{
+  "format": "text",
+  "counts": {"total_events": 7, "failed_logins": 6, "successful_logins": 1, "findings": 2},
+  "disclaimer": "Detections are heuristic suspicious patterns over untrusted log input, not proof of malicious activity."
+}
+```
 
-## Security model
+## 14. Testing and Verification
+```bash
+cd companies/velaqori/sentinellog/backend && python -m pytest tests/ -v
+cd ../frontend && npm test
+```
+31 backend tests + 5 frontend tests covering syslog/CSV parsing, malformed lines, sliding-window rules, CLI JSON/HTML redaction, and per-user authorization.
 
-- Uploaded files are **untrusted input**: parsed as data, never executed;
-  filenames sanitised; type (`.log`/`.txt`/`.csv`) and size (5 MB default)
-  enforced server-side.
-- Passwords hashed with **scrypt** (stdlib); sessions are httpOnly cookies with
-  a TTL.
-- **Server-side authorization on every protected operation** — another user
-  cannot read, edit or delete your datasets, events, rules, findings or
-  reports (tested).
-- Private logs never leave the workspace; demo data is synthetic and labelled.
+## 15. Known Limitations
+- Syslog timestamps without an explicit year default to the current UTC year.
+- File-oriented batch analysis rather than continuous syslog socket streaming.
 
-## Configuration
-
-Environment variables (all optional): `DATABASE_URL` (SQLite path or
-PostgreSQL URL), `SENTINELLOG_DATA_DIR`, `SENTINELLOG_UPLOAD_DIR`,
-`SENTINELLOG_MAX_UPLOAD_BYTES`. No secrets are committed.
-
-## Limitations
-
-- Syslog timestamps without a year are assumed to be the current UTC year.
-- Detection rules are heuristics with documented blind spots — see
-  `docs/DETECTION_LOGIC.md`.
-- Screenshots are pending capture in a browser environment (not fabricated
-  here).
-- Not a replacement for a commercial SIEM; it analyzes supplied files only.
+## 16. Future Improvements
+- JSONL / Windows Event XML parsers.
+- Streaming tail mode with checkpoint offsets.

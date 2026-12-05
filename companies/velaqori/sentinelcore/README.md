@@ -1,80 +1,100 @@
-# SentinelCore — Security Operations Platform
+# SentinelCore — Mini SIEM and Security Operations Platform
 
-The flagship full-stack application: security event intake, rule-based alert
-generation, **incident workflow management** with role-based access
-(admin / analyst / viewer), an administrative audit log, and reports. Part of
-the portfolio product **SentinelCore** (Velaqori Systems).
+## 1. Project Title and Summary
+**Python Cybersecurity Engineering Lab · Project 13 (Advanced)**
 
-> **Honesty statements (also in-product).** A suspicious pattern is **not
-> proof of an attack** — alerts, statuses and flags reflect triage judgement,
-> not certainty. Rule matches are labelled triage suggestions. Demo data is
-> simulated and fictional (clearly marked in the UI).
+SentinelCore is a local Mini SIEM (FastAPI + SQLAlchemy + React) that ingests normalized security events with automatic secret redaction, evaluates both pattern rules and **configurable cross-source correlation rules** (`window_minutes`, `min_sources`) with normalized **confidence scoring** (`low`, `medium`, `high`), enforces a strict incident lifecycle (`new -> triaged -> contained -> resolved -> closed`), enforces RBAC (`admin`, `analyst`, `viewer`), records an administrative audit trail, and exports chronological incident timelines and CSV/JSON reports.
 
-## Features (working)
+## 2. Real-World Security Problem
+Isolated single-source alerts drown SOC teams in noise, while ad-hoc spreadsheet incident tracking lacks role enforcement, chronological reconstruction, and auditability.
 
-- **Roles, enforced server-side** (tested): `admin` (full control incl. users,
-  rules, audit), `analyst` (events, alerts, incidents), `viewer` (read-only).
-  Self-registration creates viewers; admins promote.
-- **Events**: ingest + search/filter (category, severity, free text).
-- **Rules → alerts**: category/substring rules evaluated over events; matches
-  create alerts labelled "triage suggestion for review; not proof of malicious
-  activity". Duplicate suppression on re-evaluation.
-- **Incident workflow** (tested): `new → triaged → contained → resolved →
-  closed`, with reopen (`→ triaged`) from resolved/closed. Illegal transitions
-  rejected with the allowed set; resolving requires a resolution note.
-- **Alerts → incidents** conversion preserves the matched event and records
-  the "not proof of an attack" caveat in the incident description.
-- **Audit log** (admin): every mutation recorded (actor, action, target, detail).
-- **Reports**: portfolio incidents CSV + per-incident JSON with disclaimers.
-- **Dashboard**: counts by status/severity, open alerts, demo-data banner.
+## 3. Learning Objectives
+- Correlate shared indicators (`source_ip`) across `>= min_sources` distinct telemetry sources within a configurable `window_minutes` window.
+- Assign transparent alert confidence (`low`, `medium`, `high`) based on multi-condition or multi-source corroboration.
+- Enforce server-side RBAC, workflow state transitions, resolution-note requirements, and secret redaction on ingested telemetry.
 
-## Stack
+## 4. Threat Model and Trust Boundaries
+- **Protected asset:** Security event records, alert/incident workflow integrity, and administrative audit logs.
+- **Trust boundary:** Authenticated HTTP cookie sessions (`sc_session`) and untrusted ingested event payloads.
+- **Mitigations:** Server-side role checks on every route, automatic redaction of `password`/`token`/`api_key`/`Bearer` strings in `summary` and `raw_json`, `409` protection against deleting rules referenced by alerts, and scrypt password hashing.
 
-FastAPI, SQLAlchemy (SQLite default, PostgreSQL-ready), React 19, TypeScript
-(strict), Tailwind CSS 4, Vite. Tests: pytest (17) + Vitest (3).
+## 5. Architecture Overview
+```mermaid
+flowchart LR
+    UI["React 19 Frontend"] --> API["FastAPI routes.py"]
+    API --> RE["rules.py (Pattern + Configurable Cross-Source Correlation + Confidence)"]
+    API --> WF["workflow.py (State Machine)"]
+    API --> DB[("SQLite / PostgreSQL")]
+```
 
-## Run it
+## 6. Feature List
+- **Configurable Rule Engine:** Pattern rules (`category_match`, `summary_contains`) and correlation rules (`rule_type='correlation'`, `window_minutes`, `min_sources`) with alert deduplication.
+- **Confidence Scoring:** Alerts carry `low`, `medium`, or `high` confidence (`>= 3` distinct corroborating sources -> `high`).
+- **Chronological Incident Timelines:** `GET /api/incidents/{id}` and `/report.json` sort linked events chronologically.
+- **RBAC & Audit Log:** `admin`, `analyst`, and read-only `viewer` roles with full mutation auditing.
 
+## 7. Safety and Ethical Use Notes
+- Bundled seed data (`app/seed.py`: 7 events, 4 rules, 1 triaged incident) is 100% synthetic and labelled simulated.
+- Rule matches are **triage suggestions**, never proof of compromise.
+
+## 8. Tech Stack
+- **Backend:** Python 3.11+, FastAPI, SQLAlchemy 2, Pydantic 2, SQLite (PostgreSQL-ready).
+- **Frontend:** React 19, TypeScript, Tailwind CSS 4, Vite.
+
+## 9. Project Structure
+```text
+companies/velaqori/sentinelcore/
+├── .env.example
+├── backend/
+│   ├── pyproject.toml
+│   ├── requirements.txt
+│   ├── app/ (config.py, database.py, main.py, models.py, routes.py, rules.py, security.py, seed.py, workflow.py)
+│   └── tests/ (20 pytest tests)
+└── frontend/
+```
+
+## 10. Installation and Setup
 ```bash
-cd backend
+cd companies/velaqori/sentinelcore/backend
 python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
-python3 -m app.seed                      # simulated demo dataset
+python -m pip install -r requirements.txt
+```
+
+## 11. Configuration and Environment Variables
+See `.env.example`: `SENTINELCORE_DATA_DIR` (`data`), `DATABASE_URL` (`sqlite:///data/sentinelcore.db`), `SENTINELCORE_SKIP_SEED`.
+
+## 12. Usage Examples
+```bash
+cd companies/velaqori/sentinelcore/backend
+python3 -m app.seed
 python3 -m uvicorn app.main:app --port 8006
 
-cd ../frontend
-npm install && npm run dev               # http://localhost:5179 → :8006
+cd ../frontend && npm install && npm run dev   # http://localhost:5179 -> :8006
+```
+Demo accounts (`demo-password-123`): `demo.admin@sentinelcore.example`, `demo.analyst@sentinelcore.example`, `demo.viewer@sentinelcore.example`.
+
+## 13. Sample Inputs and Expected Outputs
+```json
+{
+  "rule_name": "High-confidence 3-source correlation",
+  "rule_type": "correlation",
+  "confidence": "high",
+  "status": "open",
+  "note": "Rule match = triage suggestion for review; not proof of malicious activity."
+}
 ```
 
-### Demo accounts (fictional, simulated data)
-
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | `demo.admin@sentinelcore.example` | `demo-password-123` |
-| Analyst | `demo.analyst@sentinelcore.example` | `demo-password-123` |
-| Viewer | `demo.viewer@sentinelcore.example` | `demo-password-123` |
-
-The seeded dataset (7 events, 3 rules, matching alerts, one triaged incident)
-is labelled simulated in-product and is exercised end-to-end by the test suite
-(`test_demo_seed_works_end_to_end`) to keep the flagship reliable with its
-included demonstration data.
-
-## Tests
-
+## 14. Testing and Verification
 ```bash
-cd backend && python3 -m pytest tests/ -q    # 17 tests
-cd ../frontend && npm test                   # 3 tests
+cd companies/velaqori/sentinelcore/backend && python -m pytest tests/ -v --cov=app
+cd ../frontend && npm test
 ```
+20 backend tests (87% coverage) + 3 frontend tests covering RBAC, workflow state machine, configurable 3-source correlation, confidence levels, secret redaction, and chronological incident timelines.
 
-Covered: workflow transition matrix + resolution-note requirement (unit and
-API), rule-matching semantics, duplicate alert suppression, alert→incident
-conversion, dismiss flow, role enforcement matrix (viewer read-only, analyst
-limits, admin-only audit/roles), self-registration role, audit presence,
-and demo-seed end-to-end reliability.
+## 15. Known Limitations
+- Batch/on-demand rule evaluation (`POST /api/rules/evaluate`) rather than distributed stream processing.
+- Single-indicator (`source_ip`) correlation key in the built-in correlation engine.
 
-## Known limitations
-
-- Rule matching is intentionally simple (category + substring); it is a
-  demonstration of the alert workflow, not a detection-quality claim.
-- Single-node SQLite deployment by default; set `DATABASE_URL` for PostgreSQL.
-- Screenshots pending capture in a browser environment (not fabricated).
+## 16. Future Improvements
+- Multi-key entity correlation (username + hostname + SHA-256).
+- Scheduled background correlation workers and Sigma-subset YAML import.

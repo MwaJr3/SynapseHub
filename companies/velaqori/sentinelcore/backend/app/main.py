@@ -9,11 +9,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from . import config
-from .database import Base, engine
+from .database import Base, engine, ensure_schema_columns
 from .routes import router
 from .seed import seed
 
 Base.metadata.create_all(bind=engine)
+ensure_schema_columns(engine)
 
 app = FastAPI(title=config.APP_NAME, version="1.0.0")
 app.add_middleware(

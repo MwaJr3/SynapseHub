@@ -1,0 +1,30 @@
+{
+  "dataset_id": "phiusiil-url-benchmark-slice-v1",
+  "file": "data/phiusiil_benchmark.csv",
+  "sha256": "7cff92cb89c2672b9b0efbf2ba0ea4af3a6a4c5d577dc34e0854f6e461c46aa1",
+  "upstream_dataset": "PhiUSIIL Phishing URL Dataset (UCI Machine Learning Repository ID 967)",
+  "upstream_doi": "10.24432/C51W2X",
+  "citation": "Arvind Prasad and Shalini Chandra (2024), 'PhiUSIIL: A diverse security profile empowered phishing URL detection framework based on similarity index and incremental learning', Computers & Security, 136, 103545.",
+  "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+  "collection_period": "2022-2023 (upstream corpus published 2024; slice extracted and verified 2026-12-05)",
+  "external_data": true,
+  "records": 993,
+  "unique_registered_domains": 892,
+  "class_balance": {
+    "legitimate_0": 667,
+    "phishing_1": 326,
+    "phishing_ratio": 0.3283
+  },
+  "label_mapping_note": "Upstream PhiUSIIL encodes 1=legitimate and 0=phishing; UrlShield normalizes to 0=legitimate and 1=phishing.",
+  "synthetic_fallback": {
+    "generator": "app/dataset.py:generate",
+    "default_records": 400,
+    "default_seed": 7
+  },
+  "limitations": [
+    "Static historical slice (993 URLs across 892 registered domains) does not reflect live adversarial drift or real-world base rates (~1 in 1,000+ benign requests).",
+    "Upstream PhiUSIIL exhibits an HTTPS scheme skew (many historical phishing URLs used HTTP while benign sites used HTTPS); UrlShield explicitly reports HTTPS-ablated sensitivity metrics (F1 0.914 -> 0.742, PR-AUC 0.976 -> 0.858) to expose this shortcut.",
+    "Short HTTPS phishing URLs hosted on shared cloud platforms (e.g., *.web.app) without lexical red-flag tokens produce false negatives in purely structural URL models.",
+    "All URLs are stored and evaluated strictly as inert text strings and are NEVER visited or resolved over the network."
+  ]
+}

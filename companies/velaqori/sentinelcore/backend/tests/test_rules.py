@@ -58,3 +58,122 @@ def test_alert_dismiss(admin, scenario):
     alert = admin.get("/api/alerts").json()[0]
     admin.patch(f"/api/alerts/{alert['id']}", json={"note": "dismiss"})
     assert admin.get("/api/alerts", params={"status": "dismissed"}).json()[0]["id"] == alert["id"]
+
+
+def test_cross_source_correlation_requires_same_indicator_and_distinct_sources():
+    rule = make_rule(
+        name=rule_engine.CORRELATION_RULE_NAME,
+        severity="high",
+    )
+    rule.id = 99
+    first = make_event(
+        id=1,
+        source_ip="203.0.113.44",
+        occurred_at="2026-10-21T08:00:00Z",
+        raw_json='{"source": "identity-provider"}',
+    )
+    second = make_event(
+        id=2,
+        source_ip="203.0.113.44",
+        occurred_at="2026-10-21T08:20:00Z",
+        raw_json='{"source": "endpoint-agent"}',
+    )
+
+    matches = rule_engine.evaluate([rule], [first, second])
+
+    assert {match.event_id for match in matches} == {1, 2}
+    assert all(match.rule_name == rule_engine.CORRELATION_RULE_NAME for match in matches)
+
+
+def test_cross_source_correlation_ignores_same_source_and_out_of_window_events():
+    rule = make_rule(name=rule_engine.CORRELATION_RULE_NAME)
+    rule.id = 100
+    same_source = [
+        make_event(id=1, source_ip="203.0.113.44", occurred_at="2026-10-21T08:00:00Z",
+                   raw_json='{"source": "identity-provider"}'),
+        make_event(id=2, source_ip="203.0.113.44", occurred_at="2026-10-21T08:10:00Z",
+                   raw_json='{"source": "identity-provider"}'),
+    ]
+    outside_window = [
+        make_event(id=3, source_ip="203.0.113.55", occurred_at="2026-10-21T08:00:00Z",
+                   raw_json='{"source": "identity-provider"}'),
+        make_event(id=4, source_ip="203.0.113.55", occurred_at="2026-10-21T08:45:00Z",
+                   raw_json='{"source": "endpoint-agent"}'),
+    ]
+
+    assert rule_engine.evaluate([rule], same_source) == []
+    assert rule_engine.evaluate([rule], outside_window) == []
+
+
+def test_configurable_correlation_rule_confidence_redaction_and_timeline(admin):
+    # Create configurable 3-source correlation rule with 10-minute window
+    created = admin.post(
+        "/api/rules",
+        json={
+            "name": "High-confidence 3-source correlation",
+            "description": "Require 3 distinct telemetry sources within 10 minutes.",
+            "rule_type": "correlation",
+            "window_minutes": 10,
+            "min_sources": 3,
+            "severity": "critical",
+            "confidence": "medium",
+        },
+    )
+    assert created.status_code == 200
+    rule_id = created.json()["id"]
+
+    # Ingest 3 events out of chronological order, including a synthetic secret token
+    e_late = admin.post(
+        "/api/events",
+        json={
+            "occurred_at": "2026-11-01T12:08:00Z",
+            "source_ip": "198.51.100.77",
+            "category": "network",
+            "summary": "Outbound beacon observed token=SYNTHETIC-SECRET-TOKEN-123",
+            "severity": "high",
+            "raw": {"source": "firewall", "api_key": "SYNTHETIC-API-KEY-456"},
+        },
+    ).json()
+    e_early = admin.post(
+        "/api/events",
+        json={
+            "occurred_at": "2026-11-01T12:01:00Z",
+            "source_ip": "198.51.100.77",
+            "category": "auth",
+            "summary": "Suspicious login",
+            "severity": "medium",
+            "raw": {"source": "idp"},
+        },
+    ).json()
+    e_mid = admin.post(
+        "/api/events",
+        json={
+            "occurred_at": "2026-11-01T12:04:00Z",
+            "source_ip": "198.51.100.77",
+            "category": "endpoint",
+            "summary": "Suspicious child process",
+            "severity": "high",
+            "raw": {"source": "edr"},
+        },
+    ).json()
+
+    assert "SYNTHETIC-SECRET-TOKEN-123" not in e_late["summary"]
+    assert "[REDACTED]" in e_late["summary"]
+
+    admin.post("/api/rules/evaluate")
+    alerts = [a for a in admin.get("/api/alerts").json() if a["rule_name"] == "High-confidence 3-source correlation"]
+    assert len(alerts) == 3
+    assert all(a["confidence"] == "high" for a in alerts)
+    assert admin.delete(f"/api/rules/{rule_id}").status_code == 409
+
+    inc = admin.post(
+        "/api/incidents",
+        json={
+            "title": "Timeline order verification",
+            "severity": "high",
+            "event_ids": [e_late["id"], e_early["id"], e_mid["id"]],
+        },
+    ).json()
+    report = admin.get(f"/api/incidents/{inc['id']}/report.json").json()
+    timeline_ids = [ev["id"] for ev in report["incident"]["timeline"]]
+    assert timeline_ids == [e_early["id"], e_mid["id"], e_late["id"]]

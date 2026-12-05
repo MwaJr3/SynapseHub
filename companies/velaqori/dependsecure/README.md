@@ -1,78 +1,102 @@
 # DependSecure — Python Dependency Vulnerability Auditor
 
-A full-stack application for auditing Python dependency manifests
-(`requirements.txt`, `pyproject.toml`): run **reproducible pip-audit scans**,
-track findings, and manage remediation separately from scanner output. Part of
-the portfolio product **DependSecure** (Velaqori Systems).
+## 1. Project Title and Summary
+**Python Cybersecurity Engineering Lab · Project 9 (Intermediate)**
 
-> **Honesty statements.** Findings are scanner output — not proof of
-> exploitability. **No findings does not prove a dependency is safe.** A failed
-> scan is reported as a failure, never as "zero findings". Uploaded manifests
-> are read as text and never executed or installed. Demo findings come from a
-> real reproducible pip-audit scan of deliberately old pins; any illustrative
-> fallback records are explicitly labelled non-real.
+DependSecure audits Python dependency declarations (`requirements.txt` and `pyproject.toml`) without executing or installing untrusted packages. It provides both a standalone CLI (`python -m app.cli`) with live `pip-audit` + air-gapped `--offline-advisories` modes and a full-stack FastAPI + React remediation tracker.
 
-## Stack
+## 2. Real-World Security Problem
+Python applications inherit transitive and pinned third-party vulnerabilities, yet running `pip install` to inspect untrusted manifests risks arbitrary code execution (`setup.py`), and network-disconnected scanners often mistake a failed advisory lookup for '0 vulnerabilities'.
 
-- **Backend:** Python, FastAPI, SQLAlchemy (SQLite default, PostgreSQL-ready),
-  stdlib `tomllib` manifest parsing, `pip-audit` behind a safe subprocess
-  adapter (argument list, `--no-deps`, hard timeout, no shell).
-- **Frontend:** React 19, TypeScript (strict), Tailwind CSS 4, Vite.
-- **Tests:** pytest (20) + Vitest (2).
+## 3. Learning Objectives
+- Parse `requirements.txt` and `pyproject.toml` (`tomllib`) purely as text/data.
+- Invoke `pip-audit` safely via argument arrays (`--no-deps`, hard timeout, no shell) or evaluate deterministic offline advisory feeds.
+- Strictly separate `completed` (`0` clean / `1` findings) from `failed` (`2` tool/network/parse failure).
+- Track remediation tasks and require documented justification for `accepted_risk`.
 
-## Safety model
+## 4. Threat Model and Trust Boundaries
+- **Untrusted input:** Uploaded or local `requirements.txt` / `pyproject.toml` files.
+- **Mitigations:** Never executes `pip install` or package build hooks, enforces `256 KiB` manifest size cap and `O_NOFOLLOW` regular-file checks, isolates scanner subprocesses with argument lists and timeouts, and never reports failed scans as clean.
 
-- Uploaded projects are **never installed**; only the manifest text is read.
-- The scanner runs with an argument list (no shell interpolation), a hard
-  timeout, and `--no-deps`.
-- Advisory IDs come only from the scanner's real output. Illustrative demo
-  records use `ILLUSTRATIVE-*` identifiers explicitly marked as not real.
-- Scanner output (immutable) and remediation workflow (status, assignee,
-  notes, risk-exception reason) are stored in separate models.
-- `Accepted Risk` requires a recorded exception reason (enforced server-side).
-- Per-user project isolation on every endpoint (tested).
+## 5. Architecture Overview
+```text
+CLI: backend/app/cli.py -> manifests.py + audit.py (pip-audit | offline JSON feed) -> JSON / text
+Web: frontend (React) -> backend/app/routes.py -> manifests.py + audit.py + reporting.py -> SQLite/PostgreSQL
+```
 
-## Run it
+## 6. Feature List
+- **Standalone CLI (`app.cli`):** Audits `requirements.txt` or `pyproject.toml` via `pip-audit` or `--offline-advisories <feed.json>`.
+- **Safe Manifest Parsing:** Flags unpinned ranges, git/URL requirements, and syntax errors with line numbers.
+- **Immutable Scan vs Workflow Separation:** Preserves raw advisory IDs, CVEs, and fix versions separately from analyst remediation state.
+- **Enforced Risk Governance:** Server-side requirement for an exception rationale before marking any finding `accepted_risk`.
 
+## 7. Safety and Ethical Use Notes
+- Never automatically upgrades or installs packages on the host.
+- Zero findings means no known advisory matched the declared versions in the queried feed—not that a package is bug-free.
+
+## 8. Tech Stack
+- **CLI:** Python 3.11+ stdlib (`tomllib`, `subprocess`, `json`) + `pip-audit`.
+- **Web Backend:** FastAPI, SQLAlchemy, Pydantic, SQLite.
+- **Frontend:** React 19, TypeScript, Tailwind CSS 4, Vite.
+
+## 9. Project Structure
+```text
+companies/velaqori/dependsecure/
+├── .env.example
+├── backend/
+│   ├── pyproject.toml
+│   ├── requirements.txt
+│   ├── examples/synthetic_advisories.json
+│   ├── app/ (cli.py, manifests.py, audit.py, reporting.py, routes.py, models.py, seed.py)
+│   └── tests/ (22 pytest tests)
+└── frontend/
+```
+
+## 10. Installation and Setup
 ```bash
-cd backend
+cd companies/velaqori/dependsecure/backend
 python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt          # includes pip-audit
-export PATH="$PATH:$HOME/.local/bin"
-python3 -m app.seed                      # reproducible demo scan
-python3 -m uvicorn app.main:app --port 8002
-
-cd ../frontend
-npm install && npm run dev               # http://localhost:5175 → :8002
+python -m pip install -r requirements.txt
 ```
 
-### Demo account (fictional)
+## 11. Configuration and Environment Variables
+See `.env.example`: `DEPENDSECURE_DATA_DIR`, `DATABASE_URL`, and `SCAN_TIMEOUT_SECONDS` (`45` default).
 
-| Email | Password |
-| --- | --- |
-| `demo.dev@dependsecure.example` | `demo-password-123` |
-
-The demo project pins old versions (`requests==2.19.0`, `pyyaml==5.3.1`,
-`jinja2==2.10`) so a scan returns real advisory identifiers at seed time; the
-raw scanner payload is preserved on the scan record.
-
-## Tests
-
+## 12. Usage Examples
 ```bash
-cd backend && python3 -m pytest tests/ -q    # 20 tests
-cd ../frontend && npm test                   # 2 tests
+# Standalone CLI (offline deterministic feed or live pip-audit)
+cd companies/velaqori/dependsecure/backend
+python3 -m app.cli requirements.txt --json
+python3 -m app.cli my_reqs.txt --offline-advisories examples/synthetic_advisories.json --json
+
+# Web API
+python3 -m app.seed
+python3 -m uvicorn app.main:app --port 8002
 ```
 
-Covered: requirements/pyproject parsing incl. malformed input, upload
-validation, scanner adapter (findings parse + dedupe, zero-findings ≠ failure,
-timeout, unreachable source, resolution conflicts, unparseable output),
-remediation status transitions, accepted-risk exception enforcement,
-scanner/workflow separation, per-user isolation, JSON/CSV reports.
+## 13. Sample Inputs and Expected Outputs
+```json
+{
+  "status": "completed",
+  "tool": "local-advisory-feed",
+  "packages_parsed": 1,
+  "findings": [
+    {"package": "demo-vulnerable-lib", "version": "1.0.0", "advisory_id": "SYN-ADV-2026-0001", "fix_versions": ["1.0.2"]}
+  ]
+}
+```
 
-## Known scanner limitations (also in-app)
+## 14. Testing and Verification
+```bash
+cd companies/velaqori/dependsecure/backend && python -m pytest tests/ -v
+cd ../frontend && npm test
+```
+22 backend tests + 2 frontend tests covering manifest parsing, subprocess timeout/failure handling, offline advisory matching, RBAC/project isolation, and risk-exception validation.
 
-- Results depend on pip-audit's vulnerability sources (availability + coverage).
-- Conflicting pins can make a manifest unresolvable — surfaced as a failed scan.
-- `--no-deps` audits exactly what is pinned; unpinned transitive drift is out of
-  scope in this MVP.
-- Screenshots pending capture in a browser environment (not fabricated).
+## 15. Known Limitations
+- `--no-deps` mode evaluates explicitly pinned versions; full transitive auditing requires a lockfile (`requirements.txt` with pinned transitive dependencies).
+- Live `pip-audit` requires outbound access to PyPI/OSV unless `--offline-advisories` is supplied.
+
+## 16. Future Improvements
+- `poetry.lock` and `uv.lock` parsers.
+- CycloneDX SBOM export.

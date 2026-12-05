@@ -1,0 +1,14 @@
+{
+  "generated_at": "2026-12-05T00:00:00Z",
+  "note": "Synthetic offline advisory feed for deterministic DependSecure and SecOps Dash testing.",
+  "advisories": [
+    {
+      "id": "SYN-ADV-2026-0001",
+      "package": "demo-vulnerable-lib",
+      "affected_versions": ["1.0.0", "1.0.1"],
+      "fix_versions": ["1.0.2"],
+      "aliases": ["CVE-2026-00001"],
+      "description": "Synthetic deserialization vulnerability in demo-vulnerable-lib prior to 1.0.2."
+    }
+  ]
+}

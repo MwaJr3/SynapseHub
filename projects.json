@@ -34,6 +34,10 @@
     {
       "path": "sites/archive/WebstormProjects",
       "reason": "scratch folder: no README, no tests, no build"
+    },
+    {
+      "path": "companies/velaqori/docs",
+      "reason": "shared architecture, security and testing documentation for the Velaqori cybersecurity portfolio"
     }
   ],
   "notes": {
@@ -624,6 +628,22 @@
       "pythonPackage": "app"
     },
     {
+      "slug": "hashcheck",
+      "name": "HashCheck",
+      "path": "companies/velaqori/hashcheck",
+      "source": "local",
+      "owner": "velaqori",
+      "kind": "catalogue",
+      "block": "companies",
+      "interface": [
+        "python",
+        "cli"
+      ],
+      "deployment": "catalogue",
+      "deploys": [],
+      "pythonPackage": "app"
+    },
+    {
       "slug": "hashsight",
       "name": "Hashsight",
       "path": "companies/velaqori/hashsight",
@@ -871,11 +891,14 @@
       "kind": "catalogue",
       "block": "companies",
       "interface": [
+        "react",
         "python",
         "cli"
       ],
-      "deployment": "catalogue",
+      "deployment": "separate",
       "deploys": [],
+      "devPort": 5328,
+      "package": "secops-dash-frontend",
       "pythonPackage": "app"
     },
     {

@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 import uuid
 from datetime import datetime, timezone
 
@@ -165,24 +166,53 @@ def _event_dict(e: Event) -> dict:
     }
 
 
+_REDACT_PATTERNS = (
+    re.compile(r"(?i)(password|passwd|pwd|secret|token|api[_-]?key)\s*[:=]\s*\S+"),
+    re.compile(r"(?i)bearer\s+[A-Za-z0-9._\-+/=]+"),
+)
+
+
+def _redact_text(text: str) -> str:
+    cleaned = _REDACT_PATTERNS[0].sub(r"\1=[REDACTED]", text)
+    return _REDACT_PATTERNS[1].sub("Bearer [REDACTED]", cleaned)
+
+
+def _redact_raw(value):
+    if isinstance(value, str):
+        return _redact_text(value)
+    if isinstance(value, dict):
+        out = {}
+        for k, v in value.items():
+            if str(k).lower() in {"password", "passwd", "pwd", "secret", "token", "api_key", "apikey", "authorization"}:
+                out[k] = "[REDACTED]"
+            else:
+                out[k] = _redact_raw(v)
+        return out
+    if isinstance(value, list):
+        return [_redact_raw(item) for item in value]
+    return value
+
+
 @router.post("/api/events")
 def create_event(body: EventBody, user: User = Depends(current_user), db: Session = Depends(get_db)):
     require_role(user, "admin", "analyst")
     if body.severity not in config.SEVERITIES:
         raise HTTPException(status_code=400, detail=f"Severity must be one of: {', '.join(config.SEVERITIES)}.")
+    safe_summary = _redact_text(body.summary)
+    safe_raw = _redact_raw(body.raw)
     event = Event(
         uid=uuid.uuid4().hex,
         occurred_at=body.occurred_at,
         source_ip=body.source_ip,
         category=body.category,
-        summary=body.summary,
+        summary=safe_summary,
         severity=body.severity,
-        raw_json=json.dumps(body.raw),
+        raw_json=json.dumps(safe_raw),
     )
     db.add(event)
     db.commit()
     db.refresh(event)
-    audit(db, user, "event.create", f"event:{event.uid}", body.summary[:120])
+    audit(db, user, "event.create", f"event:{event.uid}", safe_summary[:120])
     return _event_dict(event)
 
 
@@ -192,9 +222,13 @@ def create_event(body: EventBody, user: User = Depends(current_user), db: Sessio
 class RuleBody(BaseModel):
     name: str = Field(min_length=1)
     description: str = ""
+    rule_type: str = "pattern"
     category_match: str = ""
     summary_contains: str = ""
+    window_minutes: int = Field(default=30, ge=1, le=1440)
+    min_sources: int = Field(default=2, ge=2, le=20)
     severity: str = "medium"
+    confidence: str = "medium"
     enabled: str = "yes"
 
 
@@ -205,9 +239,13 @@ def list_rules(user: User = Depends(current_user), db: Session = Depends(get_db)
             "id": r.id,
             "name": r.name,
             "description": r.description,
+            "rule_type": r.rule_type,
             "category_match": r.category_match,
             "summary_contains": r.summary_contains,
+            "window_minutes": r.window_minutes,
+            "min_sources": r.min_sources,
             "severity": r.severity,
+            "confidence": r.confidence,
             "enabled": r.enabled,
         }
         for r in db.query(Rule).all()
@@ -217,8 +255,14 @@ def list_rules(user: User = Depends(current_user), db: Session = Depends(get_db)
 @router.post("/api/rules")
 def create_rule(body: RuleBody, user: User = Depends(current_user), db: Session = Depends(get_db)):
     require_role(user, "admin")
-    if not body.category_match and not body.summary_contains:
-        raise HTTPException(status_code=400, detail="A rule needs at least one match condition.")
+    if body.rule_type not in config.RULE_TYPES:
+        raise HTTPException(status_code=400, detail=f"rule_type must be one of: {', '.join(config.RULE_TYPES)}.")
+    if body.severity not in config.SEVERITIES:
+        raise HTTPException(status_code=400, detail=f"Severity must be one of: {', '.join(config.SEVERITIES)}.")
+    if body.confidence not in config.CONFIDENCE_LEVELS:
+        raise HTTPException(status_code=400, detail=f"Confidence must be one of: {', '.join(config.CONFIDENCE_LEVELS)}.")
+    if body.rule_type == "pattern" and not body.category_match and not body.summary_contains:
+        raise HTTPException(status_code=400, detail="A pattern rule needs at least one match condition.")
     rule = Rule(**body.model_dump())
     db.add(rule)
     db.commit()
@@ -233,6 +277,8 @@ def delete_rule(rule_id: int, user: User = Depends(current_user), db: Session = 
     rule = db.get(Rule, rule_id)
     if not rule:
         raise HTTPException(status_code=404, detail="Rule not found.")
+    if db.query(Alert).filter(Alert.rule_id == rule_id).first():
+        raise HTTPException(status_code=409, detail="Cannot delete a rule with recorded alerts; disable it instead.")
     db.delete(rule)
     db.commit()
     audit(db, user, "rule.delete", f"rule:{rule_id}")
@@ -254,6 +300,7 @@ def evaluate_rules(user: User = Depends(current_user), db: Session = Depends(get
                 uid=uuid.uuid4().hex,
                 rule_id=match.rule_id,
                 event_id=match.event_id,
+                confidence=match.confidence,
                 status="open",
                 note=rule_engine.MATCH_NOTE,
             )
@@ -279,8 +326,10 @@ def list_alerts(status: str = "", user: User = Depends(current_user), db: Sessio
                 "id": a.id,
                 "uid": a.uid,
                 "status": a.status,
+                "confidence": a.confidence or "medium",
                 "note": a.note,
                 "rule_name": a.rule.name,
+                "rule_type": a.rule.rule_type,
                 "rule_severity": a.rule.severity,
                 "event": _event_dict(a.event),
                 "created_at": a.created_at.isoformat() if a.created_at else None,
@@ -418,9 +467,14 @@ def get_incident(incident_id: int, user: User = Depends(current_user), db: Sessi
     body = _incident_dict(inc)
     body["workflow_note"] = workflow.WORKFLOW_NOTE
     body["allowed_transitions"] = sorted(workflow.ALLOWED_TRANSITIONS.get(inc.status, set()))
-    body["events"] = [
-        _event_dict(db.get(Event, link.event_id)) for link in db.query(IncidentEvent).filter(IncidentEvent.incident_id == inc.id).all()
+    linked_events = [
+        _event_dict(ev)
+        for link in db.query(IncidentEvent).filter(IncidentEvent.incident_id == inc.id).all()
+        if (ev := db.get(Event, link.event_id)) is not None
     ]
+    linked_events.sort(key=lambda item: (item["occurred_at"], item["id"]))
+    body["events"] = linked_events
+    body["timeline"] = linked_events
     return body
 
 

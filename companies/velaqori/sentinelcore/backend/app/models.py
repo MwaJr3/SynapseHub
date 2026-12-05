@@ -54,9 +54,13 @@ class Rule(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     name: Mapped[str] = mapped_column(String(255))
     description: Mapped[str] = mapped_column(Text, default="")
+    rule_type: Mapped[str] = mapped_column(String(32), default="pattern")  # pattern|correlation
     category_match: Mapped[str] = mapped_column(String(64), default="")
     summary_contains: Mapped[str] = mapped_column(String(255), default="")
+    window_minutes: Mapped[int] = mapped_column(Integer, default=30)
+    min_sources: Mapped[int] = mapped_column(Integer, default=2)
     severity: Mapped[str] = mapped_column(String(16), default="medium")
+    confidence: Mapped[str] = mapped_column(String(16), default="medium")
     enabled: Mapped[str] = mapped_column(String(8), default="yes")
 
 
@@ -68,6 +72,7 @@ class Alert(Base):
     uid: Mapped[str] = mapped_column(String(32), unique=True, index=True)
     rule_id: Mapped[int] = mapped_column(ForeignKey("rules.id"))
     event_id: Mapped[int] = mapped_column(ForeignKey("events.id"))
+    confidence: Mapped[str] = mapped_column(String(16), default="medium")
     status: Mapped[str] = mapped_column(String(16), default="open")  # open|converted|dismissed
     note: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

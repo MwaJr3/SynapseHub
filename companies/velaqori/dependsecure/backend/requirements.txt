@@ -4,6 +4,6 @@ sqlalchemy==2.1.9
 pydantic==2.14.4
 python-multipart==0.0.34
 pytest==9.2.0
-httpx>=0.27
+httpx==0.29.0
 # Optional external auditor used by the scanner adapter (safe subprocess):
 pip-audit==2.10.1
