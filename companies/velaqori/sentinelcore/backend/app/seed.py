@@ -12,9 +12,9 @@ DEMO_PASSWORD = "demo-password-123"
 
 DEMO_EVENTS = [
     ("2026-10-21T08:14:00Z", "203.0.113.7", "auth", "Repeated failed sign-in attempts for account mbanda", "medium",
-     {"attempts": 8}),
+     {"attempts": 8, "source": "identity-provider"}),
     ("2026-10-21T08:16:00Z", "203.0.113.7", "auth", "Successful sign-in after repeated failures for account mbanda", "high",
-     {"attempts_before_success": 8}),
+     {"attempts_before_success": 8, "source": "endpoint-agent"}),
     ("2026-10-21T09:02:00Z", "198.51.100.23", "auth", "Failed sign-in attempts across multiple accounts from one source", "medium",
      {"accounts": 4}),
     ("2026-10-22T13:40:00Z", "192.0.2.55", "malware", "Endpoint agent quarantined a suspicious file (simulated)", "high",
@@ -31,6 +31,7 @@ DEMO_RULES = [
     ("Success after failures", "Alert when a sign-in succeeds after repeated failures.", "auth",
      "after repeated failures", "high"),
     ("Quarantine events", "Alert when an endpoint agent quarantines a file.", "malware", "quarantined", "high"),
+    ("Cross-source indicator correlation", "Correlate a shared source indicator across two named sources within 30 minutes.", "", "", "high"),
 ]
 
 
