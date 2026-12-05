@@ -76,7 +76,13 @@ jobs:
 
       - name: Install shared company frontend workspace
         if: ${{ startsWith(matrix.app_dir, 'companies/') }}
-        run: npm ci --prefix "$GITHUB_WORKSPACE/companies"
+        working-directory: companies
+        run: |
+          pwd
+          ls -la
+          git ls-files package-lock.json
+          test -s package-lock.json
+          npm ci
 
       - name: Install standalone Next.js application
         if: ${{ matrix.framework == 'next' }}
