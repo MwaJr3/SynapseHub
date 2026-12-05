@@ -897,9 +897,9 @@
       ],
       "deployment": "separate",
       "deploys": [],
-      "pythonPackage": "app",
       "devPort": 5320,
-      "package": "secops-dash-frontend"
+      "package": "secops-dash-frontend",
+      "pythonPackage": "app"
     },
     {
       "slug": "secretscan",
