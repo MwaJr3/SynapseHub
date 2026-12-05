@@ -34,3 +34,12 @@ Pattern matching cannot verify whether a credential is live; rules live in
 ## Future improvements
 Configurable rule packs, pre-commit hook packaging, entropy-based detection,
 baseline files for acknowledged findings.
+
+## Config, staged scanning and the pre-commit hook
+
+- `.secretscan.json` in the scanned root (or `--config`): `ignore_paths` (globs), `disable_rules`, `extensions`,
+  `extra_rules` (`code`, `pattern`, optional `title`/`remediation`). Unknown keys, bad regexes, empty-matching
+  patterns and unknown rule names are errors (exit 2) — a broken config never produces a "clean" result.
+- Ignored files are listed under `skipped`; inline `secretscan:ignore` lines are counted as `suppressed_lines`.
+- `--staged` scans the git index (what will be committed), not the working tree.
+- `--install-hook` writes `.git/hooks/pre-commit`; it refuses to overwrite a hook it did not install.
