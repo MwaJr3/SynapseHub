@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from app.hashing import HashCheckError
 from app.manifest import (
     ManifestError,
     build_manifest,
@@ -111,7 +112,7 @@ def test_manifest_writer_refuses_to_overwrite_existing_files(tmp_path: Path) -> 
     write_manifest(build_manifest(root), destination)
     original = destination.read_bytes()
 
-    with pytest.raises(Exception):
+    with pytest.raises(HashCheckError):
         write_manifest(build_manifest(root), destination)
 
     assert destination.read_bytes() == original
