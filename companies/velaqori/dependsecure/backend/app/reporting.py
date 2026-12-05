@@ -30,6 +30,7 @@ def build_report(project, scan, findings, tasks_by_finding: dict[int, dict]) -> 
                 "package": f.package,
                 "version": f.version,
                 "advisory_id": f.advisory_id,
+                "severity": f.severity,
                 "aliases": f.aliases,
                 "fix_versions": f.fix_versions,
                 "description": f.description,

@@ -30,6 +30,7 @@ class AuditFinding:
     description: str
     fix_versions: list[str]
     source: str = "pip-audit"
+    severity: str = "unknown"  # never guessed: only set when the advisory source states it
 
 
 @dataclass
@@ -39,6 +40,29 @@ class AuditResult:
     error: str = ""
     findings: list[AuditFinding] = field(default_factory=list)
     raw: dict = field(default_factory=dict)
+
+
+SEVERITY_LEVELS = ("critical", "high", "medium", "low")
+
+
+def normalize_severity(vuln: dict) -> str:
+    """Severity only from data the advisory source actually provides; otherwise 'unknown'.
+    (pip-audit's default PyPI source usually carries none — we do not invent one.)"""
+    raw = vuln.get("severity")
+    if isinstance(raw, list) and raw:
+        raw = raw[0].get("score") if isinstance(raw[0], dict) else raw[0]
+    if isinstance(raw, str):
+        text = raw.strip().lower()
+        if text in SEVERITY_LEVELS:
+            return text
+        if text == "moderate":
+            return "medium"
+    score = vuln.get("cvss") or vuln.get("cvss_score")
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+        score = raw
+    if isinstance(score, (int, float)) and not isinstance(score, bool):
+        return "critical" if score >= 9 else "high" if score >= 7 else "medium" if score >= 4 else "low" if score > 0 else "unknown"
+    return "unknown"
 
 
 def pip_audit_available() -> bool:
@@ -137,6 +161,7 @@ def run_pip_audit(manifest_text: str, manifest_filename: str, timeout: int | Non
                         aliases=[str(a) for a in (vuln.get("aliases") or [])],
                         description=str(vuln.get("description", ""))[:2000],
                         fix_versions=[str(v) for v in (vuln.get("fix_versions") or [])],
+                        severity=normalize_severity(vuln),
                     )
                 )
         return AuditResult(status="completed", findings=findings, raw=payload)

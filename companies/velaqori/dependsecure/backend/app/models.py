@@ -91,6 +91,7 @@ class Finding(Base):
     advisory_id: Mapped[str] = mapped_column(String(80), index=True)
     aliases: Mapped[list] = mapped_column(JSON, default=list)
     source: Mapped[str] = mapped_column(String(80), default="pip-audit")
+    severity: Mapped[str] = mapped_column(String(16), default="unknown", server_default="unknown")
     description: Mapped[str] = mapped_column(Text, default="")
     fix_versions: Mapped[list] = mapped_column(JSON, default=list)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

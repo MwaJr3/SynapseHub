@@ -83,3 +83,13 @@ def test_run_pip_audit_unparseable_output_is_failure():
     result = audit.run_pip_audit("x==1\n", "requirements.txt", runner=runner)
     assert result.status == "failed"
     assert "JSON" in result.error
+
+
+def test_severity_only_from_source_data():
+    from app.audit import normalize_severity
+    assert normalize_severity({}) == "unknown"
+    assert normalize_severity({"severity": "Moderate"}) == "medium"
+    assert normalize_severity({"severity": "HIGH"}) == "high"
+    assert normalize_severity({"cvss": 9.8}) == "critical"
+    assert normalize_severity({"cvss": 5.0}) == "medium"
+    assert normalize_severity({"severity": "nonsense"}) == "unknown"

@@ -76,6 +76,7 @@ def _finding_dict(f: Finding, task: RemediationTask | None) -> dict:
         "advisory_id": f.advisory_id,
         "aliases": f.aliases,
         "source": f.source,
+        "severity": f.severity,
         "description": f.description,
         "fix_versions": f.fix_versions,
         "remediation": {
@@ -297,6 +298,7 @@ def run_scan(manifest_id: int, user: User = Depends(require_user), db: Session =
                     advisory_id=item.advisory_id,
                     aliases=item.aliases,
                     source=item.source,
+                    severity=item.severity,
                     description=item.description,
                     fix_versions=item.fix_versions,
                 )
