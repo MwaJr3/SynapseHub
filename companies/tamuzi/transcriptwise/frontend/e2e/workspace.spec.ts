@@ -30,6 +30,35 @@ async function noOverflow(page: Page) {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(overflow).toBeLessThanOrEqual(0)
 }
+async function assertScrollableRegionsFocusable(page: Page) {
+  const report = await new AxeBuilder({ page })
+    .withRules(['scrollable-region-focusable'])
+    .analyze();
+  expect(
+    report.violations,
+    JSON.stringify(report.violations.map((violation) => ({
+      id: violation.id,
+      targets: violation.nodes.map((node) => node.target),
+    }))),
+  ).toEqual([]);
+}
+
+async function settleVisualTransitions(page: Page) {
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll('.dx-reveal')).every(
+      (element) => element.getAttribute('data-visible') === 'true',
+    ),
+  )
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    )
+    const transitions = Array.from(document.querySelectorAll('.dx-reveal')).flatMap((element) =>
+      element.getAnimations(),
+    )
+    await Promise.all(transitions.map((animation) => animation.finished.catch(() => undefined)))
+  })
+}
 const pageErrors = new WeakMap<Page, string[]>()
 test.beforeEach(async ({ page }) => {
   const errors: string[] = []
@@ -143,7 +172,7 @@ test('register → save → organize → sign in → export all formats → dele
   await expect(page).toHaveURL(url)
   await page.goto('/settings')
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
-  await expect(page).toHaveURL('http://127.0.0.1:5174/')
+  await expect(page).toHaveURL(new URL('/', page.url()).toString())
   await page.goto('/library')
   await expect(page.getByRole('heading', { name: 'Your next discovery starts here.' })).toBeVisible()
   await page.getByRole('button', { name: 'Create an account', exact: true }).click()
@@ -206,7 +235,7 @@ test('register → save → organize → sign in → export all formats → dele
   ).toBeVisible()
   await deletion.getByLabel('Current password').fill('test-only-long-password-123')
   await deletion.getByRole('button', { name: 'Permanently delete' }).click()
-  await expect(page).toHaveURL('http://127.0.0.1:5174/')
+  await expect(page).toHaveURL(new URL('/', page.url()).toString())
   await expect(page.getByRole('heading', { name: 'What will you learn today?' })).toBeVisible()
   const sessionResponse = await page.request.get('/api/v1/session')
   expect((await sessionResponse.json()).user.is_guest).toBe(true)
@@ -291,6 +320,7 @@ test('keyboard access and automated accessibility checks cover light and dark ho
 }, info) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { name: 'What will you learn today?' })).toBeVisible()
+  await assertScrollableRegionsFocusable(page)
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   for (const theme of ['Light', 'Dark']) {
@@ -307,6 +337,7 @@ test('keyboard access and automated accessibility checks cover light and dark ho
         animations: 'disabled',
       })
     }
+    await settleVisualTransitions(page)
     const report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
     expect(
       report.violations,
@@ -316,6 +347,8 @@ test('keyboard access and automated accessibility checks cover light and dark ho
   await page.goto('/new?sample=1')
   await page.getByRole('button', { name: 'Review transcript', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Review your transcript' })).toBeVisible()
+  await settleVisualTransitions(page)
+  await assertScrollableRegionsFocusable(page)
   let report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   expect(
     report.violations,
@@ -323,6 +356,7 @@ test('keyboard access and automated accessibility checks cover light and dark ho
   ).toEqual([])
   await page.getByRole('button', { name: 'Create learning guide' }).click()
   await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible()
+  await assertScrollableRegionsFocusable(page)
   for (const theme of ['Light', 'Dark']) {
     await page.getByLabel('Change color theme').click()
     await page.getByRole('button', { name: theme, exact: true }).click()
@@ -344,6 +378,8 @@ test('keyboard access and automated accessibility checks cover light and dark ho
           animations: 'disabled',
         })
       }
+      await settleVisualTransitions(page)
+      await assertScrollableRegionsFocusable(page)
       report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
       expect(
         report.violations,
@@ -352,3 +388,17 @@ test('keyboard access and automated accessibility checks cover light and dark ho
     }
   }
 })
+
+
+test('keyboard focus indicators and compact controls meet accessible sizing', async ({ page }) => {
+  await page.goto('/new?method=paste');
+  await page.keyboard.press('Tab');
+  const transcript = page.getByLabel('Transcript text', { exact: true });
+  await transcript.focus();
+  await expect.poll(() => transcript.evaluate((element) => getComputedStyle(element).outlineWidth)).toBe('2px');
+
+  const iconButton = page.locator('.icon-button').first();
+  if (await iconButton.count()) {
+    await expect.poll(() => iconButton.evaluate((element) => getComputedStyle(element).minHeight)).toBe('44px');
+  }
+});

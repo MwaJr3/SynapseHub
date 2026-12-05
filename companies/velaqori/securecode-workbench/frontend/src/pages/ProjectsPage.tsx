@@ -23,7 +23,7 @@ export default function ProjectsPage() {
         never executed. Evidence in findings is redacted by default.
       </div>
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
-        <h3 style={{ margin: 0 }}>Scan a zip archive</h3>
+        <h2 style={{ margin: 0 }}>Scan a zip archive</h2>
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
           <input aria-label="Project name" className="input" placeholder="project name" value={name} onChange={(e) => setName(e.target.value)} style={{ maxWidth: "16rem" }} />
           <input className="input" type="file" accept=".zip" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
@@ -39,7 +39,7 @@ export default function ProjectsPage() {
         <h3 style={{ margin: 0 }}>Paste source</h3>
         <input aria-label="Project name" className="input" placeholder="project name" value={name} onChange={(e) => setName(e.target.value)} />
         <input aria-label="File path (e.g. app.py)" className="input" placeholder="file path (e.g. app.py)" value={path} onChange={(e) => setPath(e.target.value)} />
-        <textarea className="input" rows={6} placeholder="paste source code…" value={content} onChange={(e) => setContent(e.target.value)} />
+        <textarea aria-label="Source code to scan" className="input" rows={6} placeholder="paste source code…" value={content} onChange={(e) => setContent(e.target.value)} />
         <button aria-describedby="projects-securecode-workbench-2-hint" className="btn" disabled={!name.trim() || !content.trim() || busy} onClick={async () => {
           setBusy(true); setError("")
           try {

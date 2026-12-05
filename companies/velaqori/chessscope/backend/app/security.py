@@ -73,3 +73,34 @@ def require_role(user: User, *roles: str) -> User:
     if user.role not in roles:
         raise HTTPException(status_code=403, detail="Your role cannot perform this action.")
     return user
+
+
+# ------------------------------------------------------------ rate limit --
+
+from datetime import datetime, timedelta, timezone  # noqa: E402
+
+from .models import LoginAttempt  # noqa: E402
+
+MAX_FAILURES = 5
+WINDOW = timedelta(minutes=15)
+
+
+def _rl_key(email: str, ip: str) -> str:
+    return hashlib.sha256(f"{email.lower()}|{ip}".encode()).hexdigest()[:40]
+
+
+def check_login_allowed(db: Session, email: str, ip: str) -> None:
+    since = datetime.now(timezone.utc) - WINDOW
+    n = db.query(LoginAttempt).filter(LoginAttempt.key == _rl_key(email, ip), LoginAttempt.at >= since).count()
+    if n >= MAX_FAILURES:
+        raise HTTPException(status_code=429, detail="Too many failed sign-in attempts. Try again in 15 minutes.")
+
+
+def record_login_failure(db: Session, email: str, ip: str) -> None:
+    db.add(LoginAttempt(key=_rl_key(email, ip)))
+    db.commit()
+
+
+def clear_login_failures(db: Session, email: str, ip: str) -> None:
+    db.query(LoginAttempt).filter(LoginAttempt.key == _rl_key(email, ip)).delete()
+    db.commit()

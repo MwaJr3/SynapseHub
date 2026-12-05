@@ -1,0 +1,5 @@
+{
+  "203.0.113.66": {"result": "known-malicious", "detail": "SYNTHETIC demo record (TEST-NET-3 address): not real intelligence."},
+  "evil-demo.example": {"result": "suspicious", "detail": "SYNTHETIC demo record: not real intelligence."},
+  "d41d8cd98f00b204e9800998ecf8427e": {"result": "benign", "detail": "SYNTHETIC demo record: MD5 of the empty file."}
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
+import { downloadText, toCsv } from "../lib/export"
 import { api, type CaptureDetail, type CaptureRow } from "../lib/api"
 
 export default function CapturePage() {
@@ -30,10 +31,10 @@ export default function CapturePage() {
       <div className="notice">{rec.disclaimer}</div>
       {rec.status === "failed" && <p role="alert" style={{ color: "#9b2226" }}>{rec.error}</p>}
       <div className="card" style={{ display: "grid", gap: "0.5rem" }}>
-        <h3 style={{ margin: 0 }}>Summary</h3>
+        <h2 style={{ margin: 0 }}>Summary</h2>
         <p style={{ margin: 0 }}>Packets: <strong>{String(s.packets ?? 0)}</strong> · Bytes: <strong>{String(s.bytes_total ?? 0)}</strong> · Malformed: {String(s.malformed_packets ?? 0)}</p>
         <div>
-          <h4>Protocol distribution</h4>
+          <h3>Protocol distribution</h3>
           {Object.entries(byProtocol).map(([proto, n]) => (
             <div key={proto} style={{ display: "flex", gap: "0.5rem", fontSize: "0.9rem" }}>
               <span style={{ minWidth: "5rem" }}>{proto}</span>
@@ -43,10 +44,10 @@ export default function CapturePage() {
           ))}
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-          <div><h4>Top sources</h4><ul>{sources.map(([ip, n]) => <li key={ip}>{ip} — {n}</li>)}</ul></div>
-          <div><h4>Top destinations</h4><ul>{destinations.map(([ip, n]) => <li key={ip}>{ip} — {n}</li>)}</ul></div>
+          <div><h3>Top sources</h3><ul>{sources.map(([ip, n]) => <li key={ip}>{ip} — {n}</li>)}</ul></div>
+          <div><h3>Top destinations</h3><ul>{destinations.map(([ip, n]) => <li key={ip}>{ip} — {n}</li>)}</ul></div>
         </div>
-        <h4>Volume flags (heuristics for review — not proof)</h4>
+        <h3>Volume flags (heuristics for review — not proof)</h3>
         {anomalies.length === 0 ? <p style={{ color: "var(--muted)", margin: 0 }}>No volume flags at the configured threshold.</p> : (
           <ul>{anomalies.map((a) => <li key={a}>{a}</li>)}</ul>
         )}
@@ -56,6 +57,11 @@ export default function CapturePage() {
         <div style={{ display: "flex", gap: "0.75rem" }}>
           <input aria-label="Capture label" className="input" value={label} onChange={(e) => setLabel(e.target.value)} style={{ maxWidth: "18rem" }} />
           <button className="btn secondary" onClick={async () => { await api.setLabel(rec!.id, label); setFlash("Label saved.") }}>Save label</button>
+          <button className="btn secondary" onClick={() => downloadText(`netscope-summary-${rec!.id}.csv`, toCsv([
+            ...Object.entries(byProtocol).map(([k, v]) => ({ section: "protocol", name: k, count: v })),
+            ...sources.map(([k, v]) => ({ section: "top_source", name: k, count: v })),
+            ...destinations.map(([k, v]) => ({ section: "top_destination", name: k, count: v })),
+          ], ["section", "name", "count"]))}>Export summary (CSV)</button>
           <button className="btn" onClick={async () => {
             const report = await api.report(rec!.id)
             const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" })
@@ -71,7 +77,7 @@ export default function CapturePage() {
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
         <h3 style={{ margin: 0 }}>Compare with another capture</h3>
         <div style={{ display: "flex", gap: "0.75rem" }}>
-          <select className="input" style={{ maxWidth: "20rem" }} value={compareId} onChange={(e) => setCompareId(e.target.value)}>
+          <select aria-label="Capture to compare" className="input" style={{ maxWidth: "20rem" }} value={compareId} onChange={(e) => setCompareId(e.target.value)}>
             <option value="">select capture…</option>
             {others.map((o) => <option key={o.id} value={o.id}>#{o.id} {o.filename} ({o.status})</option>)}
           </select>
