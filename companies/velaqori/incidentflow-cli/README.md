@@ -30,17 +30,21 @@ cli.py (thin wrapper)
 python3 -m app.cli collect ./evidence/doc.txt --actor analyst-a
 python3 -m app.cli verify 1 --actor analyst-a
 python3 -m app.cli note 1 "opened in viewer" --actor analyst-a
+python3 -m app.cli search "indicator-123" --max-bytes 1048576
 python3 -m app.cli report
 ```
 
 ## Testing
 `python3 -m pytest tests/ -q` — custody logging, content-duplicate detection,
 verification match/mismatch records, source immutability, timeline labelling,
+bounded text-content search and line numbers, unsupported/oversized-file skips,
 error handling.
 
 ## Limitations
 Metadata-derived timelines only; single-machine SQLite storage; no disk imaging.
+Text search is limited to bounded UTF-8-decoded plain-text formats (for example TXT,
+LOG, CSV, JSON, Markdown and source files); it does not extract PDF or Office documents.
 
 ## Future improvements
-Evidence-handling workflow (acquisition details), text extraction search,
-exportable signed manifests.
+Evidence acquisition metadata, exportable signed manifests, and optional
+format-specific document extraction with explicit size limits.
