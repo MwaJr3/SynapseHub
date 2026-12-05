@@ -1,0 +1,3 @@
+Synthetic asset record B
+Classification: training fixture
+Identifier: ASSET-DEMO-002
