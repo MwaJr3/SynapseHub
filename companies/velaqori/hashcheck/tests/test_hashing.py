@@ -48,3 +48,11 @@ def test_hash_file_does_not_follow_symlinks(tmp_path: Path) -> None:
 
     with pytest.raises(HashCheckError):
         hash_file(link)
+
+
+def test_hash_file_rejects_invalid_chunk_sizes(tmp_path: Path) -> None:
+    source = tmp_path / "sample"
+    source.write_text("sample", encoding="utf-8")
+    for chunk_size in (0, -1, 1.5, True):
+        with pytest.raises(ValueError):
+            hash_file(source, chunk_size=chunk_size)
