@@ -41,6 +41,18 @@ def seed() -> dict:
     try:
         existing = db.query(User).filter(User.email == "demo.admin@sentinelcore.example").first()
         if existing:
+            # Upgrade older local demo databases with the correlation rule without
+            # reseeding or replacing analyst-created events and incidents.
+            correlation = db.query(Rule).filter(Rule.name == "Cross-source indicator correlation").first()
+            if not correlation:
+                db.add(Rule(
+                    name="Cross-source indicator correlation",
+                    description="Correlate a shared source indicator across two named sources within 30 minutes.",
+                    category_match="",
+                    summary_contains="",
+                    severity="high",
+                ))
+                db.commit()
             return {"skipped": True, "email": existing.email}
 
         admin = User(email="demo.admin@sentinelcore.example", display_name="Demo Admin (simulated)",
