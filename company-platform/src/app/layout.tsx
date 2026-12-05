@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+import { Analytics } from '@vercel/analytics/next';
+
 import { OfflineBanner } from '@/components/offline-banner';
 import { MotionProvider } from '@/components/motion-provider';
 import { SiteFooter, SiteHeader } from '@/components/site-chrome';
@@ -56,6 +58,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           {children}
         </main>
         <SiteFooter />
+        <Analytics />
         </MotionProvider>
       </body>
     </html>
