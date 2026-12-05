@@ -55,3 +55,51 @@ def test_allowlist_enforces_scope(tmp_path):
         assert_allowed("https://evil.example.net/", allow)
     with pytest.raises(TargetError):
         assert_allowed("not a url", allow)
+
+
+def _allow(tmp_path, *hosts):
+    p = tmp_path / "allow.txt"
+    p.write_text("\n".join(hosts) + "\n")
+    return p
+
+
+def test_live_fetch_checks_allowlist_and_every_redirect(tmp_path):
+    from app.targets import fetch_live
+    allow = _allow(tmp_path, "a.example.test")
+    calls = []
+
+    def opener(url, timeout):
+        calls.append(url)
+        if url.startswith("https://a.example.test/start"):
+            return 302, {}, "https://evil.example.net/landing"
+        return 200, {"X": "y"}, None
+
+    with pytest.raises(TargetError):
+        fetch_live("https://a.example.test/start", allow, allow_private=True, opener=opener)
+    assert calls == ["https://a.example.test/start"]          # the off-scope hop was never requested
+
+
+def test_live_fetch_success_records_redirects_and_failure_is_not_clean(tmp_path):
+    from app.targets import fetch_live
+    allow = _allow(tmp_path, "a.example.test")
+
+    def opener(url, timeout):
+        return (301, {}, "/final") if url.endswith("/x") else (200, {"Server": "s"}, None)
+
+    dump = fetch_live("https://a.example.test/x", allow, allow_private=True, opener=opener)
+    assert dump.status == 200 and dump.redirects and dump.url.endswith("/final")
+
+    def boom(url, timeout):
+        raise OSError("down")
+
+    with pytest.raises(TargetError, match="not clean"):
+        fetch_live("https://a.example.test/x", allow, allow_private=True, opener=boom)
+
+
+def test_live_refuses_non_http_and_loopback_by_default(tmp_path):
+    from app.targets import fetch_live
+    allow = _allow(tmp_path, "localhost")
+    with pytest.raises(TargetError):
+        fetch_live("ftp://localhost/x", allow, opener=lambda u, t: (200, {}, None))
+    with pytest.raises(TargetError, match="private"):
+        fetch_live("http://localhost/x", allow, opener=lambda u, t: (200, {}, None))

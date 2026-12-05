@@ -51,3 +51,16 @@ def test_malformed_email_never_crashes():
     # Ordinary lenient parsing must never crash either:
     parsed = parse_email("Subject: hi\n\nbody only")
     assert parsed.subject == "hi"
+
+
+def test_idn_ip_and_double_extension_rules():
+    from app.parse import parse_email
+    from app.rules import analyse
+    raw = ("From: a@bank.example\nSubject: hi\nContent-Type: text/html\n\n"
+           "<p>http://xn--pple-43d.example/login and http://203.0.113.5/x</p>")
+    codes = {f.code for f in analyse(parse_email(raw)).findings}
+    assert {"idn-lookalike", "ip-literal-url"} <= codes
+    from email.message import EmailMessage
+    m = EmailMessage(); m["From"] = "a@b.example"; m["Subject"] = "s"; m.set_content("x")
+    m.add_attachment(b"PK", maintype="application", subtype="zip", filename="report.pdf.zip")
+    assert "double-extension" in {f.code for f in analyse(parse_email(bytes(m))).findings}
