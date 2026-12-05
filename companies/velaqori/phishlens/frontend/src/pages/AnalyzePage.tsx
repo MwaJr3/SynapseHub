@@ -32,7 +32,7 @@ export default function AnalyzePage() {
       </div></BlurFade>
       <form className="card" onSubmit={submit} style={{ display: "grid", gap: "0.75rem" }}>
         <input aria-label="Label for this analysis (optional)" className="input" placeholder="label for this analysis (optional)" value={subject} onChange={(e) => setSubject(e.target.value)} />
-        <textarea className="input" rows={10} placeholder={"From: someone@example.test\nSubject: ...\n\nMessage body…"} value={raw} onChange={(e) => setRaw(e.target.value)} required />
+        <textarea aria-label="Raw message to analyze" className="input" rows={10} placeholder={"From: someone@example.test\nSubject: ...\n\nMessage body…"} value={raw} onChange={(e) => setRaw(e.target.value)} required />
         {error && <p role="alert" style={{ color: "#9b2226", margin: 0 }}>{error}</p>}
         <button aria-describedby="analyze-phishlens-1-hint" className="btn" disabled={busy || !raw.trim()}>{busy ? "Analyzing…" : "Analyze message"}</button>
           <span id="analyze-phishlens-1-hint" className="hint">Fill in the field above to enable this.</span>

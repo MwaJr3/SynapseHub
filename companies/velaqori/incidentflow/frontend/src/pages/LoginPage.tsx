@@ -57,7 +57,7 @@ export default function LoginPage() {
           <input aria-label="Password (12+ characters)" className="input" type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} placeholder="password (12+ characters)" value={password} onChange={(e) => setPassword(e.target.value)} required />
         )}
         {mode === "register" && (
-          <select className="input" value={role} onChange={(e) => setRole(e.target.value)}>
+          <select aria-label="Responder account role" className="input" value={role} onChange={(e) => setRole(e.target.value)}>
             <option value="observer">Observer (read-only)</option>
             <option value="responder">Responder</option>
             <option value="lead">Incident lead</option>

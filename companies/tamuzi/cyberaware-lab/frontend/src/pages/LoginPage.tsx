@@ -38,7 +38,7 @@ export default function LoginPage() {
         {mode === "register" && (
           <>
             <input aria-label="Display name" className="input" placeholder="display name" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
-            <select className="input" value={role} onChange={(e) => setRole(e.target.value)}>
+            <select aria-label="Account role" className="input" value={role} onChange={(e) => setRole(e.target.value)}>
               <option value="learner">Learner</option>
               <option value="instructor">Instructor</option>
             </select>

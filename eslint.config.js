@@ -16,6 +16,8 @@ export default tseslint.config(
       '**/dist/**',
       'node_modules',
       'coverage',
+      'tools/northstar/vendor',
+      'tools/northstar/fixtures',
       'public',
       'workniche',
       'contextvault',

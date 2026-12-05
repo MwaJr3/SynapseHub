@@ -17,12 +17,15 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 
-const run = (command, env = {}) =>
-  spawnSync(process.execPath, [path.join(root, 'hooks', 'guard-writes.mjs')], {
+const run = (command, env = {}) => {
+  const result = spawnSync(process.execPath, [path.join(root, 'hooks', 'guard-writes.mjs')], {
     input: JSON.stringify({ tool_name: 'Bash', tool_input: { command } }),
     encoding: 'utf8',
     env: { ...process.env, NORTHSTAR_ALLOW_GIT: '', ...env },
   });
+  if (result.status === 1) process.stderr.write(result.stderr || String(result.error || 'guard exited 1 without stderr'));
+  return result;
+};
 
 test('the guard blocks commits, pushes and deploys', () => {
   for (const command of [
@@ -142,3 +145,104 @@ test('license and changelog exist so a team can adopt this and know its terms', 
   assert.match(license, /MIT License/);
   assert.match(fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8'), /Unreleased/);
 });
+
+
+test('the guard catches git write commands when repository-selection flags are used', () => {
+  for (const command of [
+    'git -C repo push origin main',
+    'git -C repo commit -m "ship"',
+    'git --git-dir=repo/.git push origin main',
+    'git -c core.hooksPath=/dev/null push origin main',
+    'git --no-pager push origin main',
+    'git --no-optional-locks push origin main',
+    'git --exec-path=/tmp/git-ext push origin main',
+    'git --exec-path push origin main',
+    'sudo git -C repo push origin main',
+    'env git -C repo push origin main',
+  ]) {
+    const result = run(command);
+    assert.equal(result.status, 2, `${command} is blocked`);
+  }
+});
+
+test('the guard catches package publishing when npm is scoped to another directory', () => {
+  for (const command of [
+    'npm --prefix tools/northstar publish',
+    'npm --workspace northstar publish',
+    'pnpm --dir tools/northstar publish',
+    'yarn --cwd tools/northstar publish',
+    'bun publish',
+    'bun --cwd tools/northstar publish',
+    'deno publish',
+    'deno --config tools/northstar/deno.json publish',
+  ]) {
+    const result = run(command);
+    assert.equal(result.status, 2, `${command} is blocked`);
+  }
+});
+
+test('the command parser blocks Git pager aliases and all forced clean variants', () => {
+  for (const command of [
+    'git -P push origin main',
+    'git -p push origin main',
+    'git clean -fd',
+    'git clean -fdx',
+    'git clean --force',
+    'git -C "repo with spaces" clean -fdx',
+    'echo safe && git -P push origin main',
+    'git status\ngit push origin main',
+    'sh -c "git clean -fdx"',
+    'npm exec -- git push origin main',
+  ]) {
+    assert.equal(run(command).status, 2, `${command} is blocked`);
+  }
+});
+
+test('the command parser handles quoted package paths and npm -C shorthand', () => {
+  for (const command of [
+    'npm -C tools/northstar publish',
+    'npm -C "package dir" publish',
+    'npm --prefix "package dir" publish',
+    'pnpm -C "workspace dir" publish',
+    'yarn --cwd "package dir" publish',
+    'bun --cwd "package dir" publish',
+    'deno --config "deno config.json" publish',
+    'deno --allow-net publish',
+    'deno --allow-read publish',
+    'sudo env GIT_DIR=repo/.git git -C "repo with spaces" push origin main',
+  ]) {
+    assert.equal(run(command).status, 2, `${command} is blocked`);
+  }
+});
+
+test('the command parser allows harmless text and known read-only commands', () => {
+  for (const command of [
+    'echo "git push"',
+    'printf "git clean -fdx"',
+    'git status --short',
+    'git --version',
+    'npm test',
+  ]) {
+    assert.equal(run(command).status, 0, `${command} is allowed`);
+  }
+});
+
+test('unknown global flags before a protected subcommand fail closed', () => {
+  assert.equal(run('git --unknown-global-option push origin main').status, 2);
+  assert.equal(run('npm --unknown-prefix-flag package publish').status, 2);
+});
+
+
+test('the command parser fails closed on executable shell expansions', () => {
+  for (const command of [
+    'echo "$(git push origin main)"',
+    'echo "`git push origin main`"',
+    'npm "$PACKAGE_COMMAND"',
+    'vercel "$DEPLOY_COMMAND"',
+    'rm -rf "$TARGET_DIR"',
+  ]) {
+    assert.equal(run(command).status, 2, `${command} is not statically safe to classify`);
+  }
+  assert.equal(run("echo '$(git push origin main)'").status, 0);
+});
+

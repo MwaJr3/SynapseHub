@@ -5,12 +5,11 @@ import { VOCAL_URL } from './fixtures/routes';
 /**
  * Visual-regression baselines for the vocal-separator standalone app.
  *
- * These screenshots are the gating prerequisite for normalising its 75
- * deferred TOKEN-SPACING-01 findings: any spacing-token change must leave the
- * rendered shell pixel-stable (within a small antialiasing tolerance). The
- * suite runs without the Python backend, exercising the unauthenticated shell
- * — its health fetch fails silently and the view is otherwise static, so the
- * baselines are deterministic.
+ * These screenshots cover the unauthenticated shell, including the offline
+ * and request-status notices. The E2E workflow regenerates baselines when the
+ * snapshot directory has no PNG fixtures; normal runs compare the rendered
+ * shell against the checked-in desktop and mobile images with a strict
+ * pixel-difference tolerance.
  */
 test.describe('vocal separator visual regression', () => {
   test.beforeEach(async ({ page }) => {
