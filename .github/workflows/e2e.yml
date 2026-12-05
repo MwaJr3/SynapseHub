@@ -161,7 +161,7 @@ jobs:
         run: npm ci --prefix "$GITHUB_WORKSPACE/companies"
       - name: Setup Python
         if: ${{ matrix.python_backend == true || matrix.slug != '' }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - name: Install company-product backend dependencies
@@ -225,7 +225,7 @@ jobs:
       CI: "true"
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
