@@ -1,0 +1,17 @@
+{
+  "dataset_id": "synthetic-url-structure-v1",
+  "source": "app/dataset.py:generate",
+  "generated_on": "2026-12-05",
+  "collection_period": null,
+  "external_data": false,
+  "default_records": 400,
+  "class_balance": "balanced synthetic labels",
+  "default_seed": 7,
+  "license": "Original project-generated synthetic samples; no third-party dataset license. Redistribution follows the repository license if applicable.",
+  "limitations": [
+    "Not sampled from real traffic or phishing campaigns",
+    "Balanced labels do not represent real-world prevalence",
+    "Evaluation metrics apply only to the generated held-out split",
+    "No URL is visited during feature extraction or prediction"
+  ]
+}
