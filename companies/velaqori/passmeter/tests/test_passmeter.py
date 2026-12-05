@@ -54,3 +54,12 @@ def test_suggestions_present_and_honest():
 def test_entropy_estimate_is_labelled_approximate():
     a = assess("correct horse battery staple 42!")
     assert a.entropy_bits_estimate > 0
+
+
+def test_entropy_discounts_predictable_structure():
+    from app.rules import assess
+    predictable = assess("Password1!").entropy_bits_estimate
+    repeated = assess("abcabcabcabc").entropy_bits_estimate
+    random_like = assess("t7#Qv9!xLm2$Zp8w").entropy_bits_estimate
+    assert predictable < 30 and repeated < 30
+    assert random_like > 60 and random_like > predictable * 2

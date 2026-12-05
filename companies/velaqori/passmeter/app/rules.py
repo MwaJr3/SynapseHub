@@ -1,6 +1,7 @@
 """Transparent, local analysis rules. No network, no telemetry, ever."""
 from __future__ import annotations
 
+import math
 import re
 import string
 from collections import Counter
@@ -39,6 +40,30 @@ def _has_sequence(password: str, run_len: int = 4) -> bool:
             if chunk in lower or chunk[::-1] in lower:
                 return True
     return False
+
+
+LEET = str.maketrans({"0": "o", "1": "l", "3": "e", "4": "a", "5": "s", "7": "t", "@": "a", "$": "s", "!": "i"})
+
+
+def pattern_aware_bits(password: str) -> float:
+    """Upper-bound estimate that discounts predictable structure (a zxcvbn-style idea, much simpler).
+
+    The naive length*log2(pool) figure treats every character as random. Real guessing is far cheaper for
+    dictionary words with leetspeak, repeats and runs, so we take the cheapest explanation we can find."""
+    from .weaklist import WEAK_LIST
+    candidates = [len(password) * math.log2(max(2, len({c for c in password}) * 2))]  # fallback bound
+    stripped = password.lower().rstrip(string.digits + string.punctuation)
+    suffix = password[len(stripped):]
+    for base in {stripped, stripped.translate(LEET)}:
+        if base and (base in WEAK_LIST or base.translate(LEET) in WEAK_LIST):
+            # word choice from a small list + capitalisation + leet variants + the suffix (~3.3 bits per digit)
+            candidates.append(math.log2(len(WEAK_LIST)) + 2 + 3.4 * len(suffix))
+    if re.fullmatch(r"(.+?)\1+", password):  # a short unit repeated
+        unit = re.match(r"(.+?)\1+", password).group(1)
+        candidates.append(len(unit) * 6 + math.log2(len(password)))
+    if _has_sequence(password) and len(password) <= 12:
+        candidates.append(len(password) * 2.5)
+    return min(candidates)
 
 
 def assess(password: str) -> Assessment:
@@ -101,7 +126,8 @@ def assess(password: str) -> Assessment:
     if any(c in string.ascii_uppercase for c in password): pool += 26
     if any(c in string.digits for c in password): pool += 10
     if any(c in string.punctuation for c in password): pool += 32
-    entropy = round(len(password) * (pool.bit_length() - 1), 1) if pool else 0.0
+    naive = len(password) * math.log2(pool) if pool else 0.0
+    entropy = round(min(naive, pattern_aware_bits(password)), 1) if pool else 0.0
 
     if not suggestions:
         suggestions.append("Good baseline. Still: never reuse this password elsewhere.")
