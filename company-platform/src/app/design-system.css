@@ -1,0 +1,97 @@
+/*
+ * SynapseHub shared interaction foundation.
+ * Product palettes and component geometry remain owned by each application.
+ * Motion is restricted to short feedback transitions and opt-in entrance effects.
+ */
+:root {
+  --sh-motion-fast: 140ms;
+  --sh-motion-base: 180ms;
+  --sh-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --sh-focus-ring: #2563eb;
+}
+
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+  outline: 2px solid var(--sh-focus-ring);
+  outline-offset: 3px;
+}
+
+:where(button, a, input, select, textarea, summary, [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(button, [role="button"]) {
+  touch-action: manipulation;
+}
+
+:where(button, [role="button"], a, input, select, textarea, summary) {
+  transition:
+    color var(--sh-motion-fast) var(--sh-ease-standard),
+    background-color var(--sh-motion-fast) var(--sh-ease-standard),
+    border-color var(--sh-motion-fast) var(--sh-ease-standard),
+    box-shadow var(--sh-motion-fast) var(--sh-ease-standard),
+    opacity var(--sh-motion-fast) var(--sh-ease-standard),
+    transform var(--sh-motion-fast) var(--sh-ease-standard);
+}
+
+:where(button, [role="button"]):not(:disabled):active {
+  transform: translateY(1px) scale(0.99);
+}
+
+:where(button, [role="button"]):disabled,
+:where(button, [role="button"])[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+:where(.card, .panel, .surface-card, [data-ui="card"]) {
+  transition:
+    border-color var(--sh-motion-base) var(--sh-ease-standard),
+    box-shadow var(--sh-motion-base) var(--sh-ease-standard),
+    transform var(--sh-motion-base) var(--sh-ease-standard);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(.card, .panel, .surface-card, [data-ui="card"])[data-interactive="true"]:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgb(15 23 42 / 0.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #root > * {
+    animation: sh-app-enter 220ms var(--sh-ease-standard) both;
+  }
+
+  .sh-motion-enter {
+    animation: sh-app-enter 220ms var(--sh-ease-standard) both;
+  }
+}
+
+@keyframes sh-app-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  :where(button, [role="button"]):not(:disabled):active {
+    transform: none;
+  }
+}

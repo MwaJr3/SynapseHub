@@ -1,7 +1,50 @@
+import { EnginePanel } from './EnginePanel';
+import { GameViewer } from './board/GameViewer';
 import { useCallback, useEffect, useState } from 'react';
-import { api, ApiError, type Analysis, type GameRow, type User , Mistake, TrainingPlan } from './api';
+import { api, ApiError, type Analysis, type GameRow, type User , Mistake, TrainingPlan, openingsApi, type GameOpening } from './api';
 import { classificationTone, formatEval, materialLabel } from './utils';
+import { NumberTicker } from './decor';
+import { motion, useReducedMotion } from 'motion/react';
+import { downloadText, toCsv } from './export';
 import { Badge, Card, ConfirmButton, EmptyState, ErrorBanner, Loading, StatCard } from './ui';
+
+function LichessCard({ onDone }: { onDone: () => void }) {
+  const [user, setUser] = useState('');
+  const [n, setN] = useState(10);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <Card title="Import from Lichess">
+      <form
+        className="flex flex-wrap items-end gap-2"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setBusy(true);
+          setMsg('');
+          try {
+            const r = await api.importLichess(user.trim(), n);
+            setMsg(`Imported ${r.added} game(s); ${r.skipped_duplicates} duplicate(s) skipped.`);
+            onDone();
+          } catch (err) {
+            setMsg(err instanceof ApiError ? err.message : 'Import failed.');
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <label className="text-xs text-slate-400">Lichess username
+          <input className="input mt-1" value={user} onChange={(e) => setUser(e.target.value)} maxLength={30} />
+        </label>
+        <label className="text-xs text-slate-400">Games (max 20)
+          <input className="input mt-1 w-24" type="number" min={1} max={20} value={n} onChange={(e) => setN(Number(e.target.value))} />
+        </label>
+        <button className="btn-primary" disabled={busy || user.trim().length < 2}>{busy ? 'Importing...' : 'Import public games'}</button>
+      </form>
+      <p className="mt-2 text-xs text-slate-400">Only the username is sent to lichess.org, once, when you press the button. No token or password is requested or stored.</p>
+      <p role="status" className="mt-1 text-sm text-slate-200">{msg}</p>
+    </Card>
+  );
+}
 
 export function GamesPage() {
   const [games, setGames] = useState<GameRow[] | null>(null);
@@ -9,7 +52,16 @@ export function GamesPage() {
   const [error, setError] = useState('');
   const [openId, setOpenId] = useState<number | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [openPgn, setOpenPgn] = useState('');
   const [busy, setBusy] = useState(false);
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (q) url.searchParams.set('q', q);
+    else url.searchParams.delete('q');
+    window.history.replaceState(null, '', url);
+  }, [q]);
+  const shown = (games ?? []).filter((g) => `${g.white} ${g.black} ${g.result}`.toLowerCase().includes(q.trim().toLowerCase()));
 
   const reload = useCallback(() => {
     api
@@ -26,6 +78,7 @@ export function GamesPage() {
     setBusy(true);
     try {
       const detail = await api.game(id);
+      setOpenPgn(detail.pgn_text);
       if (detail.analysis) {
         setAnalysis(detail.analysis);
       } else {
@@ -50,7 +103,7 @@ export function GamesPage() {
             e.preventDefault();
             setError('');
             try {
-              await api.uploadGame(pgn);
+              await api.importPgn(pgn);
               setPgn('');
               reload();
             } catch (err) {
@@ -73,13 +126,19 @@ export function GamesPage() {
           </p>
         </form>
       </Card>
+      <LichessCard onDone={reload} />
       {!games ? (
         <Loading />
       ) : games.length === 0 ? (
         <EmptyState title="No games yet" hint="Import a PGN above to get started." />
       ) : (
         <div className="space-y-2">
-          {games.map((g) => (
+          <div className="flex flex-wrap items-center gap-3">
+            <input className="input max-w-xs" aria-label="Filter games" placeholder="Filter by player or result" value={q} onChange={(e) => setQ(e.target.value)} />
+            <span className="text-xs text-slate-400">{shown.length} of {games.length} games</span>
+          </div>
+          {shown.length === 0 ? <EmptyState title="No games match" hint="Clear the filter to see every imported game." /> : null}
+          {shown.map((g) => (
             <div key={g.id} className="card">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -113,7 +172,7 @@ export function GamesPage() {
               {openId === g.id ? (
                 <div className="mt-4 space-y-3 border-t border-slate-800 pt-3">
                   {busy && !analysis ? <Loading /> : null}
-                  {analysis ? <AnalysisView analysis={analysis} /> : null}
+                  {analysis ? <AnalysisView analysis={analysis} pgn={openPgn} gameId={g.id} /> : null}
                 </div>
               ) : null}
             </div>
@@ -124,9 +183,31 @@ export function GamesPage() {
   );
 }
 
-function AnalysisView({ analysis }: { analysis: Analysis }) {
+function OpeningLink({ gameId }: { gameId: number }) {
+  const [info, setInfo] = useState<GameOpening | null>(null);
+  useEffect(() => {
+    openingsApi.gameOpening(gameId).then(setInfo).catch(() => setInfo(null));
+  }, [gameId]);
+  if (!info) return null;
+  if (!info.match) return <p className="text-xs text-slate-400">{info.note}</p>;
+  const m = info.match;
+  return (
+    <div className="rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs text-slate-300">
+      <strong className="text-slate-200">Opening:</strong> {m.opening.eco} {m.opening.name} (known line through ply {m.matched_plies}
+      {m.left_book_at_ply ? `, you left it at ply ${m.left_book_at_ply}` : ''}).{' '}
+      {info.linked_mistakes.length
+        ? `Linked mistakes: ${info.linked_mistakes.map((x) => `${x.san} (${x.classification})`).join(', ')}.`
+        : 'No engine-classified mistakes recorded near the end of the known line.'}{' '}
+      <a className="text-sky-300 underline" href="#/openings">Drill this opening</a>
+    </div>
+  );
+}
+
+function AnalysisView({ analysis, pgn, gameId }: { analysis: Analysis; pgn: string; gameId: number }) {
   return (
     <div className="space-y-3">
+      <OpeningLink gameId={gameId} />
+      {pgn ? <GameViewer key={pgn} initialText={pgn} analysis={analysis} allowImport={false} /> : null}
       <div className="rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs text-slate-300">
         <strong className="text-slate-200">Engine status:</strong> {analysis.engine.message}
       </div>
@@ -179,12 +260,25 @@ function AnalysisView({ analysis }: { analysis: Analysis }) {
           </tbody>
         </table>
       </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={() =>
+            downloadText('moves.csv', toCsv(analysis.moves.map((m) => ({ ...m, flags: m.flags.join('; ') })) as unknown as Array<Record<string, unknown>>, ['ply', 'san', 'side', 'material_after', 'engine_eval_cp', 'classification', 'flags']))
+          }
+        >
+          Download moves (CSV)
+        </button>
+        <span className="text-xs text-slate-400">Your analysis is yours: export it any time.</span>
+      </div>
       <p className="text-xs text-slate-400">{analysis.disclaimer}</p>
     </div>
   );
 }
 
 export function InsightsPage() {
+  const reduceMotion = useReducedMotion();
   const [data, setData] = useState<import('./api').Insights | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -199,10 +293,38 @@ export function InsightsPage() {
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Insights</h1>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard label="Games" value={data.games} />
-        <StatCard label="White wins" value={data.results.white_wins} />
-        <StatCard label="Black wins" value={data.results.black_wins} />
-        <StatCard label="Draws" value={data.results.draws} />
+        <motion.div
+          key="Games"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.2, delay: reduceMotion ? 0 : 0 }}
+        >
+          <StatCard label="Games" value={<NumberTicker value={data.games} />} />
+        </motion.div>
+        <motion.div
+          key="White wins"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.2, delay: reduceMotion ? 0 : 0.04 }}
+        >
+          <StatCard label="White wins" value={<NumberTicker value={data.results.white_wins} />} />
+        </motion.div>
+        <motion.div
+          key="Black wins"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.2, delay: reduceMotion ? 0 : 0.08 }}
+        >
+          <StatCard label="Black wins" value={<NumberTicker value={data.results.black_wins} />} />
+        </motion.div>
+        <motion.div
+          key="Draws"
+          initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.2, delay: reduceMotion ? 0 : 0.12 }}
+        >
+          <StatCard label="Draws" value={<NumberTicker value={data.results.draws} />} />
+        </motion.div>
       </div>
       <Card title="Openings (from PGN labels)">
         {data.openings.length === 0 ? (
@@ -239,10 +361,13 @@ export function SettingsPage({ user }: { user: User }) {
           {user.display_name} · <span className="text-slate-400">{user.email}</span>
         </p>
       </Card>
+      <Card title="Engine">
+        <EnginePanel />
+      </Card>
       <Card title="Analysis honesty rules">
         <ul className="list-inside list-disc space-y-1 text-sm text-slate-300">
           <li>Heuristic flags mark suspicious patterns for review — NOT proof that a move is a mistake.</li>
-          <li>Engine evaluations are shown only when a local UCI engine is configured; otherwise the app says so and invents nothing.</li>
+          <li>Engine evaluations are shown only when a server UCI engine or the in-browser WASM engine actually runs, and are labelled with their source; otherwise the app says so and invents nothing.</li>
           <li>Analysis runs on the PGN you import; the app does not claim to know what happened outside the moves supplied.</li>
           <li>Demo games are simulated.</li>
         </ul>
@@ -368,6 +493,17 @@ export function TrainingPage() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+export function BoardPage() {
+  return (
+    <div className="space-y-4">
+      <h1 className="text-xl font-semibold">Board</h1>
+      <Card>
+        <GameViewer />
+      </Card>
     </div>
   );
 }

@@ -20,7 +20,7 @@ export default function ScansPage() {
         your own approved tooling. Target count, port count and run time are bounded.
       </div>
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
-        <h3 style={{ margin: 0 }}>Run scan (simulated demo adapter)</h3>
+        <h2 style={{ margin: 0 }}>Run scan (simulated demo adapter)</h2>
         <div style={{ display: "flex", gap: "0.75rem" }}>
           <input aria-label="Allowlisted target" className="input" placeholder="allowlisted target" value={target} onChange={(e) => setTarget(e.target.value)} />
           <button aria-describedby="scans-assetwatch-1-hint" className="btn" disabled={!target.trim()} onClick={async () => {
@@ -36,11 +36,11 @@ export default function ScansPage() {
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
         <h3 style={{ margin: 0 }}>Compare runs (exposure diff)</h3>
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
-          <select className="input" style={{ maxWidth: "18rem" }} value={baseId} onChange={(e) => setBaseId(e.target.value)}>
+          <select aria-label="Newer scan to compare" className="input" style={{ maxWidth: "18rem" }} value={baseId} onChange={(e) => setBaseId(e.target.value)}>
             <option value="">newer run</option>
             {runs.map((r) => <option key={r.id} value={r.id}>#{r.id} {r.target} ({r.adapter})</option>)}
           </select>
-          <select className="input" style={{ maxWidth: "18rem" }} value={compareId} onChange={(e) => setCompareId(e.target.value)}>
+          <select aria-label="Older scan to compare" className="input" style={{ maxWidth: "18rem" }} value={compareId} onChange={(e) => setCompareId(e.target.value)}>
             <option value="">older run</option>
             {runs.map((r) => <option key={r.id} value={r.id}>#{r.id} {r.target} ({r.adapter})</option>)}
           </select>

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 async function login(page: import('@playwright/test').Page) {
   await page.goto('/login');
+  await page.getByRole('button', { name: 'Acme administrator' }).click();
   await page.getByTestId('login-submit').click();
   await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.getByRole('heading', { name: /Good to see you/ })).toBeVisible();

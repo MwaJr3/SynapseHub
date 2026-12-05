@@ -1,5 +1,0 @@
-Oct 21 10:00:01 lab-host sshd[1]: Failed password for ghost from 192.0.2.99 port 1 ssh2
-this line is free-form text with no structure
-2026-10-21T10:05:00Z application restarted by operator
-%%% corrupted ### record
-Oct 21 10:07:00 lab-host cron[9]: job completed

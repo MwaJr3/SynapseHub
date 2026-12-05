@@ -14,7 +14,8 @@
     "patterns": "node bin/northstar.mjs patterns",
     "fix": "node bin/northstar.mjs fix ..",
     "watch": "node bin/northstar.mjs watch .. --fix",
-    "hooks": "node bin/northstar.mjs hooks"
+    "hooks": "node bin/northstar.mjs hooks",
+    "generate:catalogue": "node scripts/generate-pattern-catalogue.mjs"
   },
   "engines": {
     "node": ">=20"
