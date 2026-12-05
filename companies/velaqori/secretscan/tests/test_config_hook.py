@@ -77,6 +77,6 @@ def test_installed_hook_blocks_a_real_commit(tmp_path):
     install_hook(tmp_path)
     (tmp_path / "s.md").write_text(f"{KEY}\n"); git(tmp_path, "add", "s.md")
     r = subprocess.run(["git", "-C", str(tmp_path), "commit", "-qm", "x"], capture_output=True, text=True)
-    assert r.returncode != 0 and "github-token" in r.stdout + r.stderr
+    assert r.returncode != 0 and "GitHub token candidate" in r.stdout + r.stderr
     (tmp_path / "s.md").write_text("ok\n"); git(tmp_path, "add", "s.md")
     git(tmp_path, "commit", "-qm", "clean")
