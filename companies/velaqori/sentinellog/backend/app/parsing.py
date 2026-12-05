@@ -10,6 +10,7 @@ import csv
 import io
 import re
 from dataclasses import dataclass, field
+from .redact import redact
 from datetime import datetime, timezone
 
 # --- Line formats -----------------------------------------------------------
@@ -63,6 +64,7 @@ class ParseResult:
     file_format: str
     records: list[ParsedRecord] = field(default_factory=list)
     errors: list[dict] = field(default_factory=list)
+    redactions: int = 0
 
 
 def classify_message(message: str) -> tuple[str, str, str]:
@@ -203,8 +205,17 @@ def parse_csv_log(text: str) -> ParseResult:
 
 
 def parse_upload(filename: str, text: str) -> ParseResult:
-    """Dispatch on file type. `filename` must already be validated by the route."""
+    """Dispatch on file type. `filename` must already be validated by the route.
+    Credentials are redacted from message/raw before anything is stored."""
     lower = filename.lower()
-    if lower.endswith(".csv"):
-        return parse_csv_log(text)
-    return parse_text_log(text)
+    result = parse_csv_log(text) if lower.endswith(".csv") else parse_text_log(text)
+    total = 0
+    for rec in result.records:
+        rec.message, n1 = redact(rec.message)
+        rec.raw, n2 = redact(rec.raw)
+        total += n1 + n2
+    for err in result.errors:
+        err["raw"], n = redact(str(err.get("raw", "")))
+        total += n
+    result.redactions = total
+    return result

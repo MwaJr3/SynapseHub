@@ -81,3 +81,18 @@ def test_upload_sanitizes_filenames(authed_client):
     datasets = authed_client.get("/api/datasets").json()
     assert datasets[0]["original_filename"] == "passwd.log"
     assert "/" not in datasets[0]["original_filename"]
+
+
+def test_credentials_are_redacted_before_storage():
+    from app.parsing import parse_upload
+    from app.redact import redact
+    log = ("Oct 21 10:00:01 h app[1]: login ok password=hunter2hunter2 token: abc123def456ghi789\n"
+           "Oct 21 10:00:02 h app[1]: GET https://admin:s3cr3tpw@internal.example/x Authorization: Bearer eyJabcdefgh.ijklmnopq.rstuvwxyz1\n"
+           "Oct 21 10:00:03 h app[1]: key AKIAIOSFODNN7EXAMPLE used\n")
+    res = parse_upload("x.log", log)
+    blob = " ".join(r.message + r.raw for r in res.records)
+    for leaked in ("hunter2hunter2", "abc123def456ghi789", "s3cr3tpw", "AKIAIOSFODNN7EXAMPLE", "rstuvwxyz1"):
+        assert leaked not in blob
+    assert res.redactions >= 4 and "[REDACTED]" in blob
+    clean, n = redact("Failed password for alice from 192.0.2.1 port 22 ssh2")
+    assert n == 0 and "alice" in clean and "192.0.2.1" in clean    # ordinary auth text is untouched
