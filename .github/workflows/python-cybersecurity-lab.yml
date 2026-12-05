@@ -1,0 +1,84 @@
+name: Python cybersecurity portfolio
+
+on:
+  pull_request:
+    paths:
+      - 'companies/velaqori/**'
+      - 'projects.json'
+      - 'scripts/build-registry.mjs'
+      - '.github/workflows/python-cybersecurity-lab.yml'
+  push:
+    branches: [Dev, main]
+    paths:
+      - 'companies/velaqori/**'
+      - 'projects.json'
+      - 'scripts/build-registry.mjs'
+      - '.github/workflows/python-cybersecurity-lab.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests:
+    name: ${{ matrix.project }} — Python tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        include:
+          - { project: PassForge, directory: companies/velaqori/passforge }
+          - { project: HashCheck, directory: companies/velaqori/hashcheck }
+          - { project: PassMeter, directory: companies/velaqori/passmeter }
+          - { project: FileSeal, directory: companies/velaqori/fileseal }
+          - { project: SentinelLog, directory: companies/velaqori/sentinellog/backend }
+          - { project: PhishLens, directory: companies/velaqori/phishlens/backend }
+          - { project: FileGuard, directory: companies/velaqori/fileguard/backend }
+          - { project: SecretScan, directory: companies/velaqori/secretscan }
+          - { project: DependSecure, directory: companies/velaqori/dependsecure/backend }
+          - { project: HeaderCheck, directory: companies/velaqori/headercheck }
+          - { project: NetScope, directory: companies/velaqori/netscope/backend }
+          - { project: LoginSense, directory: companies/velaqori/loginsense }
+          - { project: SentinelCore, directory: companies/velaqori/sentinelcore/backend }
+          - { project: IncidentFlow CLI, directory: companies/velaqori/incidentflow-cli }
+          - { project: AuthGate, directory: companies/velaqori/authgate }
+          - { project: SecWebLab, directory: companies/velaqori/secweblab }
+          - { project: ThreatIntel Desk, directory: companies/velaqori/threatintel-desk/backend }
+          - { project: HostWatch, directory: companies/velaqori/hostwatch }
+          - { project: URLShield, directory: companies/velaqori/urlshield }
+          - { project: SecOps Dash, directory: companies/velaqori/secops-dash }
+    defaults:
+      run:
+        working-directory: ${{ matrix.directory }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install project dependencies and shared test tools
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements-dev.txt ]; then
+            python -m pip install -r requirements-dev.txt
+          elif [ -f requirements.txt ]; then
+            python -m pip install -r requirements.txt
+          fi
+          python -m pip install pytest httpx alembic
+      - name: Compile project modules
+        run: python -m compileall -q app
+      - name: Run project tests
+        run: python -m pytest tests/ -q
+
+  registry:
+    name: Validate portfolio registry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/build-registry.mjs --check
+      - run: npm ci
+      - run: npm test -- --run src/registry.test.ts
