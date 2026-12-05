@@ -97,7 +97,7 @@ class EvidenceStore:
         if not cleaned:
             raise EvidenceError("search query must not be empty")
         if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes < 1:
-            raise ValueError("max_bytes must be a positive integer")
+            raise EvidenceError("max_bytes must be a positive integer")
         needle = cleaned.casefold()
         rows = self.conn.execute("SELECT * FROM evidence ORDER BY id").fetchall()
         results = []
