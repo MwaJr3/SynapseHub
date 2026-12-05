@@ -63,4 +63,4 @@ For the exact working directories, use the workflow matrix. Projects with a requ
 - A local hash baseline does not prove the authenticity of acquisition or protect itself if an attacker can replace it.
 - The capstone integrates a deliberately selected subset of modules; it is not a claim that every sibling tool is continuously running.
 
-See [architecture](docs/architecture.md), [security model](docs/security-model.md), [testing strategy](docs/testing-strategy.md), [roadmap](docs/development-roadmap.md), and [ADR 0001](docs/adr/0001-independent-projects.md).
+See the [master-prompt compliance matrix](docs/compliance-matrix.md), [architecture](docs/architecture.md), [security model](docs/security-model.md), [testing strategy](docs/testing-strategy.md), [roadmap](docs/development-roadmap.md), and [ADR 0001](docs/adr/0001-independent-projects.md).
