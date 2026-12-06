@@ -43,3 +43,10 @@ stripped in link text extraction).
 Optional licensed-dataset classifier with a strict rules/ML separation,
 internationalized-domain handling, header-authentication (SPF/DKIM) checks
 where headers are present.
+
+## Engine ownership
+
+This CLI's `app/{parse,rules,report}.py` is the **single source of truth** for the PhishLens rule engine. The
+backend (`../phishlens/backend/app/engine/`) deploys from its own root directory and cannot import across projects,
+so it holds generated copies: run `python scripts/sync_engine.py` after changing the engine. A test
+(`tests/test_engine_sync.py`) fails when the copies drift.

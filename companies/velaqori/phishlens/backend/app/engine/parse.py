@@ -1,4 +1,5 @@
-# Engine module reused from apps/phishlens-cli (tested CLI engine) — behavior preserved.
+# GENERATED from phishlens-cli/app/parse.py by phishlens-cli/scripts/sync_engine.py.
+# Do not edit here: change the CLI engine, then run the sync script.
 """Email parsing: headers, body, URLs (never fetched), attachments metadata."""
 from __future__ import annotations
 

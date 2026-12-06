@@ -1,4 +1,5 @@
-# Engine module reused from apps/phishlens-cli (tested CLI engine) — behavior preserved.
+# GENERATED from phishlens-cli/app/report.py by phishlens-cli/scripts/sync_engine.py.
+# Do not edit here: change the CLI engine, then run the sync script.
 """Human-readable and JSON reports (defanged URLs, no live fetching)."""
 from __future__ import annotations
 
