@@ -42,13 +42,31 @@ def evaluate(report: CollectorReport, high_memory_mb: float = 2048.0,
             out.alerts.append(Alert("path-unavailable", "low", f"Watched path unavailable: {fact.path}",
                                     "The monitored path is missing or unreadable (permissions or deletion).",
                                     fact.path))
-    if previous_files:
+    if previous_files is not None:
+        current = {f.path: f for f in report.file_facts}
         for path, prev in previous_files.items():
-            current = next((f for f in report.file_facts if f.path == path), None)
-            if current and prev.size >= 0 and current.size >= 0 and current.size != prev.size:
+            cur = current.get(path)
+            if prev.size < 0:
+                continue                      # was unavailable before: nothing meaningful to compare
+            if cur is None or cur.size < 0:
+                out.alerts.append(Alert("file-removed", "low", f"Previously observed file now missing: {path}",
+                                        "The file existed at the previous observation and cannot be read now.", path))
+            elif cur.size != prev.size:
                 out.alerts.append(Alert("file-changed", "low", f"Observed size change: {path}",
                                         "File size changed since the previous observation; review if expected.",
-                                        f"{prev.size} -> {current.size} bytes"))
+                                        f"{prev.size} -> {cur.size} bytes"))
+            elif prev.sha256 and cur.sha256 and prev.sha256 != cur.sha256:
+                out.alerts.append(Alert("file-changed", "medium", f"Content hash changed at same size: {path}",
+                                        "Content differs although the size is unchanged; review if expected.",
+                                        f"{prev.sha256[:12]}… -> {cur.sha256[:12]}…"))
+            elif cur.mtime != prev.mtime and not (prev.sha256 and cur.sha256):
+                out.alerts.append(Alert("file-touched", "informational", f"Modification time changed: {path}",
+                                        "mtime changed with the same size; enable --hash to tell content apart.",
+                                        f"{prev.mtime} -> {cur.mtime}"))
+        for path, cur in current.items():
+            if path not in previous_files and cur.size >= 0:
+                out.alerts.append(Alert("file-added", "informational", f"New file in watched scope: {path}",
+                                        "Not present at the previous observation.", path))
     for note in report.unsupported:
         out.alerts.append(Alert("unsupported-feature", "informational", "Collector limitation",
                                 note, note))

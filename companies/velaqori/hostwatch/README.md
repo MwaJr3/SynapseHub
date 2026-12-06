@@ -43,3 +43,11 @@ degradation). Event correlation across process+file activity is a roadmap item.
 ## Future improvements
 Watchdog event streaming, configurable rule engine with correlated evidence,
 retained-history timeline.
+
+## History (`--state`)
+
+`--state baseline.json` compares the current file observation with the previous one, then updates the baseline
+(atomically, mode 0600). Alerts: `file-changed` (size, or hash when `--hash` was used on both runs), `file-removed`,
+`file-added`, `file-touched` (mtime only — use `--hash` to tell). `--no-update-state` keeps the baseline fixed so a
+change keeps alerting until you accept it. A corrupt or foreign state file exits 2 instead of being treated as a
+first run. Keep the state file outside the watched paths, or it will report itself as changed.

@@ -46,3 +46,73 @@ def test_disclaimer_honesty():
     payload = evaluate(CollectorReport("2026-10-24T00:00:00+00:00")).to_dict()
     assert "NOT proof of malicious activity" in payload["disclaimer"]
     assert "never terminates processes" in payload["disclaimer"]
+
+
+# ---- history / baseline -------------------------------------------------------------------------
+import json
+
+import pytest
+
+from app import state
+from app.cli import main
+
+
+def codes(prev, paths, hash_files=True):
+    cur = CollectorReport("t", [], scan_paths(paths, hash_files=hash_files))
+    return {a.code for a in evaluate(cur, previous_files=prev).alerts}
+
+
+def test_same_size_content_change_needs_hash(tmp_path):
+    f = tmp_path / "w.txt"; f.write_text("aaaa")
+    prev = {x.path: x for x in scan_paths([str(tmp_path)], hash_files=True)}
+    f.write_text("bbbb")
+    assert "file-changed" in codes(prev, [str(tmp_path)])
+    prev_nohash = {x.path: x for x in scan_paths([str(tmp_path)])}
+    f.write_text("cccc")
+    c = codes(prev_nohash, [str(tmp_path)], hash_files=False)
+    assert "file-changed" not in c            # size-only mode cannot see it; says so instead
+
+
+def test_added_and_removed_files(tmp_path):
+    (tmp_path / "a").write_text("1"); (tmp_path / "b").write_text("2")
+    prev = {x.path: x for x in scan_paths([str(tmp_path)])}
+    (tmp_path / "b").unlink(); (tmp_path / "c").write_text("3")
+    assert {"file-removed", "file-added"} <= codes(prev, [str(tmp_path)])
+
+
+def test_state_roundtrip_and_corruption(tmp_path):
+    facts = scan_paths([str(tmp_path)], hash_files=True)
+    p = tmp_path.parent / (tmp_path.name + ".state")
+    assert state.load(p) is None
+    state.save(p, facts, "t")
+    assert (p.stat().st_mode & 0o777) == 0o600
+    assert state.load(p).keys() == {f.path for f in facts}
+    for bad in ("{broken", "[]", '{"version": 99, "files": []}', '{"version": 1, "files": [{"path": 1}]}'):
+        p.write_text(bad)
+        with pytest.raises(state.StateError):
+            state.load(p)
+
+
+def test_cli_baseline_flow(tmp_path, capsys):
+    watched = tmp_path / "w"; watched.mkdir(); f = watched / "x.txt"; f.write_text("one")
+    st = tmp_path / "base.json"
+    args = ["--watch", str(watched), "--hash", "--state", str(st), "--json"]
+    assert main(args) == 0
+    first = json.loads(capsys.readouterr().out)
+    assert any(a["code"] == "baseline-created" for a in first["alerts"])
+    f.write_text("two!")
+    assert main(args) == 0
+    second = json.loads(capsys.readouterr().out)
+    assert any(a["code"] == "file-changed" for a in second["alerts"])
+    assert main(args) == 0                                   # baseline was updated: no repeat alert
+    assert not any(a["code"] == "file-changed" for a in json.loads(capsys.readouterr().out)["alerts"])
+    f.write_text("three!!")
+    fixed = args + ["--no-update-state"]
+    for _ in range(2):                                       # fixed baseline keeps alerting
+        assert main(fixed) == 0
+        assert any(a["code"] == "file-changed" for a in json.loads(capsys.readouterr().out)["alerts"])
+
+
+def test_cli_corrupt_state_exits_2(tmp_path):
+    st = tmp_path / "s.json"; st.write_text("{nope")
+    assert main(["--watch", str(tmp_path), "--state", str(st)]) == 2
