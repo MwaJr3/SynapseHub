@@ -46,3 +46,12 @@ def extract(url: str) -> UrlFeatures:
         round(ratio, 4),
     )
     return UrlFeatures(values)
+
+
+def domain_group(url: str) -> str:
+    """Approximate registrable domain (last two host labels; no public-suffix list). Used to keep the same
+    site out of both sides of a train/test split."""
+    raw = url.strip()
+    host = (urlparse(raw if "://" in raw else "http://" + raw).hostname or "").lower()
+    labels = [l for l in host.split(".") if l]
+    return ".".join(labels[-2:]) if len(labels) >= 2 else host

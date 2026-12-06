@@ -40,3 +40,14 @@ Synthetic data; binary classifier only; no live URL fetching by design.
 ## Future improvements
 Comparison of rule-based vs learned detection (documented trade-offs), feature
 ablation, calibration curves.
+
+## Model file format and leakage checks
+
+- Models are saved as **plain JSON** (feature schema + scaler and logistic-regression parameters). Inference is
+  numpy-only, and loading validates the schema, lengths, finiteness and non-zero scales. A legacy pickle file is
+  **refused and never unpickled** (pickle loading can execute arbitrary code); retrain with `urlshield train`.
+- `train` holds out whole **domains** per class (no site on both sides of the split) and records `leakage` in the
+  evaluation: split type, shared domains and duplicate URLs across the split. Calling `train` without URLs falls
+  back to a random split and says in the notes that this inflates the metrics.
+- Domain grouping uses the last two host labels (no public-suffix list), so `example.co.uk` groups with other
+  `co.uk` hosts — conservative for leakage, but approximate.

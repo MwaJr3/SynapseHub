@@ -23,7 +23,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "train":
             urls, labels = generate(args.samples)
             feats = np.array([extract(u).values for u in urls])
-            model = train(feats, np.array(labels), threshold=args.threshold)
+            model = train(feats, np.array(labels), threshold=args.threshold, urls=urls)
             save(args.model, model)
             print(f"trained on {len(urls)} SYNTHETIC samples; evaluation: {model.evaluation}")
             print("NOTE: fictional demo dataset — metrics are not real-world performance.")
