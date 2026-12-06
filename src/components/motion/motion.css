@@ -1,0 +1,84 @@
+/*
+ * motion — scroll and pointer feedback components for the portfolio.
+ * Inspired by open-source patterns (Magic UI's scroll progress, the spotlight
+ * card pattern popularised by Aceternity/Magic UI) and rebuilt dependency-free
+ * to match the site's existing decor approach:
+ *   - decorative layers are aria-hidden and never carry meaning,
+ *   - everything is disabled or static under prefers-reduced-motion,
+ *   - transform/opacity only, so nothing triggers layout.
+ */
+
+/* Reading-progress bar pinned to the top of the viewport. */
+.motion-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--accent)),
+    rgb(var(--accent-2))
+  );
+  transform: scaleX(var(--motion-progress, 0));
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-progress {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .motion-progress {
+    background: Highlight;
+  }
+}
+
+/* Pointer spotlight wrapper: a soft accent glow follows the cursor inside the
+   card and settles to the centre on keyboard focus. */
+.spotlight-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.spotlight-card__glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgb(var(--accent) / 0.14),
+    transparent 62%
+  );
+}
+
+.spotlight-card:hover .spotlight-card__glow,
+.spotlight-card:focus-within .spotlight-card__glow {
+  opacity: 1;
+}
+
+.spotlight-card__content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-card__glow {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .spotlight-card__glow {
+    display: none;
+  }
+}
