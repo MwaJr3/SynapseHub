@@ -44,6 +44,35 @@ export function SiteHeader() {
       if (event.key === 'Escape') {
         setMenuOpen(false);
         toggleRef.current?.focus();
+        return;
+      }
+
+      // Keep Tab inside the open menu (toggle + menu contents) so keyboard
+      // users never drop into the page hidden behind it.
+      if (event.key !== 'Tab') return;
+      const focusables: HTMLElement[] = [
+        ...(toggleRef.current ? [toggleRef.current] : []),
+        ...Array.from(
+          menuRef.current?.querySelectorAll<HTMLElement>('a, button') ?? [],
+        ),
+      ];
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (!first || !last) return;
+      const active = document.activeElement;
+      const activeInside =
+        active instanceof HTMLElement && focusables.includes(active);
+
+      if (!activeInside) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
 

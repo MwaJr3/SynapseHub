@@ -14,6 +14,10 @@ const JourneyPage = lazy(() => import('@/pages/JourneyPage'));
 const ApproachPage = lazy(() => import('@/pages/ApproachPage'));
 const OperationsPage = lazy(() => import('@/pages/OperationsPage'));
 const ContactPage = lazy(() => import('@/pages/ContactPage'));
+const PrivacyPolicyPage = lazy(() => import('@/pages/PrivacyPolicyPage'));
+const TermsOfServicePage = lazy(() => import('@/pages/TermsOfServicePage'));
+const RefundPolicyPage = lazy(() => import('@/pages/RefundPolicyPage'));
+const CookiePolicyPage = lazy(() => import('@/pages/CookiePolicyPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 const SynapseHubPage = lazy(
   () => import('@/features/synapsehub/WorkspaceRoute'),
@@ -45,6 +49,10 @@ export function AppRoutes() {
         <Route path="approach" element={<ApproachPage />} />
         <Route path="operations" element={<OperationsPage />} />
         <Route path="contact" element={<ContactPage />} />
+        <Route path="privacy" element={<PrivacyPolicyPage />} />
+        <Route path="terms" element={<TermsOfServicePage />} />
+        <Route path="refund" element={<RefundPolicyPage />} />
+        <Route path="cookies" element={<CookiePolicyPage />} />
         <Route path="system" element={<SystemPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

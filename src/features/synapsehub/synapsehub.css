@@ -44,7 +44,7 @@
   cursor: not-allowed;
 }
 .sh-app :focus-visible {
-  outline: 3px solid #c08435;
+  outline: 3px solid #b67a2b;
   outline-offset: 3px;
 }
 .sh-app a {
@@ -168,7 +168,7 @@
 }
 .sh-topbar span span {
   margin: 0 12px;
-  color: #a0a9b2;
+  color: var(--sh-muted);
 }
 .sh-app .sh-primary {
   background: #27665d;

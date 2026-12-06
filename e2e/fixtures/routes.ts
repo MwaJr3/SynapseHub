@@ -15,6 +15,10 @@ export const STATIC_ROUTES: readonly string[] = [
   '/ux-engine',
   '/contact',
   '/system',
+  '/privacy',
+  '/terms',
+  '/refund',
+  '/cookies',
   '/unknown-route',
 ];
 
