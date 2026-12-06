@@ -10,7 +10,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta
 
-from .parse import AuthEvent
+from .parse import LOCAL, AuthEvent
 
 
 @dataclass
@@ -44,7 +44,8 @@ def detect(events: list[AuthEvent]) -> list[Finding]:
     by_ip: dict[str, list[AuthEvent]] = defaultdict(list)
     for ev in events:
         by_user[ev.user].append(ev)
-        by_ip[ev.src_ip].append(ev)
+        if ev.src_ip != LOCAL:          # local (sudo/app without IP) events have no source to correlate
+            by_ip[ev.src_ip].append(ev)
 
     for user, evs in by_user.items():
         evs.sort(key=lambda e: e.timestamp)

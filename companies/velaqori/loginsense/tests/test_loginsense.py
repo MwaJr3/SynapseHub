@@ -66,3 +66,54 @@ def test_sample_log_and_disclaimer():
     payload = summarise_findings(detect(evs), evs)
     assert "NOT proof of malicious activity" in payload["disclaimer"]
     assert payload["scoring"]["window_minutes"] == 10
+
+
+# ---- additional formats -------------------------------------------------------------------------
+from app.cli import main
+from app.parse import parse_log_stats
+
+
+def test_classic_syslog_needs_year_and_parses_with_it():
+    line = "Oct 23 08:15:00 host sshd[1]: Failed password for bob from 203.0.113.9 port 1 ssh2"
+    assert parse_log(line) == []                                   # no year -> unrecognised, not guessed
+    ev = parse_log(line, default_year=2026)[0]
+    assert ev.timestamp.year == 2026 and ev.user == "bob" and ev.outcome == "failure"
+
+
+def test_invalid_user_and_sudo_and_json_lines():
+    text = "\n".join([
+        "2026-10-23T08:00:00Z h sshd[1]: Invalid user admin from 198.51.100.4 port 22",
+        "2026-10-23T08:01:00Z h sudo: pam_unix(sudo:auth): authentication failure; logname=bob uid=1000 user=bob",
+        "2026-10-23T08:02:00Z h sudo:    bob : TTY=pts/0 ; PWD=/ ; USER=root ; COMMAND=/bin/ls",
+        '{"ts": "2026-10-23T08:03:00Z", "user": "carol", "ip": "192.0.2.8", "outcome": "failure"}',
+        '{"ts": "bad", "user": "x", "outcome": "failure"}',
+    ])
+    evs, stats = parse_log_stats(text)
+    assert [(e.source, e.outcome) for e in evs] == [("sshd", "failure"), ("sudo", "failure"), ("sudo", "success"),
+                                                     ("app", "failure")]
+    assert stats.lines == 5 and stats.unrecognised == 1
+
+
+def test_local_sudo_events_do_not_form_a_source():
+    lines = [f"2026-10-23T09:{10+i:02d}:00Z h sudo: pam_unix(sudo:auth): authentication failure; user=u{i}"
+             for i in range(4)]
+    assert not any(f.code == "multi-account-source" for f in detect(events(*lines)))
+
+
+def test_repeated_sudo_failures_still_flagged_per_user():
+    lines = [f"2026-10-23T08:{10+i:02d}:00Z h sudo: pam_unix(sudo:auth): authentication failure; user=bob"
+             for i in range(5)]
+    assert any(f.code == "repeated-failures" for f in detect(events(*lines)))
+
+
+def test_oversized_line_is_unrecognised_not_parsed():
+    line = "2026-10-23T08:00:00Z h sshd[1]: Failed password for bob from 1.2.3.4 " + "x" * 5000
+    assert parse_log_stats(line)[1].unrecognised == 1
+
+
+def test_unreadable_log_is_error_not_clean(tmp_path, capsys):
+    f = tmp_path / "x.log"; f.write_text("totally\nunrelated\nlines\n")
+    assert main([str(f)]) == 2
+    assert "refusing to report this as clean" in capsys.readouterr().err
+    g = tmp_path / "ok.log"; g.write_text("2026-10-23T08:15:00Z h sshd[1]: Accepted password for a from 1.2.3.4 port 1\n")
+    assert main([str(g)]) == 0

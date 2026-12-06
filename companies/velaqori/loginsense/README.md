@@ -34,3 +34,11 @@ heuristic; thresholds configurable in code. Use synthetic or anonymised logs.
 ## Future improvements
 Configurable scoring profiles, correlation with other event sources (feeds the
 mini-SIEM concept), alert export.
+
+## Supported log formats
+
+ISO-timestamped and classic-syslog `sshd` (failed/invalid-user/accepted; syslog needs `--year` because its
+timestamps carry none), `sudo` (auth failures, incorrect-password attempts, successful commands) and JSON-lines
+(`{"ts","user","ip","outcome"}`). Lines in other formats are counted as *unrecognised* and reported; if **no** line is
+recognised the tool exits 2 rather than reporting "clean". Events without a source address (sudo) take part in
+per-user rules but not in the multi-account-source rule.
