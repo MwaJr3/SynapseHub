@@ -2,6 +2,7 @@
 // Source: https://github.com/nolly-studio/cult-ui/blob/d71b1428b811c2779d46ea41b7ef8c9f9c9991c2/apps/www/registry/default/ui/texture-button.tsx
 // Local changes:
 //   - import path for cn (src/lib/cn.ts)
+//   - disabled:opacity-50 / disabled:cursor-not-allowed (upstream gives disabled buttons no visual cue)
 // GENERATED COPY IN FRONTENDS: edit shared/ui-kit, then run scripts/sync-ui-kit.mjs.
 
 import * as React from "react"
@@ -98,7 +99,7 @@ const TextureButton = React.forwardRef<HTMLButtonElement, UnifiedButtonProps>(
 
     return (
       <Comp
-        className={cn(buttonVariantsOuter({ variant, size }), className)}
+        className={cn(buttonVariantsOuter({ variant, size }), "disabled:cursor-not-allowed disabled:opacity-50", className)}
         ref={ref}
         {...props}
       >

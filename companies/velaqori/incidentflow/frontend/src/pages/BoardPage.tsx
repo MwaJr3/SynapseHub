@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { BlurFade } from "../decor"
+import { BlurFade } from "../components/ui/blur-fade"
+import { DirectionAwareTabs } from "../components/ui/direction-aware-tabs"
+import { TextureButton } from "../components/ui/texture-button"
 import { downloadText, toCsv } from "../lib/export"
 import { api, type IncidentRow } from "../lib/api"
 
 const STATUSES = ["new", "triaged", "contained", "resolved", "closed", "reopened"]
+// Tab 0 is "all"; tab n is STATUSES[n - 1]. Content is empty: the table below is the panel.
+const STATUS_TABS = [{ id: 0, label: "all", content: null }, ...STATUSES.map((s, i) => ({ id: i + 1, label: s, content: null }))]
 
 export default function BoardPage() {
   const [rows, setRows] = useState<IncidentRow[]>([])
@@ -44,23 +48,25 @@ export default function BoardPage() {
             <option>low</option><option>medium</option><option>high</option><option>critical</option>
           </select>
           <span className="hint">Severity guide: low = minor, no urgency; medium = limited impact; high = significant impact, act soon; critical = major impact, act now.</span>
-          <button aria-describedby="board-incidentflow-1-hint" className="btn" disabled={!title.trim()} onClick={async () => {
+          <TextureButton aria-describedby="board-incidentflow-1-hint" type="button" variant="primary" className="w-auto" disabled={!title.trim()} onClick={async () => {
             try {
               await api.create(title, "security-event", severity, description)
               setTitle(""); setDescription(""); setFlash("Incident created."); load()
             } catch (e) { setError(String(e)) }
-          }}>Create</button>
+          }}>Create</TextureButton>
           <span id="board-incidentflow-1-hint" className="hint">Fill in the field above to enable this.</span>
         </div>
         <textarea aria-label="Initial incident description" className="input" rows={2} placeholder="initial description (optional)" value={description} onChange={(e) => setDescription(e.target.value)} />
         {error && <p role="alert" style={{ color: "#9b2226", margin: 0 }}>{error}</p>}
         {flash && <p role="status" style={{ color: "#1b5e34", margin: 0 }}>{flash}</p>}
       </div>
-      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-        <button className={status === "" ? "btn" : "btn secondary"} onClick={() => setStatus("")}>all</button>
-        {STATUSES.map((s) => (
-          <button key={s} className={status === s ? "btn" : "btn secondary"} onClick={() => setStatus(s)}>{s}</button>
-        ))}
+      <div aria-label="Filter incidents by status" style={{ maxWidth: "100%", overflowX: "auto" }}>
+        <DirectionAwareTabs
+          tabs={STATUS_TABS}
+          defaultTab={Math.max(0, STATUSES.indexOf(status) + 1)}
+          onChange={(id) => setStatus(id === 0 ? "" : STATUSES[id - 1])}
+          className="max-w-full"
+        />
       </div>
       <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
         <input aria-label="Search incident titles" className="input" placeholder="search titles" value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: "18rem" }} />

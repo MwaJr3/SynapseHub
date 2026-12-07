@@ -3,6 +3,8 @@
 // Local changes:
 //   - import path for cn (src/lib/cn.ts)
 //   - type-only import of ReactNode (compiles under verbatimModuleSyntax)
+//   - onChange receives the selected tab id; new optional defaultTab prop (parents can mirror/seed the selection)
+//   - tablist / tab / aria-selected roles on the tab buttons
 //   - MotionConfig reducedMotion="user" (disables transform/layout animation when requested)
 //   - needs react-use-measure and the shadow-inner-shadow utility from ui-kit.css
 // GENERATED COPY IN FRONTENDS: edit shared/ui-kit, then run scripts/sync-ui-kit.mjs.
@@ -26,7 +28,9 @@ interface OgImageSectionProps {
   rounded?: string
   /** Inner tab/bubble radius — should be outer radius minus container padding (~3px) */
   roundedInner?: string
-  onChange?: () => void
+  onChange?: (tabId: number) => void
+  /** Id of the tab that is active on first render (default: 0). */
+  defaultTab?: number
 }
 
 function DirectionAwareTabs({
@@ -35,8 +39,9 @@ function DirectionAwareTabs({
   rounded,
   roundedInner,
   onChange,
+  defaultTab = 0,
 }: OgImageSectionProps) {
-  const [activeTab, setActiveTab] = useState(0)
+  const [activeTab, setActiveTab] = useState(defaultTab)
   const [direction, setDirection] = useState(0)
   const [isAnimating, setIsAnimating] = useState(false)
   const [ref, bounds] = useMeasure()
@@ -51,7 +56,7 @@ function DirectionAwareTabs({
       const newDirection = newTabId > activeTab ? 1 : -1
       setDirection(newDirection)
       setActiveTab(newTabId)
-      onChange?.()
+      onChange?.(newTabId)
     }
   }
 
@@ -76,6 +81,7 @@ function DirectionAwareTabs({
   return (
     <div className="flex w-full flex-col items-center">
       <div
+        role="tablist"
         className={cn(
           "shadow-inner-shadow flex cursor-pointer space-x-1 rounded-full border border-none bg-neutral-600 px-[3px] py-[3.2px]",
           className,
@@ -85,6 +91,8 @@ function DirectionAwareTabs({
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            role="tab"
+            aria-selected={activeTab === tab.id}
             onClick={() => handleTabClick(tab.id)}
             className={cn(
               "relative flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium text-neutral-200 transition focus-visible:ring-1 focus-visible:outline-1 focus-visible:outline-none sm:text-sm",
