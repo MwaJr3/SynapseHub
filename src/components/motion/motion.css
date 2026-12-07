@@ -72,7 +72,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Pointer-tracked glow: no tracking (see SpotlightCard.tsx) and no layer. */
   .spotlight-card__glow {
+    display: none;
     transition: none;
   }
 }

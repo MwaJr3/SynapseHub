@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import './motion.css';
 
@@ -12,13 +12,28 @@ interface SpotlightCardProps {
  * cursor and appears centred when a keyboard user focuses anything inside.
  *
  * Pattern adapted from open-source spotlight cards (Aceternity / Magic UI),
- * rebuilt dependency-free. The glow is decorative (`aria-hidden`), does not
- * capture pointer events, and holds still under reduced motion — it only fades.
+ * rebuilt dependency-free. The glow is decorative (`aria-hidden`) and does not
+ * capture pointer events. Under `prefers-reduced-motion: reduce` the glow is
+ * hidden by CSS and pointer tracking is disabled here, so nothing on the card
+ * moves.
  */
 export function SpotlightCard({ children, className }: SpotlightCardProps) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const reduceMotion = useRef(false);
+
+  useEffect(() => {
+    const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!query) return;
+    const apply = () => {
+      reduceMotion.current = query.matches;
+    };
+    apply();
+    query.addEventListener('change', apply);
+    return () => query.removeEventListener('change', apply);
+  }, []);
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (reduceMotion.current) return;
     const node = ref.current;
     if (!node) return;
     const rect = node.getBoundingClientRect();

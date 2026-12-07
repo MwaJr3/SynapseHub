@@ -109,22 +109,25 @@ describe('UX engine repository gate', () => {
       .sort();
     expect(scrollCues).toEqual(
       [
-        'companies/tamuzi/transcriptwise/frontend/src/styles.css:580',
-        'companies/tamuzi/transcriptwise/frontend/src/styles.css:928',
-        'companies/tamuzi/transcriptwise/frontend/src/styles.css:1870',
-        'companies/tamuzi/transcriptwise/frontend/src/styles.css:1981',
-        'companies/tamuzi/transcriptwise/frontend/src/styles.css:2235',
-        'companies/tamuzi/transcriptwise/frontend/src/styles.css:2287',
-        'companies/tamuzi/transcriptwise/frontend/src/styles.css:2887',
-        'companies/tamuzi/transcriptwise/frontend/src/styles.css:2924',
-        'companies/velaqori/frontpage/frontend/src/styles/app.css:65',
-        'companies/velaqori/frontpage/frontend/src/styles/app.css:104',
-        'companies/velaqori/frontpage/frontend/src/styles/app.css:114',
-        'companies/velaqori/frontpage/frontend/src/styles/app.css:132',
-        'companies/velaqori/frontpage/frontend/src/styles/app.css:236',
-        'companies/velaqori/frontpage/frontend/src/styles/app.css:252',
-        'companies/velaqori/frontpage/frontend/src/styles/app.css:255',
-        'companies/velaqori/frontpage/frontend/src/styles/app.css:331',
+        // Locations re-pinned after PR #194 added the shared ui-kit import
+        // as the first line of the affected stylesheets (every cue below
+        // moved down by one line); the cue set itself is unchanged.
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:581',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:929',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:1871',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:1982',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:2236',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:2288',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:2888',
+        'companies/tamuzi/transcriptwise/frontend/src/styles.css:2925',
+        'companies/velaqori/frontpage/frontend/src/styles/app.css:66',
+        'companies/velaqori/frontpage/frontend/src/styles/app.css:105',
+        'companies/velaqori/frontpage/frontend/src/styles/app.css:115',
+        'companies/velaqori/frontpage/frontend/src/styles/app.css:133',
+        'companies/velaqori/frontpage/frontend/src/styles/app.css:237',
+        'companies/velaqori/frontpage/frontend/src/styles/app.css:253',
+        'companies/velaqori/frontpage/frontend/src/styles/app.css:256',
+        'companies/velaqori/frontpage/frontend/src/styles/app.css:332',
         'vocal-separator/web/src/styles.css:1618',
       ].sort(),
     );

@@ -59,3 +59,13 @@ export const links = {
   get email(): string | undefined { return contactConfig.email || undefined; },
   get mailto(): string | undefined { return contactConfig.email ? `mailto:${contactConfig.email}` : undefined; },
 };
+
+/**
+ * True when the optional SynapseHub workspace (Supabase authentication) is
+ * configured — the same condition `src/features/auth.ts` uses to create its
+ * client. The privacy policy reads this without importing the auth module so
+ * the Supabase bundle stays out of the policy page's chunk.
+ */
+export const workspaceConfigured = Boolean(
+  readEnv('VITE_SUPABASE_URL') && readEnv('VITE_SUPABASE_PUBLISHABLE_KEY'),
+);
