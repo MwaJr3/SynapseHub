@@ -3,6 +3,7 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { challengeManifest } from '@challenges';
 import { ChallengeCard } from '@/components/projects/ChallengeCard';
 import { NumberTicker } from '@/components/ui/NumberTicker';
+import { SpotlightCard } from '@/components/motion/SpotlightCard';
 import { profileConfig, links } from '@/config/site';
 
 const featured = challengeManifest.filter((project) => project.featured).slice(0, 6);
@@ -24,7 +25,7 @@ export default function HomePage() {
           <div className="hero-actions"><Link className="btn btn-primary" to="/apps">Try the interactive prototypes <span aria-hidden="true">↗</span></Link><Link className="btn btn-secondary" to="/projects">Browse challenge records</Link><Link className="btn btn-secondary" to="/about">About my work</Link>{links.github && <a className="btn btn-secondary" href={links.github} target="_blank" rel="noreferrer">View GitHub ↗</a>}</div>
           <div className="hero-foot"><span><b><NumberTicker value={challengeManifest.length} /></b> challenge briefs catalogued</span><span>Independent work inspired by Frontend Mentor</span></div>
         </div>
-        <div className="hero-art" aria-label="An editorial illustration representing interface and code">
+        <div className="hero-art" role="img" aria-label="An editorial illustration representing interface and code">
           <div className="hero-art__label"><span className="pulse-dot" /> Interface / in progress</div>
           <div className="hero-code"><span className="code-muted">01</span> <span className="code-pink">const</span> <span className="code-blue">experience</span> = {'{'}</div>
           <div className="hero-code"><span className="code-muted">02</span> &nbsp;intent: <span className="code-green">'clear'</span>,</div>
@@ -49,7 +50,7 @@ export default function HomePage() {
 
     <section className="shell section-pad">
       <div className="section-heading"><div><p className="eyebrow">Practice areas</p><h2>What the collection <em>explores.</em></h2></div><p className="prose-body">Categories are a starting point for discovery, not a claim about a single implementation technique.</p></div>
-      <div className="theme-grid">{themes.map((theme) => <Link to={theme.href} className="theme-card" key={theme.no}><span className="eyebrow">{theme.no} / 03</span><h3>{theme.title}</h3><p>{theme.text}</p><span className="theme-arrow" aria-hidden="true">↗</span></Link>)}</div>
+      <div className="theme-grid">{themes.map((theme) => <SpotlightCard key={theme.no}><Link to={theme.href} className="theme-card"><span className="eyebrow">{theme.no} / 03</span><h3>{theme.title}</h3><p>{theme.text}</p><span className="theme-arrow" aria-hidden="true">↗</span></Link></SpotlightCard>)}</div>
     </section>
 
     <section data-tone="contrast" className="process-section section-pad"><div className="shell"><div className="section-heading"><div><p className="eyebrow">A considered process</p><h2>Understand. Design. <em>Build. Test. Refine.</em></h2></div><p className="prose-body">A useful working loop for turning a brief into a considered experience. It is a guiding approach—not a claim that every past build followed the same formal process.</p></div><ol className="process-list">{['Understand the brief and intended user','Translate structure into responsive design','Build useful interaction and application logic','Test behaviour, keyboard use and layouts','Refine the details that make it feel complete'].map((step, index) => <li key={step}><span>0{index + 1}</span><p>{step}</p></li>)}</ol></div></section>

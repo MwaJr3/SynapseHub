@@ -1,0 +1,267 @@
+import { Link } from 'react-router-dom';
+import { LegalPage, LEGAL_UPDATED } from '@/components/layout/LegalPage';
+import { LocalDataReset } from '@/components/legal/LocalDataReset';
+import { contactConfig, links } from '@/config/site';
+
+/**
+ * Privacy policy for the portfolio. Every claim mirrors how the site actually
+ * behaves today: no analytics, no advertising, local-first prototypes, and an
+ * optional Supabase-backed workspace that is only active when configured.
+ */
+export default function PrivacyPolicyPage() {
+  return (
+    <LegalPage
+      currentPath="/privacy"
+      meta={{
+        path: '/privacy',
+        title: 'Privacy policy',
+        description:
+          'How this portfolio handles data: no analytics or advertising, what local storage is used, and how to unsubscribe, clear local data or request deletion.',
+      }}
+      eyebrow="Privacy"
+      heading="Privacy policy"
+      summary={
+        <>
+          This site is a personal portfolio built to be honest about data the
+          same way it is honest about everything else: it collects as little as
+          possible, stores most things only in your browser, and never sells
+          or rents anything to anyone.
+        </>
+      }
+      sections={[
+        {
+          id: 'overview',
+          title: '1. Who this policy covers',
+          body: (
+            <>
+              <p>
+                This privacy policy applies to this portfolio website and its
+                local-first prototypes. It is operated by Mwangala, an
+                independent developer. Where this policy says “I” or “we”, that
+                is who it means.
+              </p>
+              <p>
+                It does not cover websites you reach through external links.
+                Those sites have their own policies, and you should read them
+                before sharing anything.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'collect',
+          title: '2. Information this site collects',
+          body: (
+            <>
+              <p>The site itself does not ask for or record personal data in the background:</p>
+              <ul>
+                <li>
+                  <strong>No analytics, advertising or tracking.</strong> There
+                  is no Google Analytics, no advertising pixel, no session
+                  replay and no fingerprinting script on this site.
+                </li>
+                <li>
+                  <strong>No account is required</strong> to browse projects,
+                  read case studies or use the prototypes.
+                </li>
+                <li>
+                  <strong>Information you choose to send</strong> — such as the
+                  contents of an email you compose — is received only if you
+                  initiate contact through a configured channel.
+                </li>
+                <li>
+                  <strong>An optional workspace feature</strong> may allow you
+                  to create an account. When that feature is configured, it uses
+                  an authentication provider to store your sign-in details;
+                  when it is not configured, no account system is active at
+                  all.
+                </li>
+              </ul>
+              <p>
+                Your web host may process standard server logs (such as IP
+                address and browser type) to deliver the site securely. Those
+                logs are handled by the host under its own policy and are not
+                accessible from this site’s code.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'local-storage',
+          title: '3. What is stored in your browser',
+          body: (
+            <>
+              <p>
+                This site is local-first: most data never leaves your device.
+                Browser storage is used for:
+              </p>
+              <ul>
+                <li>Your colour-theme preference (light, dark or system).</li>
+                <li>
+                  Prototype saves — for example a Kanban board, a markdown
+                  document, a collection list or a local poll you created.
+                </li>
+                <li>
+                  Your personal operating system workspace, if you use that
+                  page.
+                </li>
+                <li>
+                  Workspace state for the optional SynapseHub feature, when it
+                  is configured.
+                </li>
+              </ul>
+              <p>
+                This data stays in your browser. It is not transmitted by this
+                site, and you can delete all of it at once with the control in
+                section 6.
+              </p>
+            </>
+          ),
+        },
+        {
+          id: 'use',
+          title: '4. How information is used',
+          body: (
+            <ul>
+              <li>
+                To operate the site and remember the preferences you set (for
+                example your theme choice).
+              </li>
+              <li>
+                To keep prototype data you created available to you on the same
+                device.
+              </li>
+              <li>
+                To respond to a message you sent, if you contacted me and a
+                channel is configured.
+              </li>
+              <li>
+                To maintain an account you explicitly created, if the optional
+                workspace feature is enabled.
+              </li>
+            </ul>
+          ),
+        },
+        {
+          id: 'sharing',
+          title: '5. What is never done with your data',
+          body: (
+            <ul>
+              <li>Personal data is never sold, rented or traded.</li>
+              <li>
+                Nothing on this site builds advertising or marketing profiles.
+              </li>
+              <li>
+                Prototype data stored in your browser is never uploaded — the
+                prototypes are deliberately local-only.
+              </li>
+              <li>
+                No private data is used to train AI models; the site runs no AI
+                processing against your input.
+              </li>
+            </ul>
+          ),
+        },
+        {
+          id: 'your-choices',
+          title: '6. Your choices: unsubscribe, clear, delete',
+          body: (
+            <>
+              <h3>Unsubscribe</h3>
+              <p>
+                This portfolio does not run a newsletter, mailing list or
+                marketing email. If you received a direct email from me and do
+                not want further messages, unsubscribe here:
+              </p>
+              {links.mailto ? (
+                <p className="legal-actions">
+                  <a
+                    className="btn btn-secondary"
+                    href={`mailto:${contactConfig.email}?subject=Unsubscribe%20request&body=Please%20stop%20sending%20me%20email.`}
+                  >
+                    Unsubscribe by email
+                  </a>
+                </p>
+              ) : (
+                <p>
+                  No contact address is configured in this build, so this site
+                  cannot send email at all — there is nothing to unsubscribe
+                  from.
+                </p>
+              )}
+
+              <h3>Clear local data on this device</h3>
+              <p>
+                One click removes every item this site has stored in your
+                browser (theme preference and prototype saves included):
+              </p>
+              <LocalDataReset />
+
+              <h3>Request deletion of data held outside this browser</h3>
+              <p>
+                If you emailed me or created a workspace account, you can ask
+                for that data to be deleted. Requests are fulfilled without
+                needing a reason:
+              </p>
+              {links.mailto ? (
+                <p className="legal-actions">
+                  <a
+                    className="btn btn-secondary"
+                    href={`mailto:${contactConfig.email}?subject=Data%20deletion%20request&body=Please%20delete%20any%20data%20associated%20with%20my%20name%20or%20email%20address.`}
+                  >
+                    Request data deletion
+                  </a>
+                </p>
+              ) : (
+                <p>
+                  No contact address is configured in this build, so there is
+                  no stored account or message data to request deletion of.
+                </p>
+              )}
+            </>
+          ),
+        },
+        {
+          id: 'children',
+          title: '7. Children’s privacy',
+          body: (
+            <p>
+              This portfolio is a professional showcase and is not directed at
+              children. Because the site collects no personal data in the
+              background, it does not knowingly collect information from
+              children either. If you believe a child has sent personal
+              information through a contact channel, use the deletion request
+              above and it will be removed.
+            </p>
+          ),
+        },
+        {
+          id: 'changes',
+          title: '8. Changes to this policy',
+          body: (
+            <p>
+              If the way this site handles data changes, this page changes with
+              it — the “last updated” date at the top of every policy marks the
+              current version. The live date for this version is{' '}
+              {LEGAL_UPDATED}.
+            </p>
+          ),
+        },
+        {
+          id: 'contact',
+          title: '9. Contact',
+          body: (
+            <p>
+              Questions about privacy go through the{' '}
+              <Link to="/contact">contact page</Link>. The related{' '}
+              <Link to="/cookies">cookie policy</Link> explains browser
+              storage in more detail, and the{' '}
+              <Link to="/terms">terms of service</Link> cover use of the site
+              itself.
+            </p>
+          ),
+        },
+      ]}
+    />
+  );
+}

@@ -3,6 +3,9 @@
 Generated 2026-12-07 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
 
 Scope: **33 frontends**, **912 source files**, **688 findings**.
+Generated 2026-12-06 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
+
+Scope: **33 frontends**, **713 source files**, **662 findings**.
 
 ## Method and limitations
 
@@ -17,7 +20,7 @@ Scope: **33 frontends**, **912 source files**, **688 findings**.
 
 | Frontend | Files | Critical | Major | Minor | Nice | High conf. | Medium | Low |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Portfolio website | 74 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Portfolio website | 83 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Challenge collection | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Company platform (Next.js) | 131 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | WorkNiche (Next.js) | 80 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |

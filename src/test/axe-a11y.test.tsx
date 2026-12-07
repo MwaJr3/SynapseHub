@@ -21,6 +21,10 @@ const routes: Array<[string, string]> = [
   ['/skills', 'skills'],
   ['/contact', 'contact'],
   ['/system', 'personal operating system'],
+  ['/privacy', 'privacy policy'],
+  ['/terms', 'terms of service'],
+  ['/refund', 'refund policy'],
+  ['/cookies', 'cookie policy'],
   ['/unknown-route', '404'],
 ];
 

@@ -163,6 +163,29 @@
     font-weight: 600;
   }
 
+  /* In-page anchors (legal tables of contents, section links) land below the
+     sticky header instead of underneath it. */
+  h2[id],
+  h3[id],
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  /* Explicit touch activation: taps respond immediately and never wait on the
+     double-tap-zoom delay. */
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
+  /* Route changes move focus to the main landmark so keyboard and screen-
+     reader users start at the new page's content. The ring is drawn inset so
+     it marks the focus move without clipping the viewport edge. */
+  #main:focus-visible {
+    outline: 2px solid rgb(var(--focus));
+    outline-offset: -2px;
+  }
+
   /* The native checkbox/radio glyph may render at 13px, but its wrapping
      label is the activation area and must carry the design system's 44px
      touch target (also clears the WCAG 2.2 24px minimum). */
@@ -360,6 +383,42 @@
       animation-duration: 0.001ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.001ms !important;
+    }
+  }
+
+  /* Route transition: each page eases in as it replaces the previous one.
+     Guarded by no-preference so reduced-motion visitors get an instant swap. */
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-page-enter] {
+      animation: page-in 460ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    }
+
+    /* The mobile menu drops in when it opens; the `hidden` attribute keeps it
+       out of the accessibility tree, and the animation replays on each open. */
+    #mobile-navigation:not([hidden]) {
+      animation: menu-in 240ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+    }
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
 }
