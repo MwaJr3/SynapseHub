@@ -73,8 +73,13 @@ jobs:
       - name: Regenerate the mobile lockfile with patched websocket overrides
         run: npm install --package-lock-only --ignore-scripts
       - run: npm ci
+      # `npm audit fix` exits non-zero while any advisory remains, and the
+      # Expo/React Native tree currently carries unfixable low/moderate ones
+      # until a SDK upgrade. Best-effort here; the hard gate is the
+      # `npm audit --audit-level=high` step below (currently 0 high/critical).
       - name: Resolve remaining compatible dependency advisories
         run: npm audit fix --ignore-scripts
+        continue-on-error: true
       - name: Install from the refreshed lockfile
         run: npm ci
       - run: npm run typecheck

@@ -108,6 +108,18 @@ export default function CookiePolicyPage() {
                 those.
               </p>
               <p>
+                A few prototypes also query public search APIs when you submit
+                a search — GitHub, Dictionary API, TheMealDB, Open Library and
+                Frankfurter — sending only what you typed, directly from your
+                browser. Those requests set no cookies from this site; the
+                named services process them under their own policies. The full
+                list lives in the{' '}
+                <Link to="/privacy#external-requests">
+                  privacy policy
+                </Link>
+                .
+              </p>
+              <p>
                 If the optional SynapseHub workspace is enabled on this
                 domain, sign-in tokens are kept in browser storage by the
                 authentication provider rather than in cookies, and are used

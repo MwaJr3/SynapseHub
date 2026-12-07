@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { LegalPage, LEGAL_UPDATED } from '@/components/layout/LegalPage';
 import { LocalDataReset } from '@/components/legal/LocalDataReset';
-import { contactConfig, links } from '@/config/site';
+import { contactConfig, links, workspaceConfigured } from '@/config/site';
 
 /**
  * Privacy policy for the portfolio. Every claim mirrors how the site actually
@@ -87,8 +87,52 @@ export default function PrivacyPolicyPage() {
           ),
         },
         {
+          id: 'external-requests',
+          title: '3. Search queries that leave your browser',
+          body: (
+            <>
+              <p>
+                Browsing this site stays local. Some prototypes, however, are
+                demos of real public web APIs, and when you submit a search in
+                one of them your query is sent to the named service:
+              </p>
+              <ul>
+                <li>
+                  <strong>GitHub public API</strong> (api.github.com) — the
+                  GitHub user-search prototype sends the username you type.
+                </li>
+                <li>
+                  <strong>Dictionary API</strong> (api.dictionaryapi.dev) — the
+                  dictionary prototype sends the word you look up.
+                </li>
+                <li>
+                  <strong>TheMealDB</strong> (themealdb.com) — the recipe-search
+                  prototype sends your search term.
+                </li>
+                <li>
+                  <strong>Open Library</strong> (openlibrary.org) — the
+                  book-search prototypes send your book query.
+                </li>
+                <li>
+                  <strong>Frankfurter</strong> (api.frankfurter.app) — the
+                  currency converter sends the amount and currencies you enter.
+                </li>
+              </ul>
+              <p>
+                These requests travel directly from your browser to the
+                service; they do not pass through a server of this site, and no
+                account or tracking identifier is attached. Only what you typed
+                is sent. Each service processes the query under its own
+                privacy policy and may be rate-limited or unavailable. This is
+                about network requests only — anything a prototype saves
+                afterwards stays in your browser, as described next.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'local-storage',
-          title: '3. What is stored in your browser',
+          title: '4. What is stored in your browser',
           body: (
             <>
               <p>
@@ -113,14 +157,15 @@ export default function PrivacyPolicyPage() {
               <p>
                 This data stays in your browser. It is not transmitted by this
                 site, and you can delete all of it at once with the control in
-                section 6.
+                section 7. The reset removes only keys this site owns —
+                anything else stored on this origin is left untouched.
               </p>
             </>
           ),
         },
         {
           id: 'use',
-          title: '4. How information is used',
+          title: '5. How information is used',
           body: (
             <ul>
               <li>
@@ -144,7 +189,7 @@ export default function PrivacyPolicyPage() {
         },
         {
           id: 'sharing',
-          title: '5. What is never done with your data',
+          title: '6. What is never done with your data',
           body: (
             <ul>
               <li>Personal data is never sold, rented or traded.</li>
@@ -164,7 +209,7 @@ export default function PrivacyPolicyPage() {
         },
         {
           id: 'your-choices',
-          title: '6. Your choices: unsubscribe, clear, delete',
+          title: '7. Your choices: unsubscribe, clear, delete',
           body: (
             <>
               <h3>Unsubscribe</h3>
@@ -192,8 +237,9 @@ export default function PrivacyPolicyPage() {
 
               <h3>Clear local data on this device</h3>
               <p>
-                One click removes every item this site has stored in your
-                browser (theme preference and prototype saves included):
+                One click removes the items this site has stored in your
+                browser (theme preference and prototype saves included). Keys
+                this site does not own on the same origin are left untouched:
               </p>
               <LocalDataReset />
 
@@ -201,7 +247,12 @@ export default function PrivacyPolicyPage() {
               <p>
                 If you emailed me or created a workspace account, you can ask
                 for that data to be deleted. Requests are fulfilled without
-                needing a reason:
+                needing a reason: your sign-in is removed from the
+                authentication provider, workspace data stored for your
+                account is deleted, messages you sent are deleted with it, and
+                nothing from the account is retained. Standard hosting logs
+                (section 2) sit outside this site&apos;s control and are
+                handled by the host under its own retention.
               </p>
               {links.mailto ? (
                 <p className="legal-actions">
@@ -212,10 +263,25 @@ export default function PrivacyPolicyPage() {
                     Request data deletion
                   </a>
                 </p>
+              ) : workspaceConfigured && links.github ? (
+                <p>
+                  No contact address is configured in this build, so deletion
+                  requests cannot be emailed — reach me through my{' '}
+                  <a href={links.github}>GitHub profile</a> and I will remove
+                  your sign-in and workspace data.
+                </p>
+              ) : workspaceConfigured ? (
+                <p>
+                  No contact address is configured in this build, so deletion
+                  requests cannot be received from this page. A workspace
+                  sign-in may still be active; clear local workspace data with
+                  the control above.
+                </p>
               ) : (
                 <p>
-                  No contact address is configured in this build, so there is
-                  no stored account or message data to request deletion of.
+                  No contact address and no workspace sign-in are configured in
+                  this build, so no account or message data is held outside
+                  this browser to delete.
                 </p>
               )}
             </>
@@ -223,7 +289,7 @@ export default function PrivacyPolicyPage() {
         },
         {
           id: 'children',
-          title: '7. Children’s privacy',
+          title: '8. Children’s privacy',
           body: (
             <p>
               This portfolio is a professional showcase and is not directed at
@@ -237,7 +303,7 @@ export default function PrivacyPolicyPage() {
         },
         {
           id: 'changes',
-          title: '8. Changes to this policy',
+          title: '9. Changes to this policy',
           body: (
             <p>
               If the way this site handles data changes, this page changes with
@@ -249,7 +315,7 @@ export default function PrivacyPolicyPage() {
         },
         {
           id: 'contact',
-          title: '9. Contact',
+          title: '10. Contact',
           body: (
             <p>
               Questions about privacy go through the{' '}
