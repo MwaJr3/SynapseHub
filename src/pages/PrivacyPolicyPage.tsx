@@ -160,6 +160,16 @@ export default function PrivacyPolicyPage() {
                 section 7. The reset removes only keys this site owns —
                 anything else stored on this origin is left untouched.
               </p>
+              {workspaceConfigured ? (
+                <p>
+                  One additional item lives in browser storage when the
+                  optional workspace sign-in is configured: the authentication
+                  provider&apos;s session (sign-in tokens) for your account.
+                  That is session state, not prototype data. It is transmitted
+                  only to the authentication provider when you use the
+                  signed-in workspace, and signing out removes it.
+                </p>
+              ) : null}
             </>
           ),
         },
@@ -183,6 +193,14 @@ export default function PrivacyPolicyPage() {
               <li>
                 To maintain an account you explicitly created, if the optional
                 workspace feature is enabled.
+              </li>
+              <li>
+                To hold content you <strong>explicitly</strong> send to the
+                configured workspace: a workspace snapshot you choose to Push,
+                PDFs you choose to upload, and the searchable text extracted
+                from those PDFs. Nothing is uploaded automatically — local
+                content leaves your browser only when you use Push or Upload
+                and review the result yourself.
               </li>
             </ul>
           ),
@@ -247,10 +265,29 @@ export default function PrivacyPolicyPage() {
               <p>
                 If you emailed me or created a workspace account, you can ask
                 for that data to be deleted. Requests are fulfilled without
-                needing a reason: your sign-in is removed from the
-                authentication provider, workspace data stored for your
-                account is deleted, messages you sent are deleted with it, and
-                nothing from the account is retained. Standard hosting logs
+                needing a reason, and this is exactly what gets removed:
+              </p>
+              <ul>
+                <li>
+                  Your sign-in is removed from the authentication provider.
+                  There is no self-serve delete button in the product — I
+                  action the request myself.
+                </li>
+                <li>
+                  Any documents you uploaded to the workspace are deleted,
+                  together with the searchable text extracted from them, and
+                  your workspace snapshot is cleared. You can also delete
+                  individual documents yourself at any time from the
+                  workspace&apos;s own delete control.
+                </li>
+                <li>
+                  Emails you sent me are deleted from my mailbox.
+                </li>
+              </ul>
+              <p>
+                Everything else — prototype saves, your local workspace, your
+                theme — never left your browser in the first place; the
+                control above removes it there. Standard hosting logs
                 (section 2) sit outside this site&apos;s control and are
                 handled by the host under its own retention.
               </p>
