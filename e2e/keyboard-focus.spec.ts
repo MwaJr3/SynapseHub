@@ -88,7 +88,13 @@ test.describe('scroll progress', () => {
   test('tracks reading position as the page scrolls', async ({ page }) => {
     await page.goto('/');
     const progress = page.locator('.motion-progress');
-    await expect(progress).toBeVisible();
+    await expect(progress).toHaveCount(1);
+    // At the top of the page the bar is scaled to zero (no width), so assert
+    // the stylesheet contract directly: it is not display:none like it is
+    // under reduced motion.
+    expect(await progress.evaluate((el) => getComputedStyle(el).display)).not.toBe(
+      'none',
+    );
 
     await page.evaluate(() =>
       window.scrollTo({ top: document.body.scrollHeight }),
