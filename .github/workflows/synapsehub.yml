@@ -80,6 +80,11 @@ jobs:
       - name: Resolve remaining compatible dependency advisories
         run: npm audit fix --ignore-scripts
         continue-on-error: true
+      # audit fix can leave the lockfile out of sync with package.json (it
+      # prunes entries npm ci then reports as "Missing: … from lock file"),
+      # so re-sync before the strict install below.
+      - name: Re-sync the lockfile after audit fix
+        run: npm install --package-lock-only --ignore-scripts
       - name: Install from the refreshed lockfile
         run: npm ci
       - run: npm run typecheck
