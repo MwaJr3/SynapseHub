@@ -26,6 +26,8 @@
     "ux:audit": "node tools/northstar/bin/northstar.mjs audit .",
     "ux:check": "node tools/northstar/bin/northstar.mjs check .",
     "ux:test": "node --test \"tools/northstar/test/*.test.mjs\"",
+    "ui-kit:sync": "node scripts/sync-ui-kit.mjs",
+    "ui-kit:test": "node --test scripts/sync-ui-kit.test.mjs",
     "ux": "node tools/northstar/bin/northstar.mjs audit .",
     "ux:check:all": "node tools/northstar/bin/northstar.mjs check . --min P3",
     "ux:fix": "node tools/northstar/bin/northstar.mjs fix .",
