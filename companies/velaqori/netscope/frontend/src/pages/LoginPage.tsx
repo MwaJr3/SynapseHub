@@ -2,6 +2,8 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { api } from "../lib/api"
 import { useAuth } from "../App"
+import { BorderBeam } from "../components/ui/border-beam"
+import { TextureButton } from "../components/ui/texture-button"
 
 export default function LoginPage() {
   const [mode, setMode] = useState<"login" | "register" | "reset">("login")
@@ -46,7 +48,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="card" style={{ maxWidth: "27rem", margin: "3rem auto" }}>
+    <div className="card" style={{ maxWidth: "27rem", margin: "3rem auto", position: "relative", overflow: "hidden" }}>
+      <BorderBeam size={150} duration={9} />
       <h1 style={{ marginTop: 0 }}>
         {mode === "login" ? "Sign in" : mode === "register" ? "Create analyst account" : "Reset password"}
       </h1>
@@ -66,9 +69,9 @@ export default function LoginPage() {
         )}
         {error && <p role="alert" style={{ color: "#9b2226", margin: 0 }}>{error}</p>}
         {flash && <p role="status" style={{ color: "#1b5e34", margin: 0 }}>{flash}</p>}
-        <button className="btn" disabled={busy}>
+        <TextureButton variant="primary" type="submit" disabled={busy}>
           {busy ? "Working…" : mode === "login" ? "Sign in" : mode === "register" ? "Register" : "Continue"}
-        </button>
+        </TextureButton>
       </form>
       <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.75rem" }}>
         <button className="btn secondary" style={{ flex: 1 }} onClick={() => setMode(mode === "login" ? "register" : "login")}>

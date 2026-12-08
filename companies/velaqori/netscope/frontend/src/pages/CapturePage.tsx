@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
 import { downloadText, toCsv } from "../lib/export"
 import { api, type CaptureDetail, type CaptureRow } from "../lib/api"
+import { TextureButton } from "../components/ui/texture-button"
 
 export default function CapturePage() {
   const { id } = useParams()
@@ -62,7 +63,7 @@ export default function CapturePage() {
             ...sources.map(([k, v]) => ({ section: "top_source", name: k, count: v })),
             ...destinations.map(([k, v]) => ({ section: "top_destination", name: k, count: v })),
           ], ["section", "name", "count"]))}>Export summary (CSV)</button>
-          <button className="btn" onClick={async () => {
+          <TextureButton variant="primary" onClick={async () => {
             const report = await api.report(rec!.id)
             const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" })
             const a = document.createElement("a")
@@ -70,7 +71,7 @@ export default function CapturePage() {
             a.download = `netscope-report-${rec!.id}.json`
             a.click()
             setFlash("Pseudonymised report exported (stable pseudonyms; payloads never included).")
-          }}>Export report (pseudonymised)</button>
+          }}>Export report (pseudonymised)</TextureButton>
         </div>
         {flash && <p role="status" style={{ color: "#1b5e34", margin: 0 }}>{flash}</p>}
       </div>
