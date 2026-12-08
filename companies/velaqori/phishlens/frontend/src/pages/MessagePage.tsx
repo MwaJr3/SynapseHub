@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
 import { SEVERITY_MEANING } from "../lib/severity"
 import { api, type MessageDetail } from "../lib/api"
+import { TextureButton } from "../components/ui/texture-button"
 
 const DISPOSITIONS = ["unreviewed", "phishing", "suspicious", "legitimate", "false-positive"]
 
@@ -55,7 +56,7 @@ export default function MessagePage() {
             await api.addNote(rec!.id, note); setNote(""); setFlash("Note saved.")
           }}>Save note</button>
           <span id="message-phishlens-1-hint" className="hint">Fill in the field above to enable this.</span>
-          <button className="btn" onClick={exportReport}>Export report</button>
+          <TextureButton variant="primary" onClick={exportReport}>Export report</TextureButton>
         </div>
         {flash && <p role="status" style={{ color: "#1b5e34", margin: 0 }}>{flash}</p>}
       </div>
