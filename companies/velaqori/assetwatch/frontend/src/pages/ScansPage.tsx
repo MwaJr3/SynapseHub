@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { api, type DiffResult, type ScanRun } from "../lib/api"
+import { TextureButton } from "../components/ui/texture-button"
 
 export default function ScansPage() {
   const [runs, setRuns] = useState<ScanRun[]>([])
@@ -23,12 +24,12 @@ export default function ScansPage() {
         <h2 style={{ margin: 0 }}>Run scan (simulated demo adapter)</h2>
         <div style={{ display: "flex", gap: "0.75rem" }}>
           <input aria-label="Allowlisted target" className="input" placeholder="allowlisted target" value={target} onChange={(e) => setTarget(e.target.value)} />
-          <button aria-describedby="scans-assetwatch-1-hint" className="btn" disabled={!target.trim()} onClick={async () => {
+          <TextureButton variant="primary" aria-describedby="scans-assetwatch-1-hint" disabled={!target.trim()} onClick={async () => {
             try {
               const r = await api.runScan([target], "simulated")
               if (r.error) setError(r.error); else { setTarget(""); load() }
             } catch (e) { setError(String(e)) }
-          }}>Scan</button>
+          }}>Scan</TextureButton>
           <span id="scans-assetwatch-1-hint" className="hint">Fill in the field above to enable this.</span>
         </div>
         {error && <p role="alert" style={{ color: "#9b2226", margin: 0 }}>{error}</p>}

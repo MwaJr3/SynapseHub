@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { api, type Asset } from "../lib/api"
 import { downloadText, toCsv } from "../lib/export"
+import { TextureButton } from "../components/ui/texture-button"
 
 export default function AssetsPage() {
   const [assets, setAssets] = useState<Asset[]>([])
@@ -31,10 +32,10 @@ export default function AssetsPage() {
           <select aria-label="Asset importance" className="input" style={{ maxWidth: "10rem" }} value={importance} onChange={(e) => setImportance(e.target.value)}>
             <option>low</option><option>medium</option><option>high</option><option>critical</option>
           </select>
-          <button aria-describedby="assets-assetwatch-1-hint" className="btn" disabled={!hostname.trim()} onClick={async () => {
+          <TextureButton variant="primary" aria-describedby="assets-assetwatch-1-hint" disabled={!hostname.trim()} onClick={async () => {
             try { await api.createAsset({ hostname, importance, owner_name: ownerName }); setHostname(""); setFlash("Asset created."); load() }
             catch (e) { setError(String(e)) }
-          }}>Add asset</button>
+          }}>Add asset</TextureButton>
           <span id="assets-assetwatch-1-hint" className="hint">Fill in the field above to enable this.</span>
         </div>
       </div>
