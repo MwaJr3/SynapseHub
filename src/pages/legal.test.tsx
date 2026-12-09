@@ -201,12 +201,43 @@ describe('data deletion', () => {
       expect(
         screen.queryByText(/messages you sent are deleted with it/i),
       ).toBeNull();
+      expectDataFlowDisclosures();
     } finally {
       vi.unstubAllEnvs();
       vi.resetModules();
     }
   });
 });
+
+/**
+ * Disclosures that must hold in EVERY build (configured or not): they
+ * describe what the product does, not what this build has enabled.
+ * Covers the four follow-up audit findings: the local-vs-workspace split,
+ * the scoped no-training statement, Supabase as storage/search processor,
+ * and the evidence metadata sent to inference providers.
+ */
+function expectDataFlowDisclosures() {
+  // 1. Local prototype data is separated from the pushable workspace cache.
+  expect(screen.getByText(/never leave your browser/i)).toBeInTheDocument();
+  expect(screen.getByText(/local cache/i)).toBeInTheDocument();
+  // 2. The no-training statement is scoped to systems under the operator's
+  //    control; external inference providers keep their own terms.
+  expect(
+    screen.getByText(/do not control how an\s+external\s+provider processes its inputs/i),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/used to train AI models/i)).toBeNull();
+  // 3. Supabase is named as sign-in, workspace storage and the
+  //    evidence-search processor.
+  expect(
+    screen.getByText(/authentication and database hosting/i),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/database function\s+on Supabase/i),
+  ).toBeInTheDocument();
+  // 4. The evidence payload sent to inference includes document metadata.
+  expect(screen.getByText(/PDF.s filename/i)).toBeInTheDocument();
+  expect(screen.getByText(/search rank/i)).toBeInTheDocument();
+}
 
 describe('policy wording matches the actual data flows', () => {
   it('unconfigured builds claim no remote session, workspace or message records', async () => {
@@ -230,6 +261,7 @@ describe('policy wording matches the actual data flows', () => {
     expect(
       screen.getByText(/leaves your browser only when you use Push or Upload/i),
     ).toBeInTheDocument();
+    expectDataFlowDisclosures();
     // The /api/ask flow (question + source IDs → evidence retrieval) and the
     // consent-gated inference step must be disclosed, and the old blanket
     // "no AI processing" claim must be gone.

@@ -71,10 +71,11 @@ export default function PrivacyPolicyPage() {
                 </li>
                 <li>
                   <strong>An optional workspace feature</strong> may allow you
-                  to create an account. When that feature is configured, it uses
-                  an authentication provider to store your sign-in details;
-                  when it is not configured, no account system is active at
-                  all.
+                  to create an account. When that feature is configured, it
+                  uses Supabase — authentication and database hosting — to
+                  store your sign-in details and, if you push or upload, your
+                  workspace content; when it is not configured, no account
+                  system is active at all.
                 </li>
               </ul>
               <p>
@@ -155,13 +156,15 @@ export default function PrivacyPolicyPage() {
                 </li>
               </ul>
               <p>
-                This data stays in your browser: it is not transmitted by this
-                site, and nothing is uploaded automatically. The one way
-                workspace content reaches the server is when you explicitly
-                Push or Upload it (section 5). You can delete all of it at
-                once with the control in section 7 — the reset removes only
-                keys this site owns, and anything else stored on this origin
-                is left untouched.
+                The first three items — theme, prototype saves and your
+                personal operating system — never leave your browser: this
+                site does not transmit them and nothing is uploaded
+                automatically. Workspace state is different: the copy in your
+                browser is a local cache, and it reaches the server only when
+                you explicitly Push or Upload it (section 5). You can delete
+                all of it at once with the control in section 7 — the reset
+                removes only keys this site owns, and anything else stored on
+                this origin is left untouched.
               </p>
               {workspaceConfigured ? (
                 <p>
@@ -203,21 +206,28 @@ export default function PrivacyPolicyPage() {
               </li>
               <li>
                 To hold content you <strong>explicitly</strong> send to the
-                configured workspace: a workspace snapshot you choose to Push,
-                PDFs you choose to upload, and the searchable text extracted
-                from those PDFs. Nothing is uploaded automatically — local
-                content leaves your browser only when you use Push or Upload
-                and review the result yourself.
+                configured workspace: a workspace snapshot you choose to Push
+                and PDFs you choose to upload are stored in the workspace
+                database (Supabase, the same service that provides sign-in),
+                together with the searchable text extracted from those PDFs.
+                Nothing is uploaded automatically — local content leaves your
+                browser only when you use Push or Upload and review the
+                result yourself.
               </li>
               <li>
                 To answer a research question you ask in the workspace: the
                 question text and the document IDs you select are sent to the
-                workspace API for evidence retrieval — a search over the
-                documents you chose, not an AI answer. If you additionally
-                tick the consent box and choose Generate cited answer, the
-                question and the retrieved passages are sent to the configured
-                inference service (a local or hosted model); the server
-                refuses that step without your explicit consent.
+                workspace API, which runs the search as a database function
+                on Supabase — a search over the documents you chose, not an
+                AI answer. If you additionally tick the consent box and
+                choose Generate cited answer, the question and the retrieved
+                passages are sent to the configured inference service (a
+                local or hosted model); the server refuses that step without
+                your explicit consent. Those passages travel with their
+                document title (usually the PDF&apos;s filename), page
+                number, internal document ID and search rank — a filename can
+                itself contain identifying information, which is one reason
+                the step is consent-gated.
               </li>
             </ul>
           ),
@@ -235,7 +245,16 @@ export default function PrivacyPolicyPage() {
                 Prototype data stored in your browser is never uploaded — the
                 prototypes are deliberately local-only.
               </li>
-              <li>Nothing you do here is used to train AI models.</li>
+              <li>
+                I do not use anything you do here to train models, and I do
+                not submit your content to anyone&apos;s training pipeline.
+                When generation is enabled, your question and retrieved
+                passages are processed by the configured inference provider —
+                a model operated locally with this site, or a hosted service
+                chosen when the feature was set up — under that
+                provider&apos;s own terms; I do not control how an external
+                provider processes its inputs.
+              </li>
               <li>
                 Evidence search never invokes a model. Only the separate,
                 consent-gated Generate cited answer step sends anything to an
@@ -295,11 +314,12 @@ export default function PrivacyPolicyPage() {
                   action the request myself.
                 </li>
                 <li>
-                  Any documents you uploaded to the workspace are deleted,
-                  together with the searchable text extracted from them, and
-                  your workspace snapshot is cleared. You can also delete
-                  individual documents yourself at any time from the
-                  workspace&apos;s own delete control.
+                  Any documents you uploaded to the workspace are deleted
+                  from the workspace database (Supabase), together with the
+                  searchable text extracted from them, and your workspace
+                  snapshot is cleared. You can also delete individual
+                  documents yourself at any time from the workspace&apos;s
+                  own delete control.
                 </li>
                 <li>
                   Emails you sent me are deleted from my mailbox.
