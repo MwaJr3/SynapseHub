@@ -234,9 +234,34 @@ function expectDataFlowDisclosures() {
   expect(
     screen.getByText(/database function\s+on Supabase/i),
   ).toBeInTheDocument();
-  // 4. The evidence payload sent to inference includes document metadata.
+  // 4. The evidence payload sent to inference includes document metadata:
+  //    title, page, document ID, the row's own chunk ID, and rank.
   expect(screen.getByText(/PDF.s filename/i)).toBeInTheDocument();
+  expect(screen.getByText(/page number/i)).toBeInTheDocument();
+  expect(screen.getByText(/document.s internal ID/i)).toBeInTheDocument();
+  expect(screen.getByText(/evidence\s+\(chunk\) ID/i)).toBeInTheDocument();
   expect(screen.getByText(/search rank/i)).toBeInTheDocument();
+  // 5. The workspace API receives and extracts the PDF before storage.
+  expect(
+    screen.getByText(/extracts its text for search/i),
+  ).toBeInTheDocument();
+  // 6. Both inference paths are named and distinguished: the
+  //    operator-configured Ollama endpoint and Ollama Cloud.
+  expect(
+    screen.getAllByText(/Ollama Cloud/i).length,
+  ).toBeGreaterThanOrEqual(2);
+  expect(
+    screen.getByText(/endpoint configured by the site\s+operator/i),
+  ).toBeInTheDocument();
+  // 7. The Push/Upload sentence is scoped to snapshots and PDFs, with the
+  //    research-question transmission identified separately; the old broad
+  //    wording must be gone.
+  expect(
+    screen.getByText(/snapshots and PDFs leave your browser only when you use Push or Upload/i),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText(/local content leaves your browser only when you use Push or Upload/i),
+  ).toBeNull();
 }
 
 describe('policy wording matches the actual data flows', () => {
@@ -255,11 +280,6 @@ describe('policy wording matches the actual data flows', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(/never left your browser in the first place/i),
-    ).toBeInTheDocument();
-    // Explicit-push disclosure for remote workspace content is present even
-    // when unconfigured — it describes what the feature would do.
-    expect(
-      screen.getByText(/leaves your browser only when you use Push or Upload/i),
     ).toBeInTheDocument();
     expectDataFlowDisclosures();
     // The /api/ask flow (question + source IDs → evidence retrieval) and the

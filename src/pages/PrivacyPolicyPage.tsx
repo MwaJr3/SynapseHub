@@ -206,13 +206,16 @@ export default function PrivacyPolicyPage() {
               </li>
               <li>
                 To hold content you <strong>explicitly</strong> send to the
-                configured workspace: a workspace snapshot you choose to Push
-                and PDFs you choose to upload are stored in the workspace
-                database (Supabase, the same service that provides sign-in),
-                together with the searchable text extracted from those PDFs.
-                Nothing is uploaded automatically — local content leaves your
-                browser only when you use Push or Upload and review the
-                result yourself.
+                configured workspace: the workspace API receives the PDF you
+                choose to upload, extracts its text for search, and stores
+                the PDF together with those extracted chunks in the
+                workspace database (Supabase, the same service that provides
+                sign-in); a workspace snapshot you choose to Push is stored
+                there as well. Nothing is uploaded automatically — snapshots
+                and PDFs leave your browser only when you use Push or Upload
+                and review the result yourself; sending a research question
+                is a separate transmission, made only when you ask it (next
+                bullet).
               </li>
               <li>
                 To answer a research question you ask in the workspace: the
@@ -221,13 +224,14 @@ export default function PrivacyPolicyPage() {
                 on Supabase — a search over the documents you chose, not an
                 AI answer. If you additionally tick the consent box and
                 choose Generate cited answer, the question and the retrieved
-                passages are sent to the configured inference service (a
-                local or hosted model); the server refuses that step without
-                your explicit consent. Those passages travel with their
-                document title (usually the PDF&apos;s filename), page
-                number, internal document ID and search rank — a filename can
-                itself contain identifying information, which is one reason
-                the step is consent-gated.
+                passages are sent to the configured inference service (an
+                operator-configured Ollama endpoint or Ollama Cloud); the
+                server refuses that step without your explicit consent. Those
+                passages travel with their document title (usually the
+                PDF&apos;s filename), page number, the document&apos;s
+                internal ID, that row&apos;s own evidence (chunk) ID, and
+                search rank — a filename can itself contain identifying
+                information, which is one reason the step is consent-gated.
               </li>
             </ul>
           ),
@@ -249,11 +253,13 @@ export default function PrivacyPolicyPage() {
                 I do not use anything you do here to train models, and I do
                 not submit your content to anyone&apos;s training pipeline.
                 When generation is enabled, your question and retrieved
-                passages are processed by the configured inference provider —
-                a model operated locally with this site, or a hosted service
-                chosen when the feature was set up — under that
-                provider&apos;s own terms; I do not control how an external
-                provider processes its inputs.
+                passages are processed by one of two inference paths: a
+                model at an Ollama endpoint configured by the site
+                operator, or Ollama Cloud (ollama.com) — the hosted service
+                this feature is set up to use. Both run under that
+                provider&apos;s own terms (for Ollama Cloud, Ollama&apos;s
+                terms of service); I do not control how an external provider
+                processes its inputs.
               </li>
               <li>
                 Evidence search never invokes a model. Only the separate,
