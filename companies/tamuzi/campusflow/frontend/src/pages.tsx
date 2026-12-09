@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type User } from './api';
 import { attendanceTone, formatDate, letterTone, transcriptToCsv } from './utils';
-import { BlurFade, NumberTicker } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { NumberTicker } from './components/ui/number-ticker';
+import { TextureButton } from './components/ui/texture-button';
 import { Badge, Card, ConfirmButton, EmptyState, ErrorBanner, Field, Loading, StatCard } from './ui';
 
 function useAsync<T>(loader: () => Promise<T>, deps: unknown[]): [T | null, string, () => void] {
@@ -48,9 +50,9 @@ export function OverviewPage({ user }: { user: User }) {
       <DemoBanner demo={overview.demo_data} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <BlurFade><StatCard label="Students" value={<NumberTicker value={overview.students} />} /></BlurFade>
-        <BlurFade delayMs={80}><StatCard label="Sections" value={<NumberTicker value={overview.sections} />} /></BlurFade>
-        <BlurFade delayMs={160}><StatCard label="Active enrollments" value={<NumberTicker value={overview.enrollments} />} /></BlurFade>
-        <BlurFade delayMs={240}><StatCard label="Grades recorded" value={<NumberTicker value={overview.grades} />} /></BlurFade>
+        <BlurFade delay={0.08}><StatCard label="Sections" value={<NumberTicker value={overview.sections} />} /></BlurFade>
+        <BlurFade delay={0.16}><StatCard label="Active enrollments" value={<NumberTicker value={overview.enrollments} />} /></BlurFade>
+        <BlurFade delay={0.24}><StatCard label="Grades recorded" value={<NumberTicker value={overview.grades} />} /></BlurFade>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <StatCard label="Courses" value={overview.courses} />
@@ -119,7 +121,7 @@ export function StudentsPage({ user }: { user: User }) {
                 <option value="transferred">transferred</option>
               </select>
             </Field>
-            <button className="btn-primary md:col-span-3 justify-center">Add student</button>
+            <TextureButton variant="primary" type="submit" className="md:col-span-3">Add student</TextureButton>
           </form>
         </Card>
       ) : null}
@@ -210,7 +212,7 @@ export function CoursesPage({ user }: { user: User }) {
             <Field label="Description">
               <input className="input" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
             </Field>
-            <button className="btn-primary md:col-span-4 justify-center">Add course</button>
+            <TextureButton variant="primary" type="submit" className="md:col-span-4">Add course</TextureButton>
           </form>
         </Card>
       ) : null}
@@ -396,7 +398,7 @@ function EnrollmentPanel({ enrollmentId, canWrite }: { enrollmentId: number; can
                 <option value="final">final</option>
                 <option value="draft">draft</option>
               </select>
-              <button className="btn-primary">Save grade</button>
+              <TextureButton variant="primary" type="submit">Save grade</TextureButton>
             </form>
           ) : null}
         </div>
@@ -432,7 +434,7 @@ function EnrollmentPanel({ enrollmentId, canWrite }: { enrollmentId: number; can
                 <option value="late">late</option>
                 <option value="excused">excused</option>
               </select>
-              <button className="btn-primary">Record</button>
+              <TextureButton variant="primary" type="submit">Record</TextureButton>
             </form>
           ) : null}
         </div>
