@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type User } from './api';
 import { NO_FAKE_VIDEO, chatToText, localTime, sessionTone } from './utils';
-import { BlurFade } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { TextureButton } from './components/ui/texture-button';
 import { Badge, Card, EmptyState, ErrorBanner, Loading, StatCard } from './ui';
 
 function useAsync<T>(loader: () => Promise<T>, deps: unknown[]): [T | null, string, () => void] {
@@ -70,7 +71,7 @@ export function SchedulePage({ user }: { user: User }) {
             <input className="input" aria-label="New class name" placeholder="New class name" value={className} onChange={(e) => setClassName(e.target.value)} />
             <input className="input" aria-label="Session title" placeholder="Session title" value={sessionTitle} onChange={(e) => setSessionTitle(e.target.value)} />
             <input className="input" type="datetime-local" aria-label="Session start date and time" value={sessionStart} onChange={(e) => setSessionStart(e.target.value)} />
-            <button className="btn-primary">Create</button>
+            <TextureButton variant="primary" type="submit">Create</TextureButton>
           </form>
           <p className="mt-2 text-xs text-slate-400">Times are stored in UTC and displayed in your local timezone. Overlapping sessions are rejected as conflicts.</p>
         </Card>
@@ -189,7 +190,7 @@ export function RoomPage({ user }: { user: User }) {
               reload();
             }}>
               <input className="input flex-1" aria-label="Message or question" placeholder="Message or question…" value={text} onChange={(e) => setText(e.target.value)} />
-              <button className="btn-primary">Send</button>
+              <TextureButton variant="primary" type="submit">Send</TextureButton>
             </form>
             <button className="btn-ghost mt-2" onClick={async () => {
               const q = window.prompt('Your question:');
