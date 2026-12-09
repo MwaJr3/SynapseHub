@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, type User } from './api';
 import { LICENSE_CAUTION, attributionCsv, licenseTone, readQueryParam, reuseLabel, translationStatusTone, writeQueryParam } from './utils';
-import { BlurFade } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { TextureButton } from './components/ui/texture-button';
 import { Badge, Card, EmptyState, ErrorBanner, Field, Loading } from './ui';
 
 function useAsync<T>(loader: () => Promise<T>, deps: unknown[]): [T | null, string, () => void] {
@@ -89,7 +90,7 @@ export function LibraryPage({ user }: { user: User }) {
                   {detail.body || '(no body stored — link-only entry)'}
                   {(user.role === 'reviewer' || user.role === 'admin') ? (
                     <div className="mt-2 flex gap-2">
-                      <button className="btn-primary" onClick={async () => { await api.review(detail.id, 'approved'); reload(); }}>Approve</button>
+                      <TextureButton variant="primary" onClick={async () => { await api.review(detail.id, 'approved'); reload(); }}>Approve</TextureButton>
                       <button className="btn-ghost" onClick={async () => { await api.review(detail.id, 'takedown'); reload(); }}>Takedown</button>
                     </div>
                   ) : null}
@@ -168,7 +169,7 @@ export function StudioPage({ user: _user }: { user: User }) {
           </Field>
           <Field label="Source URL (optional)"><input className="input" value={sourceUrl} onChange={(e) => setSourceUrl(e.target.value)} /></Field>
           <Field label="Description"><textarea className="input h-20 md:col-span-2" value={description} onChange={(e) => setDescription(e.target.value)} /></Field>
-          <button className="btn-primary md:col-span-2 justify-center">Submit entry (rights confirmation required)</button>
+          <TextureButton variant="primary" type="submit" className="md:col-span-2">Submit entry (rights confirmation required)</TextureButton>
         </form>
         {hasDraft ? <p role="status" className="mt-2 text-xs text-slate-400">Draft saved on this device until you submit.</p> : null}
         <p className="mt-2 text-xs text-slate-400">{LICENSE_CAUTION}</p>
