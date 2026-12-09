@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type CalcResult, type User } from './api';
 import { formatValue } from './utils';
-import { BlurFade } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { DirectionAwareTabs } from './components/ui/direction-aware-tabs';
 import { downloadText, toCsv } from './export';
 import { Card, ConfirmButton, EmptyState, ErrorBanner, Field, Loading } from './ui';
 
@@ -15,6 +16,8 @@ const TOOLS: { id: ToolId; label: string }[] = [
   { id: 'two-mesh', label: 'Two-mesh solver' },
   { id: 'convert', label: 'Unit conversion' },
 ];
+
+const TOOL_TABS = TOOLS.map((t, id) => ({ id, label: t.label, content: null }));
 
 function NumField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
@@ -77,23 +80,15 @@ export function CalculatorPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Calculators</h1>
-      <div className="flex flex-wrap gap-1">
-        {TOOLS.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => {
-              setTool(t.id);
-              setResult(null);
-              setError('');
-            }}
-            className={`rounded-lg px-3 py-2 text-sm ${
-              tool === t.id ? 'bg-amber-950 text-amber-200' : 'text-slate-300 hover:bg-slate-800'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <DirectionAwareTabs
+        tabs={TOOL_TABS}
+        defaultTab={Math.max(0, TOOLS.findIndex((t) => t.id === tool))}
+        onChange={(idx) => {
+          setTool(TOOLS[idx]!.id);
+          setResult(null);
+          setError('');
+        }}
+      />
       {error ? <ErrorBanner message={error} /> : null}
       <Card title={TOOLS.find((t) => t.id === tool)?.label ?? ''}>
         <form
@@ -322,7 +317,7 @@ export function SettingsPage({ user }: { user: User }) {
         </p>
       </Card>
       </BlurFade>
-      <BlurFade delayMs={80}>
+      <BlurFade delay={0.08}>
       <Card title="How results are presented">
         <ul className="list-inside list-disc space-y-1 text-sm text-slate-300">
           <li>Every calculation shows its working steps and formulas.</li>
