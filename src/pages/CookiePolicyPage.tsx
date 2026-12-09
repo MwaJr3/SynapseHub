@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { LegalPage } from '@/components/layout/LegalPage';
+import { workspaceConfigured } from '@/config/site';
 
 /**
  * Cookie policy. The honest headline: this site sets no advertising or
@@ -65,7 +66,8 @@ export default function CookiePolicyPage() {
             <>
               <p>
                 Instead of cookies, the site keeps a small amount of data in
-                your browser’s localStorage. It never leaves your device:
+                your browser’s localStorage. Prototype saves and preferences
+                never leave your device:
               </p>
               <ul>
                 <li>
@@ -93,6 +95,19 @@ export default function CookiePolicyPage() {
                 <Link to="/privacy#your-choices">privacy choices</Link> page
                 with the “clear local data” control.
               </p>
+              {workspaceConfigured ? (
+                <p>
+                  One exception to “never leaves your device”: when the
+                  optional workspace sign-in is configured, the authentication
+                  provider keeps its session tokens in browser storage too.
+                  Those tokens are not prototype data — they are sent only to
+                  the authentication provider when you use the signed-in
+                  workspace, and signing out removes them. Workspace content
+                  itself reaches the server only when you explicitly Push or
+                  Upload it, as described in the{' '}
+                  <Link to="/privacy#use">privacy policy</Link>.
+                </p>
+              ) : null}
             </>
           ),
         },
@@ -106,6 +121,18 @@ export default function CookiePolicyPage() {
                 site — means that site may set its own cookies under its own
                 policy. This portfolio has no visibility into or control over
                 those.
+              </p>
+              <p>
+                A few prototypes also query public search APIs when you submit
+                a search — GitHub, Dictionary API, TheMealDB, Open Library and
+                Frankfurter — sending only what you typed, directly from your
+                browser. Those requests set no cookies from this site; the
+                named services process them under their own policies. The full
+                list lives in the{' '}
+                <Link to="/privacy#external-requests">
+                  privacy policy
+                </Link>
+                .
               </p>
               <p>
                 If the optional SynapseHub workspace is enabled on this

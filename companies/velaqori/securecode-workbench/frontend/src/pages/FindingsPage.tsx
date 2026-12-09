@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
-import { BlurFade } from "../decor"
+import { BlurFade } from "../components/ui/blur-fade"
 import { downloadText, toCsv } from "../lib/export"
 import { api, type Finding } from "../lib/api"
 

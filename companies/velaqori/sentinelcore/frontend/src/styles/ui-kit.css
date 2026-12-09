@@ -18,3 +18,12 @@
     to { transform: translateY(calc(-100% - var(--gap))); }
   }
 }
+
+/* Reduced motion: the marquees loop infinitely, so stop them outright.
+   The content stays visible and readable — nothing meaning-bearing is lost. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-vertical {
+    animation: none;
+  }
+}

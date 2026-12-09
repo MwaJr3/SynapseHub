@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { BlurFade } from "../decor"
+import { BlurFade } from "../components/ui/blur-fade"
+import { TextureButton } from "../components/ui/texture-button"
 import { downloadText, toCsv } from "../lib/export"
 import { api, type CaptureRow } from "../lib/api"
 
@@ -37,14 +38,14 @@ export default function CapturesPage() {
         <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
           <input className="input" type="file" accept=".pcap" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
           <input aria-label="Label (optional)" className="input" placeholder="label (optional)" value={label} onChange={(e) => setLabel(e.target.value)} style={{ maxWidth: "14rem" }} />
-          <button aria-describedby="captures-netscope-1-hint" className="btn" disabled={!file || busy} onClick={async () => {
+          <TextureButton variant="primary" aria-describedby="captures-netscope-1-hint" disabled={!file || busy} onClick={async () => {
             setBusy(true); setError("")
             try {
               const r = await api.upload(file!, label)
               setFlash(r.status === "processing" ? r.note : "Analyzed.")
               load()
             } catch (e) { setError(String(e)) } finally { setBusy(false); setFile(null) }
-          }}>{busy ? "Uploading…" : "Upload & analyze"}</button>
+          }}>{busy ? "Uploading…" : "Upload & analyze"}</TextureButton>
           <span id="captures-netscope-1-hint" className="hint">Fill in the field above to enable this.</span>
         </div>
         {error && <p role="alert" style={{ color: "#9b2226", margin: 0 }}>{error}</p>}

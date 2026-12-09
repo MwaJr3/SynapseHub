@@ -73,8 +73,12 @@ jobs:
       - name: Regenerate the mobile lockfile with patched websocket overrides
         run: npm install --package-lock-only --ignore-scripts
       - run: npm ci
-      - name: Resolve remaining compatible dependency advisories
-        run: npm audit fix --ignore-scripts
+      # No `npm audit fix` here on purpose: on this Expo/React Native tree it
+      # mutates the lockfile in ways that nest a second react-native copy,
+      # which Metro then fails to parse during `expo export` (verified). The
+      # remaining advisories are low/moderate and need an Expo SDK upgrade;
+      # the hard gate is the `npm audit --audit-level=high` step below
+      # (currently 0 high/critical).
       - name: Install from the refreshed lockfile
         run: npm ci
       - run: npm run typecheck
