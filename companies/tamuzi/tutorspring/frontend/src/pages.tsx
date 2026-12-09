@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type User } from './api';
 import { AI_DISCLAIMER, conversationToText, modeTone } from './utils';
-import { BlurFade } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { TextureButton } from './components/ui/texture-button';
 import { Badge, Card, ConfirmButton, EmptyState, ErrorBanner, Field, Loading } from './ui';
 
 
@@ -58,9 +59,9 @@ function FlagButton({ messageId }: { messageId: number }) {
         value={reason}
         onChange={(event) => setReason(event.target.value)}
       />
-      <button className="btn-primary" disabled={busy || !reason.trim()} aria-describedby={`${inputId}-hint`}>
+      <TextureButton variant="primary" type="submit" disabled={busy || !reason.trim()} aria-describedby={`${inputId}-hint`}>
         {busy ? 'Sending…' : 'Send flag'}
-      </button>
+      </TextureButton>
       <button type="button" className="btn-ghost" onClick={() => { setOpen(false); setReason(''); }}>
         Cancel
       </button>
@@ -142,14 +143,15 @@ export function ChatPage({ user: _user }: { user: User }) {
             <Field label="Your question">
               <textarea className="input h-24" value={question} onChange={(e) => setQuestion(e.target.value)} />
             </Field>
-            <button
-              className="btn-primary w-full justify-center"
+            <TextureButton
+              variant="primary"
+              className="w-full"
               disabled={!question.trim()}
               aria-describedby="ask-hint"
               onClick={() => void send()}
             >
               Send
-            </button>
+            </TextureButton>
             <p id="ask-hint" className="text-xs text-slate-400">
               Type a question to enable Send.{question ? ' Your draft is kept on this device until you send it.' : ''}
             </p>
@@ -232,7 +234,7 @@ export function SourcesPage({ user }: { user: User }) {
             <Field label="Title"><input className="input" required value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
             <Field label="Topic"><input className="input" required value={topic} onChange={(e) => setTopic(e.target.value)} /></Field>
             <Field label="Body"><textarea className="input h-20" required value={body} onChange={(e) => setBody(e.target.value)} /></Field>
-            <button className="btn-primary md:col-span-3 justify-center">Add source</button>
+            <TextureButton variant="primary" type="submit" className="md:col-span-3">Add source</TextureButton>
           </form>
         </Card>
       ) : null}
