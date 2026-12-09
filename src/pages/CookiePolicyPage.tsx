@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { LegalPage } from '@/components/layout/LegalPage';
+import { workspaceConfigured } from '@/config/site';
 
 /**
  * Cookie policy. The honest headline: this site sets no advertising or
@@ -65,7 +66,8 @@ export default function CookiePolicyPage() {
             <>
               <p>
                 Instead of cookies, the site keeps a small amount of data in
-                your browser’s localStorage. It never leaves your device:
+                your browser’s localStorage. Prototype saves and preferences
+                never leave your device:
               </p>
               <ul>
                 <li>
@@ -93,6 +95,19 @@ export default function CookiePolicyPage() {
                 <Link to="/privacy#your-choices">privacy choices</Link> page
                 with the “clear local data” control.
               </p>
+              {workspaceConfigured ? (
+                <p>
+                  One exception to “never leaves your device”: when the
+                  optional workspace sign-in is configured, the authentication
+                  provider keeps its session tokens in browser storage too.
+                  Those tokens are not prototype data — they are sent only to
+                  the authentication provider when you use the signed-in
+                  workspace, and signing out removes them. Workspace content
+                  itself reaches the server only when you explicitly Push or
+                  Upload it, as described in the{' '}
+                  <Link to="/privacy#use">privacy policy</Link>.
+                </p>
+              ) : null}
             </>
           ),
         },
