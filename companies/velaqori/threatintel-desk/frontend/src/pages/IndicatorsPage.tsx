@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
-import { BlurFade } from "../decor"
+import { BlurFade } from "../components/ui/blur-fade"
+import { TextureButton } from "../components/ui/texture-button"
 import { downloadText, toCsv } from "../lib/export"
 import { api, type IndicatorRow } from "../lib/api"
 
@@ -100,14 +101,14 @@ export default function IndicatorsPage() {
             <button className="btn secondary" onClick={async () => {
               await api.patch(open.id, open.triage, caseRef, notes); setFlash("Saved.")
             }}>Save</button>
-            <button className="btn" onClick={async () => {
+            <TextureButton variant="primary" onClick={async () => {
               const report = await api.report(open.id)
               const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" })
               const a = document.createElement("a")
               a.href = URL.createObjectURL(blob)
               a.download = `tid-report-${open.id}.json`
               a.click()
-            }}>Export report</button>
+            }}>Export report</TextureButton>
             <button className="btn secondary" onClick={() => setOpen(null)}>Close</button>
           </div>
         </div>

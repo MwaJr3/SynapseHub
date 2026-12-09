@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { BlurFade } from "../decor"
+import { BlurFade } from "../components/ui/blur-fade"
+import { TextureButton } from "../components/ui/texture-button"
 import { api } from "../lib/api"
 
 export default function AnalyzePage() {
@@ -34,7 +35,7 @@ export default function AnalyzePage() {
         <input aria-label="Label for this analysis (optional)" className="input" placeholder="label for this analysis (optional)" value={subject} onChange={(e) => setSubject(e.target.value)} />
         <textarea aria-label="Raw message to analyze" className="input" rows={10} placeholder={"From: someone@example.test\nSubject: ...\n\nMessage body…"} value={raw} onChange={(e) => setRaw(e.target.value)} required />
         {error && <p role="alert" style={{ color: "#9b2226", margin: 0 }}>{error}</p>}
-        <button aria-describedby="analyze-phishlens-1-hint" className="btn" disabled={busy || !raw.trim()}>{busy ? "Analyzing…" : "Analyze message"}</button>
+        <TextureButton variant="primary" type="submit" aria-describedby="analyze-phishlens-1-hint" disabled={busy || !raw.trim()}>{busy ? "Analyzing…" : "Analyze message"}</TextureButton>
           <span id="analyze-phishlens-1-hint" className="hint">Fill in the field above to enable this.</span>
       </form>
       {result && (
@@ -43,7 +44,7 @@ export default function AnalyzePage() {
             Result: <span className={`badge ${result.worst_severity}`}>{result.worst_severity}</span> — {result.findings} finding(s)
           </h2>
           <p style={{ fontSize: "0.88rem", color: "var(--muted)" }}>{result.disclaimer}</p>
-          <button className="btn" onClick={() => navigate(`/messages/${result.id}`)}>Open full analysis</button>
+          <TextureButton variant="primary" onClick={() => navigate(`/messages/${result.id}`)}>Open full analysis</TextureButton>
         </div>
       )}
     </div>
