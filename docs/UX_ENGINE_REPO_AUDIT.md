@@ -1,6 +1,6 @@
 # UX engine repository audit
 
-Generated 2026-12-07 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
+Generated 2026-12-09 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
 
 Scope: **33 frontends**, **922 source files**, **662 findings**.
 
