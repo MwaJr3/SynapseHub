@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { api, type FeedRow } from "../lib/api"
+import { TextureButton } from "../components/ui/texture-button"
 
 export default function DeskPage() {
   const [feeds, setFeeds] = useState<FeedRow[]>([])
@@ -32,10 +33,10 @@ export default function DeskPage() {
             <option value="file">file import</option>
             <option value="manual">manual</option>
           </select>
-          <button aria-describedby="desk-threatintel-desk-1-hint" className="btn" disabled={!name.trim()} onClick={async () => {
+          <TextureButton variant="primary" aria-describedby="desk-threatintel-desk-1-hint" disabled={!name.trim()} onClick={async () => {
             try { await api.createFeed(name, kind); setName(""); setFlash("Feed created."); load() }
             catch (e) { setError(String(e)) }
-          }}>Create feed</button>
+          }}>Create feed</TextureButton>
           <span id="desk-threatintel-desk-1-hint" className="hint">Fill in the field above to enable this.</span>
         </div>
       </div>
