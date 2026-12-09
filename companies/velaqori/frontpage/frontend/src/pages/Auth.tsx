@@ -5,11 +5,14 @@ import { Spinner } from '../components/common';
 import { errorMessage } from '../lib/format';
 import { api } from '../lib/api';
 import { useSession } from '../state/session';
+import { BorderBeam } from '../components/ui/border-beam';
+import { TextureButton } from '../components/ui/texture-button';
 
 function AuthFrame({ title, intro, children, footer }: { title: string; intro?: string; children: ReactNode; footer?: ReactNode }) {
   return (
     <main className="auth-page" id="main">
-      <div className="auth-card">
+      <div className="auth-card" style={{ position: 'relative', overflow: 'hidden' }}>
+        <BorderBeam size={150} duration={9} />
         <Link to="/" className="brand" aria-label="Frontpage home"><Logo /><span>Frontpage</span></Link>
         <h1>{title}</h1>
         {intro && <p className="muted">{intro}</p>}
@@ -77,7 +80,7 @@ export function SignIn() {
         {error && <div className="notice notice-error" role="alert">{error}</div>}
         <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button className="btn btn-primary btn-lg btn-block" disabled={busy || !email || !password}>{busy ? <><Spinner /> Signing in…</> : 'Sign in'}</button>
+        <TextureButton variant="primary" type="submit" className="w-full" disabled={busy || !email || !password}>{busy ? <><Spinner /> Signing in…</> : 'Sign in'}</TextureButton>
         <p className="auth-aside"><Link to="/forgot-password">Forgot your password?</Link></p>
       </form>
       <div className="auth-divider"><span>or</span></div>
@@ -111,7 +114,7 @@ export function SignUp() {
         <Field label="Name (optional)" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
         <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field label="Password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} hint="At least 8 characters." error={tooShort ? 'Use at least 8 characters.' : null} />
-        <button className="btn btn-primary btn-lg btn-block" disabled={busy || !email || password.length < 8}>{busy ? <><Spinner /> Creating account…</> : 'Create account'}</button>
+        <TextureButton variant="primary" type="submit" className="w-full" disabled={busy || !email || password.length < 8}>{busy ? <><Spinner /> Creating account…</> : 'Create account'}</TextureButton>
       </form>
     </AuthFrame>
   );
@@ -138,7 +141,7 @@ export function ForgotPassword() {
         <form onSubmit={submit} noValidate>
           {error && <div className="notice notice-error" role="alert">{error}</div>}
           <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          <button className="btn btn-primary btn-lg btn-block" disabled={busy || !email}>{busy ? <><Spinner /> Sending…</> : 'Send reset link'}</button>
+          <TextureButton variant="primary" type="submit" className="w-full" disabled={busy || !email}>{busy ? <><Spinner /> Sending…</> : 'Send reset link'}</TextureButton>
         </form>
       )}
     </AuthFrame>
@@ -166,7 +169,7 @@ export function ResetPassword() {
         <form onSubmit={submit} noValidate>
           {error && <div className="notice notice-error" role="alert">{error}</div>}
           <Field label="New password" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} hint="At least 8 characters." />
-          <button className="btn btn-primary btn-lg btn-block" disabled={busy || password.length < 8}>{busy ? <><Spinner /> Saving…</> : 'Update password'}</button>
+          <TextureButton variant="primary" type="submit" className="w-full" disabled={busy || password.length < 8}>{busy ? <><Spinner /> Saving…</> : 'Update password'}</TextureButton>
         </form>
       )}
     </AuthFrame>
