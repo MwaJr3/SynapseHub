@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { BlurFade } from "../decor"
+import { BlurFade } from "../components/ui/blur-fade"
+import { TextureButton } from "../components/ui/texture-button"
 import { api, type HashRecordDetail } from "../lib/api"
 
 export default function LookupPage() {
@@ -39,7 +40,7 @@ export default function LookupPage() {
           I understand that, if an external provider is configured, this file's digest will be sent to it (the file itself is never uploaded).
         </label>
         {error && <p role="alert" style={{ color: "#9b2226", margin: 0 }}>{error}</p>}
-        <button aria-describedby="lookup-hashsight-1-hint" className="btn" disabled={busy || !file}>{busy ? "Hashing…" : "Analyze file"}</button>
+        <TextureButton aria-describedby="lookup-hashsight-1-hint" variant="primary" disabled={busy || !file}>{busy ? "Hashing…" : "Analyze file"}</TextureButton>
           <span id="lookup-hashsight-1-hint" className="hint">Fill in the field above to enable this.</span>
       </form>
       {result && (

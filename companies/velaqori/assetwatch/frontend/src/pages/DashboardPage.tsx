@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { api } from "../lib/api"
-import { BlurFade, NumberTicker } from "../decor"
+import { BlurFade } from "../components/ui/blur-fade"
+import { NumberTicker } from "../components/ui/number-ticker"
 
 export default function DashboardPage() {
   const [data, setData] = useState<Awaited<ReturnType<typeof api.dashboard>> | null>(null)
