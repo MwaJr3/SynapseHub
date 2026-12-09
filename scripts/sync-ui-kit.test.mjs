@@ -29,7 +29,9 @@ test('perpetual or entrance animations respect prefers-reduced-motion', () => {
   const by = Object.fromEntries(kitFiles().map((f) => [f.dest, f.text]));
   for (const n of ['number-ticker', 'border-beam', 'blur-fade']) assert.match(by[`src/components/ui/${n}.tsx`], /useReducedMotion/, n);
   assert.match(by['src/components/ui/marquee.tsx'], /motion-reduce:animate-none/);
+  assert.match(by['src/components/ui/texture-button.tsx'], /disabled:opacity-50/);
   assert.match(by['src/components/ui/direction-aware-tabs.tsx'], /reducedMotion="user"/);
+  assert.match(by['src/components/ui/direction-aware-tabs.tsx'], /role="tablist"[\s\S]*role="tab"[\s\S]*aria-selected/);
 });
 
 test('sync never overwrites an app-owned file at a kit path', () => {

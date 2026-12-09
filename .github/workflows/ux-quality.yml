@@ -59,6 +59,13 @@ jobs:
       - name: Lint Northstar
         run: npx eslint tools/northstar
 
+      # Full ESLint coverage for the portfolio app, its prototypes, e2e specs,
+      # build scripts and the shared UI kit. The repo-wide `npm run lint`
+      # still trips on pre-existing findings in other apps (companies/*), so
+      # this step scopes the gate to the surfaces this project owns.
+      - name: Lint portfolio application
+        run: npx eslint src challenges/src e2e scripts shared
+
   tests:
     name: Unit, component and detector tests
     runs-on: ubuntu-latest

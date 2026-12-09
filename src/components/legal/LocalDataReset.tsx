@@ -1,12 +1,14 @@
+import { clearOwnedLocalData } from '@/lib/localData';
 import { useState } from 'react';
 
 /**
  * Two-step "clear local data" control for the privacy policy.
  *
- * This is a real deletion option, not a link to one: it removes every key the
- * site (or its prototypes) has written to `localStorage` on this device, then
- * announces the result in a polite live region. Nothing is cleared without an
- * explicit confirmation step, and a cancelled confirmation reports that too.
+ * This is a real deletion option, not a link to one: it removes the keys this
+ * site owns (the inventory in `src/lib/localData.ts`), leaves unrelated
+ * same-origin keys untouched, then announces the result in a polite live
+ * region. Nothing is cleared without an explicit confirmation step, and a
+ * cancelled confirmation reports that too.
  */
 export function LocalDataReset() {
   const [confirming, setConfirming] = useState(false);
@@ -14,12 +16,19 @@ export function LocalDataReset() {
 
   const clearNow = () => {
     try {
-      const keys = Object.keys(window.localStorage);
-      for (const key of keys) window.localStorage.removeItem(key);
+      const { removed, preserved } = clearOwnedLocalData();
+      const untouched =
+        preserved.length > 0
+          ? ` ${preserved.length} unrelated ${
+              preserved.length === 1 ? 'item was' : 'items were'
+            } left untouched.`
+          : '';
       setStatus(
-        keys.length === 0
-          ? 'No local data was stored on this device, so there was nothing to clear.'
-          : `Cleared ${keys.length} local ${keys.length === 1 ? 'item' : 'items'} (theme preference and prototype saves) from this browser. Stored preferences reset on the next page load.`,
+        removed.length === 0
+          ? `No local data this site stored was found on this device, so there was nothing to clear.${untouched}`
+          : `Cleared ${removed.length} local ${
+              removed.length === 1 ? 'item' : 'items'
+            } (theme preference and prototype saves) from this browser.${untouched} Stored preferences reset on the next page load.`,
       );
     } catch {
       setStatus(

@@ -158,4 +158,159 @@ describe('data deletion', () => {
       screen.getByRole('link', { name: /clear local data/i }),
     ).toHaveAttribute('href', '/privacy#your-choices');
   });
+
+  it('never claims there is nothing to delete while a workspace sign-in is possible', async () => {
+    // Supabase configured but no contact address: accounts CAN exist, so the
+    // old "no stored account or message data" fallback would be false.
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'test-key');
+    vi.resetModules();
+    try {
+      const [{ default: PrivacyPage }, { render }, { MemoryRouter }, { ThemeProvider }] =
+        await Promise.all([
+          import('@/pages/PrivacyPolicyPage'),
+          import('@testing-library/react'),
+          import('react-router-dom'),
+          import('@/providers/ThemeProvider'),
+        ]);
+      render(
+        <ThemeProvider>
+          <MemoryRouter initialEntries={['/privacy']}>
+            <PrivacyPage />
+          </MemoryRouter>
+        </ThemeProvider>,
+      );
+      await screen.findByRole('heading', { level: 1, name: /privacy policy/i });
+      expect(
+        screen.queryByText(/no account or message data is held outside/i),
+      ).toBeNull();
+      expect(
+        screen.getByText(/deletion requests cannot be received from this page/i),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/workspace sign-in may still be active/i)).toBeInTheDocument();
+      // Configured builds disclose the session tokens in browser storage…
+      expect(
+        screen.getByText(/session \(sign-in tokens\)/i),
+      ).toBeInTheDocument();
+      // …and must never promise deletion of records that do not exist.
+      expect(
+        screen.queryByText(/messages you sent are deleted with it/i),
+      ).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+});
+
+describe('policy wording matches the actual data flows', () => {
+  it('unconfigured builds claim no remote session, workspace or message records', async () => {
+    renderWithProviders(<App />, '/privacy');
+    await screen.findByRole('heading', { level: 1, name: /privacy policy/i });
+
+    // No workspace configured → no session tokens exist to disclose.
+    expect(screen.queryByText(/session \(sign-in tokens\)/i)).toBeNull();
+    // The deletion promise must describe the real operations only.
+    expect(
+      screen.queryByText(/messages you sent are deleted with it/i),
+    ).toBeNull();
+    expect(
+      screen.getByText(/there is no self-serve delete button/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/never left your browser in the first place/i),
+    ).toBeInTheDocument();
+    // Explicit-push disclosure for remote workspace content is present even
+    // when unconfigured — it describes what the feature would do.
+    expect(screen.getByText(/Nothing is uploaded automatically/i)).toBeInTheDocument();
+  });
+
+  it('cookie policy separates prototype storage from workspace sign-in state', async () => {
+    renderWithProviders(<App />, '/cookies');
+    await screen.findByRole('heading', { level: 1, name: /cookie policy/i });
+
+    // Unconfigured: no sign-in session exists, so no exception paragraph.
+    expect(screen.queryByText(/session tokens/i)).toBeNull();
+    expect(
+      screen.getByText(/Prototype saves and preferences\s+never leave your device/i),
+    ).toBeInTheDocument();
+  });
+
+  it('cookie policy discloses the session-token exception once workspace sign-in is configured', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://example.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'test-key');
+    vi.resetModules();
+    try {
+      const [{ default: CookiePage }, { render }, { MemoryRouter }] =
+        await Promise.all([
+          import('@/pages/CookiePolicyPage'),
+          import('@testing-library/react'),
+          import('react-router-dom'),
+        ]);
+      render(
+        <MemoryRouter initialEntries={['/cookies']}>
+          <CookiePage />
+        </MemoryRouter>,
+      );
+      await screen.findByRole('heading', { level: 1, name: /cookie policy/i });
+      expect(screen.getByText(/session tokens/i)).toBeInTheDocument();
+      expect(
+        screen.getByText(/only when you explicitly Push or\s+Upload it/i),
+      ).toBeInTheDocument();
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+});
+
+describe('third-party request disclosure', () => {
+  it('names every public API a prototype query reaches', async () => {
+    renderWithProviders(<App />, '/privacy');
+    await screen.findByRole('heading', { level: 1, name: /privacy policy/i });
+
+    await screen.findByRole('heading', {
+      level: 2,
+      name: /search queries that leave your browser/i,
+    });
+    for (const service of [
+      'GitHub public API',
+      'Dictionary API',
+      'TheMealDB',
+      'Open Library',
+      'Frankfurter',
+    ]) {
+      expect(screen.getByText(new RegExp(service))).toBeInTheDocument();
+    }
+    expect(
+      screen.getByText(/do not pass through a server of this site/i),
+    ).toBeInTheDocument();
+  });
+});
+
+describe('clear local data ownership', () => {
+  it('leaves unrelated same-origin keys untouched and says so', async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem('mwangala.theme', 'dark');
+    window.localStorage.setItem('some.other-tool.preference', 'keep-me');
+
+    renderWithProviders(<App />, '/privacy');
+    await screen.findByRole('heading', { level: 1, name: /privacy policy/i });
+
+    await user.click(
+      screen.getByRole('button', { name: /clear local data on this device/i }),
+    );
+    await user.click(
+      screen.getByRole('button', { name: /yes, clear everything now/i }),
+    );
+
+    expect(window.localStorage.getItem('mwangala.theme')).toBeNull();
+    expect(window.localStorage.getItem('some.other-tool.preference')).toBe(
+      'keep-me',
+    );
+    expect(await screen.findByText(/cleared 1 local item/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/1 unrelated item was left untouched/i),
+    ).toBeInTheDocument();
+  });
 });

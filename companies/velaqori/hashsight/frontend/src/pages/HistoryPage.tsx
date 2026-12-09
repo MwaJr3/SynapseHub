@@ -3,6 +3,8 @@ import { Link } from "react-router-dom"
 import { api } from "../lib/api"
 import { downloadText, toCsv } from "../lib/export"
 import { VERDICT_MEANING } from "../lib/verdicts"
+import { BlurFade } from "../components/ui/blur-fade"
+import { NumberTicker } from "../components/ui/number-ticker"
 
 export default function HistoryPage() {
   const initial = new URLSearchParams(window.location.search)
@@ -43,6 +45,14 @@ export default function HistoryPage() {
         <p style={{ color: "var(--muted)" }}>
           {q || verdict ? "No records match these filters. Clear the search or choose “all verdicts”." : "No records yet — analyze a file on the Lookup screen."}
         </p>
+      )}
+      {rows.length > 0 && (
+        <BlurFade>
+          <div className="card" style={{ display: "flex", gap: "2rem", flexWrap: "wrap" }} aria-label="Summary of matching records">
+            <div><div className="hint">Matching records</div><strong style={{ fontSize: "1.6rem" }}><NumberTicker value={rows.length} /></strong></div>
+            <div><div className="hint">Known malicious</div><strong style={{ fontSize: "1.6rem", color: "#9b2226" }}><NumberTicker value={rows.filter((r) => r.combined_verdict === "KNOWN_MALICIOUS").length} /></strong></div>
+          </div>
+        </BlurFade>
       )}
       {rows.length > 0 && (
         <div>
