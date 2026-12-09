@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { BlurFade, NumberTicker } from "../decor"
+import { BlurFade } from "../components/ui/blur-fade"
+import { NumberTicker } from "../components/ui/number-ticker"
 import { api, type AssignmentRow } from "../lib/api"
 
 export default function LearnerHomePage() {
