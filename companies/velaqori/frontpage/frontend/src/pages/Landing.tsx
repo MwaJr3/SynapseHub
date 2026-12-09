@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { BlurFade } from '../decor';
+import { BlurFade } from '../components/ui/blur-fade';
 import { Bookmark, Compass, Keyboard, LayoutGrid, Rss, Sparkles } from 'lucide-react';
 import { Logo } from '../components/Brand';
 import { useSession } from '../state/session';
