@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type User } from './api';
 import { FAIRNESS_RULE, LEDGER_RULE, appStatusTone, applicationsToCsv, planLabel } from './utils';
-import { BlurFade } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { TextureButton } from './components/ui/texture-button';
 import { Badge, Card, EmptyState, ErrorBanner, Loading, StatCard } from './ui';
 
 function useAsync<T>(loader: () => Promise<T>, deps: unknown[]): [T | null, string, () => void] {
@@ -68,7 +69,7 @@ export function PlansPage({ user: _user }: { user: User }) {
                         <div className="text-xs text-slate-400" role="status">{draftSaved && drafts[String(plan.id)] ? 'Draft saved on this device' : 'Drafts are kept on this device until you apply.'}</div>
                       </div>
                     ) : null}
-                    <button className="btn-primary" onClick={async () => {
+                    <TextureButton variant="primary" onClick={async () => {
                       setActionError('');
                       try {
                         const statement = plan.kind === 'paid' ? '' : (drafts[String(plan.id)] ?? '');
@@ -77,7 +78,7 @@ export function PlansPage({ user: _user }: { user: User }) {
                         setMessage('Application submitted. A human reviewer will decide — decisions always record a reason.');
                         reload();
                       } catch (err) { setActionError(err instanceof ApiError ? err.message : 'Apply failed.'); }
-                    }}>{plan.kind === 'paid' ? 'Enroll' : 'Apply'}</button>
+                    }}>{plan.kind === 'paid' ? 'Enroll' : 'Apply'}</TextureButton>
                   </li>
                 ))}
               </ul>
