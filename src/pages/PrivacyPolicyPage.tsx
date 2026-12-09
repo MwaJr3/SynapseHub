@@ -155,19 +155,26 @@ export default function PrivacyPolicyPage() {
                 </li>
               </ul>
               <p>
-                This data stays in your browser. It is not transmitted by this
-                site, and you can delete all of it at once with the control in
-                section 7. The reset removes only keys this site owns —
-                anything else stored on this origin is left untouched.
+                This data stays in your browser: it is not transmitted by this
+                site, and nothing is uploaded automatically. The one way
+                workspace content reaches the server is when you explicitly
+                Push or Upload it (section 5). You can delete all of it at
+                once with the control in section 7 — the reset removes only
+                keys this site owns, and anything else stored on this origin
+                is left untouched.
               </p>
               {workspaceConfigured ? (
                 <p>
                   One additional item lives in browser storage when the
                   optional workspace sign-in is configured: the authentication
                   provider&apos;s session (sign-in tokens) for your account.
-                  That is session state, not prototype data. It is transmitted
-                  only to the authentication provider when you use the
-                  signed-in workspace, and signing out removes it.
+                  That is session state, not prototype data. The token is sent
+                  to the authentication provider to keep you signed in, and to
+                  the workspace API as a bearer token whenever you use a cloud
+                  workspace feature (push, pull, the PDF library, evidence
+                  search) so those requests can be verified. It is never sent
+                  to the prototype search services from section 3, and signing
+                  out removes it.
                 </p>
               ) : null}
             </>
@@ -202,6 +209,16 @@ export default function PrivacyPolicyPage() {
                 content leaves your browser only when you use Push or Upload
                 and review the result yourself.
               </li>
+              <li>
+                To answer a research question you ask in the workspace: the
+                question text and the document IDs you select are sent to the
+                workspace API for evidence retrieval — a search over the
+                documents you chose, not an AI answer. If you additionally
+                tick the consent box and choose Generate cited answer, the
+                question and the retrieved passages are sent to the configured
+                inference service (a local or hosted model); the server
+                refuses that step without your explicit consent.
+              </li>
             </ul>
           ),
         },
@@ -218,9 +235,13 @@ export default function PrivacyPolicyPage() {
                 Prototype data stored in your browser is never uploaded — the
                 prototypes are deliberately local-only.
               </li>
+              <li>Nothing you do here is used to train AI models.</li>
               <li>
-                No private data is used to train AI models; the site runs no AI
-                processing against your input.
+                Evidence search never invokes a model. Only the separate,
+                consent-gated Generate cited answer step sends anything to an
+                inference service — your question and the retrieved passages,
+                to the configured model — and never without your explicit
+                opt-in (section 5).
               </li>
             </ul>
           ),

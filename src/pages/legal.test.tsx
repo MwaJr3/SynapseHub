@@ -192,6 +192,11 @@ describe('data deletion', () => {
       expect(
         screen.getByText(/session \(sign-in tokens\)/i),
       ).toBeInTheDocument();
+      // …including every recipient: the auth provider AND the workspace API
+      // (SynapseClient sends Authorization: Bearer on cloud operations).
+      expect(
+        screen.getByText(/workspace API as a bearer token/i),
+      ).toBeInTheDocument();
       // …and must never promise deletion of records that do not exist.
       expect(
         screen.queryByText(/messages you sent are deleted with it/i),
@@ -222,7 +227,19 @@ describe('policy wording matches the actual data flows', () => {
     ).toBeInTheDocument();
     // Explicit-push disclosure for remote workspace content is present even
     // when unconfigured — it describes what the feature would do.
-    expect(screen.getByText(/Nothing is uploaded automatically/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/leaves your browser only when you use Push or Upload/i),
+    ).toBeInTheDocument();
+    // The /api/ask flow (question + source IDs → evidence retrieval) and the
+    // consent-gated inference step must be disclosed, and the old blanket
+    // "no AI processing" claim must be gone.
+    expect(
+      screen.getByText(/research question you ask in the workspace/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/consent-gated Generate cited answer step/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/runs no AI processing/i)).toBeNull();
   });
 
   it('cookie policy separates prototype storage from workspace sign-in state', async () => {
@@ -256,6 +273,14 @@ describe('policy wording matches the actual data flows', () => {
       expect(screen.getByText(/session tokens/i)).toBeInTheDocument();
       expect(
         screen.getByText(/only when you explicitly Push or\s+Upload it/i),
+      ).toBeInTheDocument();
+      // Both token recipients and the /api/ask question flow are disclosed
+      // here too, not only in the privacy policy.
+      expect(
+        screen.getByText(/authenticate your requests to\s+the workspace API/i),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/research questions you ask in the workspace/i),
       ).toBeInTheDocument();
     } finally {
       vi.unstubAllEnvs();
