@@ -8,7 +8,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { BlurFade, NumberTicker } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { NumberTicker } from './components/ui/number-ticker';
+import { TextureButton } from './components/ui/texture-button';
 import { downloadText, toCsv } from './export';
 import { api, ApiError, type Dataset, type Report, type Rule, type User } from './api';
 import { eventTypeTone, formatBytes, formatTimestamp, severityTone } from './utils';
@@ -109,7 +111,7 @@ export function OverviewPage() {
       {findingsError || timelineError ? <ErrorBanner message={findingsError || timelineError || ''} /> : null}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <BlurFade><StatCard label="Total events analyzed" value={<NumberTicker value={counts.total} />} /></BlurFade>
-        <BlurFade delayMs={60}><StatCard label="Datasets imported" value={<NumberTicker value={datasets.length} />} /></BlurFade>
+        <BlurFade delay={0.06}><StatCard label="Datasets imported" value={<NumberTicker value={datasets.length} />} /></BlurFade>
         <StatCard label="Parsing errors" value={counts.errors} tone="text-amber-300" />
         <StatCard label="Suspicious patterns" value={counts.patterns} tone="text-rose-300" />
       </div>
@@ -222,9 +224,9 @@ export function DatasetsPage() {
           <Field label="Dataset name (optional)">
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. auth.log week 42" />
           </Field>
-          <button className="btn-primary self-end" disabled={busy || !file}>
+          <TextureButton variant="primary" type="submit" className="self-end" disabled={busy || !file}>
             {busy ? 'Uploading…' : 'Upload'}
-          </button>
+          </TextureButton>
         </form>
       </Card>
       {!datasets ? (
@@ -567,7 +569,7 @@ function RuleForm({
         </Field>
       </div>
       <div className="flex gap-2 md:col-span-2">
-        <button className="btn-primary">{initial ? 'Save changes' : 'Create rule'}</button>
+        <TextureButton variant="primary" type="submit">{initial ? 'Save changes' : 'Create rule'}</TextureButton>
         <button type="button" className="btn-ghost" onClick={onCancel}>
           Cancel
         </button>
