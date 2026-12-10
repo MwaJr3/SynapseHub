@@ -2,6 +2,8 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { api } from "../lib/api"
 import { useAuth } from "../App"
+import { BorderBeam } from "../components/ui/border-beam"
+import { TextureButton } from "../components/ui/texture-button"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
@@ -30,7 +32,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="card" style={{ maxWidth: "26rem", margin: "3rem auto" }}>
+    <div className="card" style={{ maxWidth: "26rem", margin: "3rem auto", position: "relative", overflow: "hidden" }}>
+      <BorderBeam size={150} duration={9} />
       <h1 style={{ marginTop: 0 }}>{mode === "login" ? "Sign in" : "Create account"}</h1>
       <form onSubmit={submit} style={{ display: "grid", gap: "0.75rem" }}>
         <input aria-label="Email" className="input" type="email" placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
@@ -45,7 +48,7 @@ export default function LoginPage() {
           </>
         )}
         {error && <p role="alert" style={{ color: "#9b2226", margin: 0 }}>{error}</p>}
-        <button className="btn" disabled={busy}>{busy ? "Working…" : mode === "login" ? "Sign in" : "Register"}</button>
+        <TextureButton variant="primary" type="submit" disabled={busy}>{busy ? "Working…" : mode === "login" ? "Sign in" : "Register"}</TextureButton>
       </form>
       <button className="btn secondary" style={{ marginTop: "0.75rem", width: "100%" }}
         onClick={() => setMode(mode === "login" ? "register" : "login")}>

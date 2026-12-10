@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, type User } from './api';
 import { HONESTY_NOTICE, severityTone, statusTone } from './utils';
-import { BlurFade, NumberTicker } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { NumberTicker } from './components/ui/number-ticker';
+import { TextureButton } from './components/ui/texture-button';
 import { downloadText, toCsv } from './export';
 import { Badge, Card, ConfirmButton, EmptyState, ErrorBanner, Field, Loading, StatCard } from './ui';
 
@@ -49,7 +51,7 @@ export function DashboardPage({ user }: { user: User }) {
       <DemoBanner demo={dash.demo_data} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <BlurFade><StatCard label="Events" value={<NumberTicker value={dash.events} />} /></BlurFade>
-        <BlurFade delayMs={60}><StatCard label="Open alerts" value={<NumberTicker value={dash.alerts_open} />} tone="text-amber-300" /></BlurFade>
+        <BlurFade delay={0.06}><StatCard label="Open alerts" value={<NumberTicker value={dash.alerts_open} />} tone="text-amber-300" /></BlurFade>
         <StatCard label="Active incidents" value={(dash.incidents_by_status.new ?? 0) + (dash.incidents_by_status.triaged ?? 0) + (dash.incidents_by_status.contained ?? 0)} tone="text-rose-300" />
         <StatCard label="Your role" value={user.role} />
       </div>
@@ -479,7 +481,7 @@ export function AdminPage() {
               <option>critical</option>
             </select>
           </Field>
-          <button className="btn-primary self-end">Add rule</button>
+          <TextureButton variant="primary" type="submit" className="self-end">Add rule</TextureButton>
         </form>
         <ul className="mt-3 space-y-1">
           {(rules ?? []).map((r) => (

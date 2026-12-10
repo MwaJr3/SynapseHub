@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
+import { TextureButton } from '../components/ui/texture-button'
 import {
   ArrowRight,
   Check,
@@ -208,7 +209,7 @@ export function Settings() {
                   ? 'Local extractive mode does not translate. Choose English for analysis.'
                   : 'Availability and quality depend on your configured AI provider.'}
               </span>
-              <button className="button primary small" disabled={busy} onClick={savePrefs}>
+              <TextureButton variant="primary" disabled={busy} onClick={savePrefs}>
                 {busy ? (
                   <Spinner small label="Saving…" />
                 ) : (
@@ -217,7 +218,7 @@ export function Settings() {
                     Save preferences
                   </>
                 )}
-              </button>
+              </TextureButton>
             </div>
           </section>
           <section id="processing" className="settings-section panel">

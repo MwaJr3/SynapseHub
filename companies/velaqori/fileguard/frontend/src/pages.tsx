@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type Finding, type User, type Workspace } from './api';
 import { formatBytes, formatTimestamp, kindTone, shortHash } from './utils';
-import { BlurFade, NumberTicker } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { NumberTicker } from './components/ui/number-ticker';
+import { TextureButton } from './components/ui/texture-button';
 import { downloadText, toCsv } from './export';
 import { Badge, Card, ConfirmButton, EmptyState, ErrorBanner, Field, Loading, StatCard } from './ui';
 
@@ -98,7 +100,7 @@ export function OverviewPage() {
       <h1 className="text-xl font-semibold">Overview</h1>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <BlurFade><StatCard label="Registered files" value={<NumberTicker value={totals.files} />} /></BlurFade>
-        <BlurFade delayMs={60}><StatCard label="Integrity scans" value={<NumberTicker value={totals.scans} />} /></BlurFade>
+        <BlurFade delay={0.06}><StatCard label="Integrity scans" value={<NumberTicker value={totals.scans} />} /></BlurFade>
         <StatCard label="Baselines" value={totals.baselines} />
         <StatCard label="Open findings" value={(findings ?? []).filter((f) => !f.reviewed).length} tone="text-rose-300" />
       </div>
@@ -163,7 +165,7 @@ export function WorkspacesPage() {
           <Field label="Description">
             <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} />
           </Field>
-          <button className="btn-primary self-end">Create</button>
+          <TextureButton variant="primary" type="submit" className="self-end">Create</TextureButton>
         </form>
       </Card>
       {!workspaces ? (
@@ -245,9 +247,9 @@ export function FilesPage() {
               required
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
             />
-            <button className="btn-primary" disabled={!file || !selected}>
+            <TextureButton variant="primary" type="submit" disabled={!file || !selected}>
               Upload
-            </button>
+            </TextureButton>
           </form>
           <p className="mt-2 text-xs text-slate-400">Never executed. Type and size limits are enforced server-side.</p>
         </Card>
@@ -336,7 +338,7 @@ export function BaselinesPage() {
             <Field label="Baseline name">
               <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
             </Field>
-            <button className="btn-primary">Create baseline</button>
+            <TextureButton variant="primary" type="submit">Create baseline</TextureButton>
           </form>
           <p className="mt-2 text-xs text-slate-400">
             A baseline is a versioned hash manifest. Its value depends on protecting its integrity and origin.

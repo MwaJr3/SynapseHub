@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, type User } from './api';
 import { FAIRNESS_NOTE, flagTone, readQueryParam, topicsToCsv, writeQueryParam } from './utils';
-import { BlurFade, NumberTicker } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { NumberTicker } from './components/ui/number-ticker';
 import { Badge, Card, EmptyState, ErrorBanner, Loading, StatCard } from './ui';
 
 function useAsync<T>(loader: () => Promise<T>, deps: unknown[]): [T | null, string, () => void] {
@@ -38,8 +39,8 @@ export function DashboardPage() {
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <BlurFade><StatCard label="Events" value={<NumberTicker value={dash.summary.events} />} /></BlurFade>
-            <BlurFade delayMs={80}><StatCard label="Learners" value={<NumberTicker value={dash.summary.learners} />} /></BlurFade>
-            <BlurFade delayMs={160}><StatCard label="Lesson completions" value={<NumberTicker value={dash.summary.lesson_completions} />} /></BlurFade>
+            <BlurFade delay={0.08}><StatCard label="Learners" value={<NumberTicker value={dash.summary.learners} />} /></BlurFade>
+            <BlurFade delay={0.16}><StatCard label="Lesson completions" value={<NumberTicker value={dash.summary.lesson_completions} />} /></BlurFade>
             <StatCard label="Quiz average" value={dash.summary.quiz_avg ?? '—'} tone="text-emerald-300" />
             <StatCard label="Assignments submitted" value={dash.summary.assignments_submitted} />
             <StatCard label="Assignments missing" value={dash.summary.assignments_missing} tone="text-amber-300" />

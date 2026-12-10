@@ -192,16 +192,77 @@ describe('data deletion', () => {
       expect(
         screen.getByText(/session \(sign-in tokens\)/i),
       ).toBeInTheDocument();
+      // …including every recipient: the auth provider AND the workspace API
+      // (SynapseClient sends Authorization: Bearer on cloud operations).
+      expect(
+        screen.getByText(/workspace API as a bearer token/i),
+      ).toBeInTheDocument();
       // …and must never promise deletion of records that do not exist.
       expect(
         screen.queryByText(/messages you sent are deleted with it/i),
       ).toBeNull();
+      expectDataFlowDisclosures();
     } finally {
       vi.unstubAllEnvs();
       vi.resetModules();
     }
   });
 });
+
+/**
+ * Disclosures that must hold in EVERY build (configured or not): they
+ * describe what the product does, not what this build has enabled.
+ * Covers the four follow-up audit findings: the local-vs-workspace split,
+ * the scoped no-training statement, Supabase as storage/search processor,
+ * and the evidence metadata sent to inference providers.
+ */
+function expectDataFlowDisclosures() {
+  // 1. Local prototype data is separated from the pushable workspace cache.
+  expect(screen.getByText(/never leave your browser/i)).toBeInTheDocument();
+  expect(screen.getByText(/local cache/i)).toBeInTheDocument();
+  // 2. The no-training statement is scoped to systems under the operator's
+  //    control; external inference providers keep their own terms.
+  expect(
+    screen.getByText(/do not control how an\s+external\s+provider processes its inputs/i),
+  ).toBeInTheDocument();
+  expect(screen.queryByText(/used to train AI models/i)).toBeNull();
+  // 3. Supabase is named as sign-in, workspace storage and the
+  //    evidence-search processor.
+  expect(
+    screen.getByText(/authentication and database hosting/i),
+  ).toBeInTheDocument();
+  expect(
+    screen.getByText(/database function\s+on Supabase/i),
+  ).toBeInTheDocument();
+  // 4. The evidence payload sent to inference includes document metadata:
+  //    title, page, document ID, the row's own chunk ID, and rank.
+  expect(screen.getByText(/PDF.s filename/i)).toBeInTheDocument();
+  expect(screen.getByText(/page number/i)).toBeInTheDocument();
+  expect(screen.getByText(/document.s internal ID/i)).toBeInTheDocument();
+  expect(screen.getByText(/evidence\s+\(chunk\) ID/i)).toBeInTheDocument();
+  expect(screen.getByText(/search rank/i)).toBeInTheDocument();
+  // 5. The workspace API receives and extracts the PDF before storage.
+  expect(
+    screen.getByText(/extracts its text for search/i),
+  ).toBeInTheDocument();
+  // 6. Both inference paths are named and distinguished: the
+  //    operator-configured Ollama endpoint and Ollama Cloud.
+  expect(
+    screen.getAllByText(/Ollama Cloud/i).length,
+  ).toBeGreaterThanOrEqual(2);
+  expect(
+    screen.getByText(/endpoint configured by the site\s+operator/i),
+  ).toBeInTheDocument();
+  // 7. The Push/Upload sentence is scoped to snapshots and PDFs, with the
+  //    research-question transmission identified separately; the old broad
+  //    wording must be gone.
+  expect(
+    screen.getByText(/snapshots and PDFs leave your browser only when you use Push or Upload/i),
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByText(/local content leaves your browser only when you use Push or Upload/i),
+  ).toBeNull();
+}
 
 describe('policy wording matches the actual data flows', () => {
   it('unconfigured builds claim no remote session, workspace or message records', async () => {
@@ -220,9 +281,17 @@ describe('policy wording matches the actual data flows', () => {
     expect(
       screen.getByText(/never left your browser in the first place/i),
     ).toBeInTheDocument();
-    // Explicit-push disclosure for remote workspace content is present even
-    // when unconfigured — it describes what the feature would do.
-    expect(screen.getByText(/Nothing is uploaded automatically/i)).toBeInTheDocument();
+    expectDataFlowDisclosures();
+    // The /api/ask flow (question + source IDs → evidence retrieval) and the
+    // consent-gated inference step must be disclosed, and the old blanket
+    // "no AI processing" claim must be gone.
+    expect(
+      screen.getByText(/research question you ask in the workspace/i),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/consent-gated Generate cited answer step/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/runs no AI processing/i)).toBeNull();
   });
 
   it('cookie policy separates prototype storage from workspace sign-in state', async () => {
@@ -256,6 +325,14 @@ describe('policy wording matches the actual data flows', () => {
       expect(screen.getByText(/session tokens/i)).toBeInTheDocument();
       expect(
         screen.getByText(/only when you explicitly Push or\s+Upload it/i),
+      ).toBeInTheDocument();
+      // Both token recipients and the /api/ask question flow are disclosed
+      // here too, not only in the privacy policy.
+      expect(
+        screen.getByText(/authenticate your requests to\s+the workspace API/i),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText(/research questions you ask in the workspace/i),
       ).toBeInTheDocument();
     } finally {
       vi.unstubAllEnvs();
