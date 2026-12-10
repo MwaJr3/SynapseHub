@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 
 import { api, ApiError, type AnswerResult, type ConceptDetail, type KnowledgeRow, type MoveResult, type OpeningsResponse, type PuzzleSummary, type PuzzleView, type SourceRow, type TodayResponse } from './api';
 import { ChessBoard } from './board';
-import { BlurFade } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { BorderBeam } from './components/ui/border-beam';
+import { TextureButton } from './components/ui/texture-button';
 import { useAsync } from './hooks';
 import { OpeningsPanel } from './openings';
 import { Badge, Card, EmptyState, ErrorNote, Loading, MasteryBar, ReasonList, SectionTitle } from './ui';
@@ -54,7 +56,8 @@ export function SignInPage({
           {notice}
         </p>
       ) : null}
-      <Card>
+      <Card className="relative overflow-hidden">
+        <BorderBeam size={150} duration={9} />
         <SectionTitle hint="Tessera tracks what you can still recall, not what you clicked.">
           {mode === 'login' ? 'Sign in' : 'Create an account'}
         </SectionTitle>
@@ -83,9 +86,9 @@ export function SignInPage({
             />
             {mode === 'register' ? <p className={`mt-1 text-xs ${muted}`}>At least 12 characters.</p> : null}
           </div>
-          <button type="submit" className="btn btn-primary justify-self-start" disabled={pending}>
+          <TextureButton variant="primary" type="submit" className="justify-self-start" disabled={pending}>
             {pending ? 'Working…' : mode === 'login' ? 'Sign in' : 'Create account'}
-          </button>
+          </TextureButton>
         </form>
         {error ? <p role="alert" className="mt-3 text-sm" style={{ color: 'var(--bad)' }}>{error}</p> : null}
         <button

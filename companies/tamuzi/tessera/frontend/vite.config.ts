@@ -14,5 +14,5 @@ export default defineConfig({
     proxy: { '/api': 'http://127.0.0.1:8024', '/health': 'http://127.0.0.1:8024' },
   },
   preview: { host: '0.0.0.0', port: 5326, allowedHosts: true },
-  test: { environment: 'node' },
+  test: { environment: 'node', setupFiles: ['./src/test-setup.ts'] },
 });

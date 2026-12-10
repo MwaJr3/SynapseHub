@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type User } from './api';
 import { EXPORT_NOTE, questionsToCsv, workflowTone } from './utils';
-import { BlurFade } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { TextureButton } from './components/ui/texture-button';
 import { Badge, Card, EmptyState, ErrorBanner, Field, Loading } from './ui';
 
 function useAsync<T>(loader: () => Promise<T>, deps: unknown[]): [T | null, string, () => void] {
@@ -70,7 +71,7 @@ export function LessonsPage({ user }: { user: User }) {
             <option value="assignment_brief">Assignment brief</option>
             <option value="blank">Blank</option>
           </select>
-          <button className="btn-primary">Create draft</button>
+          <TextureButton variant="primary" type="submit">Create draft</TextureButton>
         </form>
       </Card>
       {!lessons ? <Loading /> : lessons.length === 0 ? (
@@ -100,7 +101,7 @@ export function LessonsPage({ user }: { user: User }) {
                     <button className="btn-ghost" onClick={() => void act(() => api.editLesson(detail.id, title, detail.blocks, 'Edited from studio'))}>Save draft changes</button>
                     <button className="btn-ghost" onClick={() => void act(() => api.transition(detail.id, 'review'))}>Submit for review</button>
                     {user.role !== 'teacher' ? (
-                      <button className="btn-primary" onClick={() => void act(() => api.transition(detail.id, 'published'))}>Approve & publish</button>
+                      <TextureButton variant="primary" onClick={() => void act(() => api.transition(detail.id, 'published'))}>Approve & publish</TextureButton>
                     ) : null}
                     <button className="btn-ghost" onClick={() => void act(() => api.transition(detail.id, 'archived'))}>Archive</button>
                   </div>
@@ -193,7 +194,7 @@ export function QuestionBankPage() {
           <Field label="Answer (index, csv indexes, true/false, number, or rubric text)">
             <input className="input" required value={answer} onChange={(e) => setAnswer(e.target.value)} />
           </Field>
-          <button className="btn-primary md:col-span-4 justify-center">Validate & add</button>
+          <TextureButton variant="primary" type="submit" className="md:col-span-4">Validate & add</TextureButton>
         </form>
         {hasDraft ? <p role="status" className="mt-2 text-xs text-slate-400">Draft saved on this device until you add the question.</p> : null}
       </Card>

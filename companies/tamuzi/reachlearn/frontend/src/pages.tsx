@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type User } from './api';
 import { SIMULATOR_NOTICE, channelTone, jobTone, jobsToCsv, readQueryParam, writeQueryParam } from './utils';
-import { BlurFade } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { TextureButton } from './components/ui/texture-button';
 import { Badge, Card, EmptyState, ErrorBanner, Loading } from './ui';
 
 function useAsync<T>(loader: () => Promise<T>, deps: unknown[]): [T | null, string, () => void] {
@@ -57,7 +58,7 @@ export function StudioPage() {
         }}>
           <input className="input" aria-label="Lesson title" placeholder="Lesson title" value={title} onChange={(e) => setTitle(e.target.value)} />
           <input className="input flex-1" aria-label="Short body" placeholder="Short body (text-first)" value={body} onChange={(e) => setBody(e.target.value)} />
-          <button className="btn-primary">Create</button>
+          <TextureButton variant="primary" type="submit">Create</TextureButton>
         </form>
         {title || body ? <p role="status" className="mt-2 text-xs text-slate-400">Draft saved on this device until you create the lesson.</p> : null}
       </Card>

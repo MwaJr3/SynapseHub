@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { api, type ProgressRow } from "../lib/api"
+import { TextureButton } from "../components/ui/texture-button"
 
 const BANNER_HINT = "Every simulation is stored with a mandatory visible training banner (added server-side). Password fields, real-organization references, and non-fictional domains are rejected."
 
@@ -49,14 +50,14 @@ export default function InstructorPage() {
         <label htmlFor="template-quiz">Quiz JSON (optional)</label>
         <textarea id="template-quiz" className="input" rows={2} placeholder='quiz JSON, e.g. [{"prompt":"Real?","choices":["Yes","No"],"correct":1}]'
           value={quizJson} onChange={(e) => setQuizJson(e.target.value)} />
-        <button aria-describedby="instructor-cyberaware-lab-1-hint" className="btn" disabled={!title.trim() || !content.trim()} onClick={async () => {
+        <TextureButton variant="primary" aria-describedby="instructor-cyberaware-lab-1-hint" disabled={!title.trim() || !content.trim()} onClick={async () => {
           setError(""); setFlash("")
           try {
             const r = await api.createTemplate(title, kind, content, quizJson)
             setFlash(`Template saved. Banner: ${r.banner}`)
             setTitle(""); setContent(""); load()
           } catch (e) { setError(String(e)) }
-        }}>Save template</button>
+        }}>Save template</TextureButton>
         <span id="instructor-cyberaware-lab-1-hint" className="hint">Fill in the fields above to enable this.</span>
       </div>
       <div className="card" style={{ display: "grid", gap: "0.75rem" }}>
@@ -87,10 +88,10 @@ export default function InstructorPage() {
             <option value="">template…</option>
             {templates.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
           </select>
-          <button aria-describedby="instructor-cyberaware-lab-3-hint" className="btn" disabled={!templateId || !groupId} onClick={async () => {
+          <TextureButton variant="primary" aria-describedby="instructor-cyberaware-lab-3-hint" disabled={!templateId || !groupId} onClick={async () => {
             try { await api.createAssignment(Number(groupId), Number(templateId)); setFlash("Assigned."); load() }
             catch (e) { setError(String(e)) }
-          }}>Assign to group</button>
+          }}>Assign to group</TextureButton>
           <span id="instructor-cyberaware-lab-3-hint" className="hint">Choose a group and template to enable this.</span>
         </div>
       </div>

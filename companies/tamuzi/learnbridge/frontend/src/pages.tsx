@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, ApiError, type LessonDetail, type QuizDetail, type User } from './api';
 import { notesToText, readQueryParam, stateLabel, stateTone, syncTone, writeQueryParam } from './utils';
-import { BlurFade } from './decor';
+import { BlurFade } from './components/ui/blur-fade';
+import { TextureButton } from './components/ui/texture-button';
 import { Badge, Card, EmptyState, ErrorBanner, Loading, StatCard } from './ui';
 
 function useAsync<T>(loader: () => Promise<T>, deps: unknown[]): [T | null, string, () => void] {
@@ -59,7 +60,7 @@ export function CataloguePage({ user: _user }: { user: User }) {
                 </div>
                 <div className="flex flex-col gap-2">
                   {c.enrolled ? <Badge tone="bg-emerald-950 text-emerald-300 border border-emerald-800">enrolled</Badge> : (
-                    <button className="btn-primary" onClick={async () => { await api.enroll(c.id); reload(); }}>Enroll</button>
+                    <TextureButton variant="primary" onClick={async () => { await api.enroll(c.id); reload(); }}>Enroll</TextureButton>
                   )}
                   <button className="btn-ghost" onClick={() => { setOpenCourse(openCourse === c.id ? null : c.id); setOpenLesson(null); }}>
                     {openCourse === c.id ? 'Close' : 'Lessons'}
@@ -168,7 +169,7 @@ function NoteForm({ lessonId, onSaved }: { lessonId: number; onSaved: () => void
     }}>
       <input ref={field} className="input flex-1" aria-label="Add a note" placeholder="Add a note…" value={body}
         onChange={(e) => { setBody(e.target.value); setBlocked(''); }} />
-      <button className="btn-primary">Save</button>
+      <TextureButton variant="primary" type="submit">Save</TextureButton>
       {blocked ? <p role="status" className="w-full text-xs text-amber-300">{blocked}</p> : null}
       {body ? <p role="status" className="w-full text-xs text-slate-400">Draft saved on this device until you save the note.</p> : null}
     </form>

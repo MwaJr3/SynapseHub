@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { useParams } from "react-router-dom"
 import { api, type AssignmentRow, type TemplateView } from "../lib/api"
+import { TextureButton } from "../components/ui/texture-button"
 
 export default function SimulationPage() {
   const { assignmentId } = useParams()
@@ -97,7 +98,7 @@ export default function SimulationPage() {
         <textarea id="simulation-reflection" className="input" rows={3} placeholder="What signals helped you recognize this simulation?"
           value={reflection} onChange={(e) => setReflection(e.target.value)} />
         {saved && <p role="status" style={{ margin: 0, fontSize: "0.85rem", color: "var(--muted)" }}>{saved}. You can leave and come back.</p>}
-        <button className="btn" onClick={finish}>Complete exercise</button>
+        <TextureButton variant="primary" onClick={finish}>Complete exercise</TextureButton>
         {flash && <p role="status" style={{ color: "#1b5e34", margin: 0 }}>{flash}</p>}
       </div>
     </div>

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, type User } from './api';
+import { BorderBeam } from './components/ui/border-beam';
+import { TextureButton } from './components/ui/texture-button';
 import { ErrorBanner, Field, Loading } from './ui';
 import { AdminPage, AlertsPage, DashboardPage, EventsPage, IncidentsPage, ReportsPage, SettingsPage } from './pages';
 
@@ -58,7 +60,8 @@ function AuthScreen({ onSignedIn }: { onSignedIn: (user: User) => void }) {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={submit} className="card w-full max-w-sm space-y-4">
+      <form onSubmit={submit} className="card relative w-full max-w-sm space-y-4 overflow-hidden">
+        <BorderBeam size={150} duration={9} />
         <div>
           <h1 className="text-xl font-semibold text-sky-300">SentinelCore</h1>
           <p className="mt-1 text-sm text-slate-400">Security operations platform.</p>
@@ -75,9 +78,9 @@ function AuthScreen({ onSignedIn }: { onSignedIn: (user: User) => void }) {
             <input className="input" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
           </Field>
         ) : null}
-        <button className="btn-primary w-full justify-center" disabled={busy}>
+        <TextureButton variant="primary" type="submit" className="w-full" disabled={busy}>
           {busy ? 'Working…' : mode === 'login' ? 'Sign in' : 'Create account'}
-        </button>
+        </TextureButton>
         <p className="text-xs text-slate-400">New accounts start as viewers; an admin can assign analyst or admin roles.</p>
         <button type="button" className="btn-ghost w-full justify-center" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
           {mode === 'login' ? 'Need an account? Register' : 'Have an account? Sign in'}

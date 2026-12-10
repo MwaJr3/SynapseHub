@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, type User } from './api';
+import { BorderBeam } from './components/ui/border-beam';
+import { TextureButton } from './components/ui/texture-button';
 import { ErrorBanner, Field, Loading } from './ui';
 import { AssessmentsPage, MapPage, ReportPage, SettingsPage } from './pages';
 
@@ -44,7 +46,8 @@ function AuthScreen({ onSignedIn }: { onSignedIn: (u: User) => void }) {
   };
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={submit} className="card w-full max-w-sm space-y-4">
+      <form onSubmit={submit} className="card relative w-full max-w-sm space-y-4 overflow-hidden">
+        <BorderBeam size={150} duration={9} />
         <div>
           <h1 className="text-xl font-semibold text-teal-300">PathWise</h1>
           <p className="mt-1 text-sm text-slate-400">Diagnostics and explainable learning paths.</p>
@@ -64,7 +67,7 @@ function AuthScreen({ onSignedIn }: { onSignedIn: (u: User) => void }) {
             </Field>
           </>
         ) : null}
-        <button className="btn-primary w-full justify-center" disabled={busy}>{busy ? 'Working…' : mode === 'login' ? 'Sign in' : 'Create account'}</button>
+        <TextureButton variant="primary" type="submit" className="w-full" disabled={busy}>{busy ? 'Working…' : mode === 'login' ? 'Sign in' : 'Create account'}</TextureButton>
         <button type="button" className="btn-ghost w-full justify-center" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
           {mode === 'login' ? 'Need an account? Register' : 'Have an account? Sign in'}
         </button>
