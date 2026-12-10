@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, type User } from './api';
 import { ErrorBanner, Field, Loading } from './ui';
+import { BorderBeam } from './components/ui/border-beam';
+import { TextureButton } from './components/ui/texture-button';
 import { TacticsPage } from './learn/TacticsPage';
 import { StrategyPage } from './learn/StrategyPage';
 import { EndgamesPage } from './learn/EndgamesPage';
@@ -64,7 +66,8 @@ function AuthScreen({ onSignedIn }: { onSignedIn: (user: User) => void }) {
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={submit} className="card w-full max-w-sm space-y-4">
+      <form onSubmit={submit} className="card relative w-full max-w-sm space-y-4 overflow-hidden">
+        <BorderBeam size={150} duration={9} />
         <div>
           <h1 className="text-xl font-semibold text-emerald-300">ChessScope</h1>
           <p className="mt-1 text-sm text-slate-400">Chess game analysis with honest labelling.</p>
@@ -81,9 +84,9 @@ function AuthScreen({ onSignedIn }: { onSignedIn: (user: User) => void }) {
             <input className="input" value={displayName} onChange={(e) => setDisplayName(e.target.value)} />
           </Field>
         ) : null}
-        <button className="btn-primary w-full justify-center" disabled={busy}>
+        <TextureButton variant="primary" type="submit" className="w-full" disabled={busy}>
           {busy ? 'Working…' : mode === 'login' ? 'Sign in' : 'Create account'}
-        </button>
+        </TextureButton>
         <button type="button" className="btn-ghost w-full justify-center" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
           {mode === 'login' ? 'Need an account? Register' : 'Have an account? Sign in'}
         </button>

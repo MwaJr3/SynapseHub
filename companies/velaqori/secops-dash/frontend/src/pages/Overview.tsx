@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, type Overview } from '../api';
 import { Card, ErrorBanner, StatusBadge, fmt, SeverityPill } from '../ui';
 import { NumberTicker } from '../components/ui/number-ticker';
+import { TextureButton } from '../components/ui/texture-button';
 import { SEVERITIES } from '../status';
 import { cn } from '../lib/cn';
 
@@ -67,9 +68,9 @@ export function OverviewPage() {
               </div>
               <p className="mt-2 text-xs text-slate-400">Scope: {m.scope || <em>not configured</em>} · {m.enabled ? 'enabled' : 'disabled'}</p>
               {m.last_run && <p className="text-xs text-slate-500">Last result {fmt(m.last_run.finished_at)}{m.last_run.message ? ` — ${m.last_run.message}` : ''}</p>}
-              <button className="btn-primary mt-3" disabled={busy !== null || !m.available} onClick={() => void run(m.id)}>
+              <TextureButton variant="primary" className="mt-3" disabled={busy !== null || !m.available} onClick={() => void run(m.id)}>
                 {busy === m.id ? 'Running…' : 'Run check'}
-              </button>
+              </TextureButton>
             </li>
           ))}
         </ul>

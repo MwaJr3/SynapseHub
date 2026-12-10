@@ -1,4 +1,6 @@
-// Adapted from magicui (MIT): https://github.com/MwaJr3/magicui — animated-circular-progress-bar. Transition disabled under prefers-reduced-motion.
+// Adapted from Magic UI (MIT) — see shared/ui-kit/LICENSES/magicui-MIT.md
+// Source: https://github.com/magicuidesign/magicui/blob/2ef6969696aa8ddea19dbaf9a77536285e318694/apps/www/registry/magicui/animated-circular-progress-bar.tsx
+// Local changes: transitions disabled under prefers-reduced-motion.
 import { cn } from "../../lib/cn"
 
 interface AnimatedCircularProgressBarProps {

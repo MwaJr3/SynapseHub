@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { TextureButton } from '../components/ui/texture-button';
 import { api, type Config } from '../api';
 import { Card, ErrorBanner } from '../ui';
 
@@ -44,7 +45,7 @@ export function SettingsPage() {
         </div>
         <p className="mt-2 text-xs text-slate-500">External integrations and scheduling are disabled and not implemented without explicit configuration.</p>
       </Card>
-      <button className="btn-primary" onClick={() => void save()}>Save configuration</button>
+      <TextureButton variant="primary" onClick={() => void save()}>Save configuration</TextureButton>
       {saved && <span role="status" className="ml-3 text-sm text-emerald-300">Saved.</span>}
     </div>
   );
