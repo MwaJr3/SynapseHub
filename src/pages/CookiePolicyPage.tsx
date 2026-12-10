@@ -100,11 +100,14 @@ export default function CookiePolicyPage() {
                   One exception to “never leaves your device”: when the
                   optional workspace sign-in is configured, the authentication
                   provider keeps its session tokens in browser storage too.
-                  Those tokens are not prototype data — they are sent only to
-                  the authentication provider when you use the signed-in
-                  workspace, and signing out removes them. Workspace content
-                  itself reaches the server only when you explicitly Push or
-                  Upload it, as described in the{' '}
+                  Those tokens are not prototype data — they are sent to the
+                  authentication provider to keep you signed in, and to the
+                  workspace API to authenticate your workspace requests, and
+                  signing out removes them. Workspace content itself reaches
+                  the server only when you explicitly Push or Upload it, and
+                  research questions you ask in the workspace go to the
+                  workspace API (only with your explicit consent are they
+                  passed to the inference service). Details live in the{' '}
                   <Link to="/privacy#use">privacy policy</Link>.
                 </p>
               ) : null}
@@ -138,8 +141,9 @@ export default function CookiePolicyPage() {
                 If the optional SynapseHub workspace is enabled on this
                 domain, sign-in tokens are kept in browser storage by the
                 authentication provider rather than in cookies, and are used
-                only to keep you signed in. No advertising or analytics
-                provider is involved.
+                to keep you signed in and to authenticate your requests to
+                the workspace API. No advertising or analytics provider is
+                involved.
               </p>
             </>
           ),

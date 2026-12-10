@@ -2,7 +2,6 @@
 
 Generated 2026-12-09 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
 
-Scope: **33 frontends**, **921 source files**, **688 findings**.
 Scope: **33 frontends**, **922 source files**, **662 findings**.
 
 ## Method and limitations
