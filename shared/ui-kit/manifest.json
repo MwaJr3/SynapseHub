@@ -8,9 +8,20 @@
     "react-use-measure": "^2.1.7"
   },
   "files": {
-    "src/components/ui": ["number-ticker", "border-beam", "blur-fade", "marquee", "direction-aware-tabs", "texture-button"],
-    "src/lib": ["cn"],
-    "src/styles": ["ui-kit"]
+    "src/components/ui": [
+      "number-ticker",
+      "border-beam",
+      "blur-fade",
+      "marquee",
+      "direction-aware-tabs",
+      "texture-button"
+    ],
+    "src/lib": [
+      "cn"
+    ],
+    "src/styles": [
+      "ui-kit"
+    ]
   },
-  "excludeFrontends": ["companies/velaqori/chessscope/frontend", "companies/velaqori/secops-dash/frontend"]
+  "excludeFrontends": []
 }

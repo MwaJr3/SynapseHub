@@ -3,7 +3,8 @@ import { GameViewer } from './board/GameViewer';
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type Analysis, type GameRow, type User , Mistake, TrainingPlan, openingsApi, type GameOpening } from './api';
 import { classificationTone, formatEval, materialLabel } from './utils';
-import { NumberTicker } from './decor';
+import { NumberTicker } from './components/ui/number-ticker';
+import { TextureButton } from './components/ui/texture-button';
 import { motion, useReducedMotion } from 'motion/react';
 import { downloadText, toCsv } from './export';
 import { Badge, Card, ConfirmButton, EmptyState, ErrorBanner, Loading, StatCard } from './ui';
@@ -38,7 +39,7 @@ function LichessCard({ onDone }: { onDone: () => void }) {
         <label className="text-xs text-slate-400">Games (max 20)
           <input className="input mt-1 w-24" type="number" min={1} max={20} value={n} onChange={(e) => setN(Number(e.target.value))} />
         </label>
-        <button className="btn-primary" disabled={busy || user.trim().length < 2}>{busy ? 'Importing...' : 'Import public games'}</button>
+        <TextureButton variant="primary" type="submit" disabled={busy || user.trim().length < 2}>{busy ? 'Importing...' : 'Import public games'}</TextureButton>
       </form>
       <p className="mt-2 text-xs text-slate-400">Only the username is sent to lichess.org, once, when you press the button. No token or password is requested or stored.</p>
       <p role="status" className="mt-1 text-sm text-slate-200">{msg}</p>
@@ -118,9 +119,9 @@ export function GamesPage() {
             value={pgn}
             onChange={(e) => setPgn(e.target.value)}
           />
-          <button className="btn-primary" disabled={!pgn.trim()} aria-describedby="import-game-hint">
+          <TextureButton variant="primary" type="submit" disabled={!pgn.trim()} aria-describedby="import-game-hint">
             Import game
-          </button>
+          </TextureButton>
           <p id="import-game-hint" className="text-xs text-slate-400">
             Paste a PGN to enable import. Analysis is local and nothing is uploaded.
           </p>

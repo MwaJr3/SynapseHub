@@ -1,0 +1,29 @@
+/* Shared UI kit styles (Tailwind v4). Imported once from each frontend's main stylesheet by sync-ui-kit.mjs.
+   - marquee keyframes/animations: from Magic UI (MIT), apps/www/styles/globals.css
+   - --shadow-inner-shadow: from cult-ui (MIT), apps/www/styles/globals.css */
+@theme {
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  --shadow-inner-shadow:
+    0px 1px 0px 0px oklch(0 0 0 / 0.02) inset,
+    0px 0px 0px 1px oklch(0 0 0 / 0.02) inset,
+    0px 0px 0px 1px oklch(1 0 0 / 0.25);
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(-100% - var(--gap))); }
+  }
+  @keyframes marquee-vertical {
+    from { transform: translateY(0); }
+    to { transform: translateY(calc(-100% - var(--gap))); }
+  }
+}
+
+/* Reduced motion: the marquees loop infinitely, so stop them outright.
+   The content stays visible and readable — nothing meaning-bearing is lost. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-vertical {
+    animation: none;
+  }
+}

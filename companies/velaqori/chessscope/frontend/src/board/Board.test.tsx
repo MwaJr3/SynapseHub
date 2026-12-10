@@ -58,11 +58,11 @@ describe('Board promotion focus management', () => {
     expect(document.activeElement).toBe(options?.[0]);
 
     await act(async () => {
-      options![0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }));
+      options![0]!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }));
     });
     expect(document.activeElement).toBe(options?.[4]);
 
-    await act(async () => options![4].click());
+    await act(async () => options![4]!.click());
     expect(host.querySelector('[role="dialog"]')).toBeNull();
     expect(document.activeElement).toBe(source);
 

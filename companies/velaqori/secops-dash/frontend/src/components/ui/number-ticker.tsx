@@ -1,5 +1,10 @@
-// Adapted from magicui (MIT): https://github.com/MwaJr3/magicui — number-ticker. Adds a prefers-reduced-motion guard.
-
+// Copied from Magic UI (MIT) — see shared/ui-kit/LICENSES/magicui-MIT.md
+// Source: https://github.com/magicuidesign/magicui/blob/2ef6969696aa8ddea19dbaf9a77536285e318694/apps/www/registry/magicui/number-ticker.tsx
+// Local changes:
+//   - import path for cn (src/lib/cn.ts)
+//   - prefers-reduced-motion: renders the final value without animating
+//   - no forced text-black/dark:text-white, so the colour is inherited
+// GENERATED COPY IN FRONTENDS: edit shared/ui-kit, then run scripts/sync-ui-kit.mjs.
 
 import { useEffect, useRef, type ComponentPropsWithoutRef } from "react"
 import { useInView, useMotionValue, useReducedMotion, useSpring } from "motion/react"
@@ -64,7 +69,10 @@ export function NumberTicker({
   if (reduced) {
     return (
       <span className={cn("inline-block tabular-nums", className)} {...props}>
-        {Intl.NumberFormat("en-US", { minimumFractionDigits: decimalPlaces, maximumFractionDigits: decimalPlaces }).format(value)}
+        {Intl.NumberFormat("en-US", {
+          minimumFractionDigits: decimalPlaces,
+          maximumFractionDigits: decimalPlaces,
+        }).format(value)}
       </span>
     )
   }
