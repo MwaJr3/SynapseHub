@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { BlurFade } from '../decor'
+import { BlurFade } from '../components/ui/blur-fade'
 import {
   ArrowRight,
   ArrowUpRight,

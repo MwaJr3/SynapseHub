@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, BookOpen, LockKeyhole } from 'lucide-react'
 import { toast } from 'sonner'
 import { Modal, Spinner } from './ui'
+import { TextureButton } from './ui/texture-button'
 import { post } from '../lib/api'
 import { useSession } from '../lib/session'
 import type { SessionInfo } from '../lib/types'
@@ -125,7 +126,7 @@ export function AuthDialog({
             {error}
           </p>
         )}
-        <button className="button primary full" disabled={form.formState.isSubmitting}>
+        <TextureButton variant="primary" type="submit" className="w-full" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? (
             <Spinner label="One moment…" small />
           ) : (
@@ -134,7 +135,7 @@ export function AuthDialog({
               <ArrowRight size={16} />
             </>
           )}
-        </button>
+        </TextureButton>
       </form>
       <p className="auth-switch">
         {mode === 'register' ? 'Already have an account?' : 'New to TranscriptWise?'}{' '}
