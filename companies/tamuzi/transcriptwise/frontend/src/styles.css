@@ -5932,14 +5932,10 @@ details > summary::-webkit-details-marker {
     height: 25px;
   }
   .topbar .icon-button {
-    width: 29px;
-    height: 30px;
-
-  min-height: 44px;
-  min-width: 44px;
-}
     width: 44px;
     height: 44px;
+    min-height: 44px;
+    min-width: 44px;
   }
   .mobile-menu-button {
     margin-right: 5px;
@@ -6038,12 +6034,8 @@ details > summary::-webkit-details-marker {
     padding: 5px 0;
     font-size: 11px;
     min-width: 0;
-    height: 30px;
-
-  min-height: 44px;
-  min-width: 44px;
-}
     height: 44px;
+    min-height: 44px;
   }
   .url-entry > svg {
     width: 17px;
@@ -6466,14 +6458,10 @@ details > summary::-webkit-details-marker {
   }
   .guide-top-actions > .icon-button,
   .guide-top-actions .dropdown > .icon-button {
-    width: 25px;
-    height: 28px;
-
-  min-height: 44px;
-  min-width: 44px;
-}
     width: 44px;
     height: 44px;
+    min-height: 44px;
+    min-width: 44px;
   }
   .guide-topline > .text-button {
     font-size: 9px;
@@ -6560,14 +6548,10 @@ details > summary::-webkit-details-marker {
     margin-top: 16px;
   }
   .section-controls > .icon-button {
-2    width: 25px;
-    height: 26px;
-
-  min-height: 44px;
-  min-width: 44px;
-}
     width: 44px;
     height: 44px;
+    min-height: 44px;
+    min-width: 44px;
   }
   .section-controls > .icon-button > svg {
     width: 14px;
