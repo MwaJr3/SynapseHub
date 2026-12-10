@@ -1,9 +1,8 @@
 # UX engine repository audit
 
-Generated 2026-12-09 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
+Generated 2026-12-10 by `northstar scan` (`npm run ux:scan`) from Northstar's static detectors.
 
-Scope: **33 frontends**, **921 source files**, **688 findings**.
-Scope: **33 frontends**, **922 source files**, **662 findings**.
+Scope: **33 frontends**, **933 source files**, **662 findings**.
 
 ## Method and limitations
 
@@ -37,7 +36,7 @@ Scope: **33 frontends**, **922 source files**, **662 findings**.
 | companies/tamuzi/transcriptwise | 38 | 0 | 0 | 577 | 0 | 0 | 569 | 8 |
 | companies/tamuzi/tutorspring | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/assetwatch | 23 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| companies/velaqori/chessscope | 28 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| companies/velaqori/chessscope | 34 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/circuitlab-calc | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/dependsecure | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/fileguard | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -46,7 +45,7 @@ Scope: **33 frontends**, **922 source files**, **662 findings**.
 | companies/velaqori/incidentflow | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/netscope | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/phishlens | 22 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| companies/velaqori/secops-dash | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| companies/velaqori/secops-dash | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/securecode-workbench | 21 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/sentinelcore | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | companies/velaqori/sentinellog | 19 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
