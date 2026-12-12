@@ -27,3 +27,13 @@
     animation: none;
   }
 }
+
+/* Tailwind's preflight resets every heading to inherit its size and weight, which flattened the
+   h1–h3 of apps that relied on the browser defaults. Restore a sensible scale in the base layer:
+   it replaces the reset, but utilities (text-xl, font-bold…) and an app's own heading rules still win. */
+@layer base {
+  h1 { font-size: 1.5rem; line-height: 1.25; font-weight: 600; }
+  h2 { font-size: 1.25rem; line-height: 1.3; font-weight: 600; }
+  h3 { font-size: 1.125rem; line-height: 1.35; font-weight: 600; }
+  h4, h5, h6 { font-weight: 600; }
+}
