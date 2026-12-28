@@ -8,7 +8,7 @@ import { renderWithProviders } from '@/test/testUtils';
 describe('theme control', () => {
   it('shows the current mode as text, not colour alone', () => {
     renderWithProviders(<ThemeControl />);
-    expect(screen.getByRole('button', { expanded: false })).toHaveTextContent('Hybrid');
+    expect(screen.getByRole('button', { expanded: false })).toHaveTextContent('Dark');
   });
 
   it('opens a menu of all four modes', async () => {
@@ -22,7 +22,7 @@ describe('theme control', () => {
     for (const label of ['Light', 'Dark', 'System', 'Hybrid']) {
       expect(screen.getByRole('menuitemradio', { name: new RegExp(`^${label}`) })).toBeInTheDocument();
     }
-    expect(screen.getByRole('menuitemradio', { name: /^Hybrid/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('menuitemradio', { name: /^Dark/ })).toHaveAttribute('aria-checked', 'true');
   });
 
   it('applies dark mode to the document and persists the choice', async () => {
@@ -90,22 +90,22 @@ describe('theme control', () => {
 
     await user.click(screen.getByRole('button', { expanded: false }));
 
-    // Starts on Hybrid; ArrowDown advances to Light, ArrowUp wraps back.
+    // Starts on Dark; ArrowDown advances to System, ArrowUp wraps back.
     await user.keyboard('{ArrowDown}');
     await waitFor(() => {
-      expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
+      expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('system');
     });
     await user.keyboard('{ArrowDown}');
-    await waitFor(() => {
-      expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
-    });
-    await user.keyboard('{ArrowUp}');
-    await waitFor(() => {
-      expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
-    });
-    await user.keyboard('{ArrowUp}');
     await waitFor(() => {
       expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('hybrid');
+    });
+    await user.keyboard('{ArrowUp}');
+    await waitFor(() => {
+      expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('system');
+    });
+    await user.keyboard('{ArrowUp}');
+    await waitFor(() => {
+      expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
     });
   });
 

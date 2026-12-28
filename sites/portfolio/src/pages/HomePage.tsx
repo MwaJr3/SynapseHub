@@ -14,6 +14,7 @@ import { ProjectCard } from '@/components/project/ProjectCard';
 import { HeroDiagram } from '@/components/home/HeroDiagram';
 import { KineticHero } from '@/components/motion/KineticHero';
 import { MagneticCTA } from '@/components/motion/MagneticCTA';
+import { StaggerReveal, StaggerItem } from '@/components/motion/StaggerReveal';
 
 export default function HomePage() {
   usePageMeta({
@@ -104,11 +105,13 @@ export default function HomePage() {
               }
             />
 
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+            <StaggerReveal className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {featuredProjects.map((project) => (
-                <ProjectCard key={project.slug} project={project} variant="compact" />
+                <StaggerItem key={project.slug}>
+                  <ProjectCard project={project} variant="compact" />
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerReveal>
 
             <p className="mt-6 text-sm text-fg-subtle">
               Previews are representative artwork drawn from each project&apos;s documented feature set — not
@@ -171,9 +174,10 @@ export default function HomePage() {
               title="What I spend my time on"
               description="Six areas, each grounded in shipped projects rather than listed as a specialisation."
             />
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <StaggerReveal className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {technicalFocus.map((area) => (
-                <Panel key={area.title} className="card-interactive h-full bg-surface">
+                <StaggerItem key={area.title} className="h-full">
+                <Panel className="card-interactive h-full bg-surface">
                   <Link to={area.to} className="group flex h-full flex-col">
                     <span className="flex size-9 items-center justify-center rounded-lg border border-line bg-surface-sunken text-accent">
                       <FocusIcon title={area.title} />
@@ -193,8 +197,9 @@ export default function HomePage() {
                     </span>
                   </Link>
                 </Panel>
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerReveal>
           </Container>
         </SectionSpacing>
       </Section>
@@ -214,17 +219,17 @@ export default function HomePage() {
               }
             />
 
-            <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <StaggerReveal as="ol" className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
               {engineeringProcess.map((stage, index) => (
-                <li key={stage.stage} className="relative">
+                <StaggerItem as="li" key={stage.stage} className="relative">
                   <Panel className="h-full bg-surface">
                     <span className="font-mono text-[0.7rem] text-accent">0{index + 1}</span>
                     <h3 className="mt-2 text-base font-semibold text-fg">{stage.stage}</h3>
                     <p className="mt-2 text-[0.85rem] leading-relaxed text-fg-muted">{stage.body}</p>
                   </Panel>
-                </li>
+                </StaggerItem>
               ))}
-            </ol>
+            </StaggerReveal>
           </Container>
         </SectionSpacing>
       </Section>

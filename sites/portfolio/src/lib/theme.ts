@@ -15,18 +15,19 @@ export type ResolvedTheme = 'light' | 'dark';
 export const THEME_STORAGE_KEY = 'mw-theme';
 
 /**
- * The mode used when nothing valid is stored. `hybrid` is the deliberate
- * default composition of this site: light editorial surfaces with dark
- * technical panels. Change it here — and in the pre-paint script in
- * `index.html`, which cannot import this module — to change the site default.
+ * The mode used when nothing valid is stored. `dark` is the default: a
+ * consistent dark scheme across the whole site. Visitors who prefer the mixed
+ * light-editorial / dark-panel composition can choose `hybrid` from the theme
+ * control. Change it here — and in the pre-paint script in `index.html`, which
+ * cannot import this module — to change the site default.
  */
-export const DEFAULT_THEME_MODE: ThemeMode = 'hybrid';
+export const DEFAULT_THEME_MODE: ThemeMode = 'dark';
 
 export const themeModes: { id: ThemeMode; label: string; description: string }[] = [
   { id: 'light', label: 'Light', description: 'Consistent light surfaces everywhere' },
   { id: 'dark', label: 'Dark', description: 'Consistent dark surfaces everywhere' },
   { id: 'system', label: 'System', description: 'Follow the operating-system preference' },
-  { id: 'hybrid', label: 'Hybrid', description: 'Default composition: light editorial sections with dark technical panels' },
+  { id: 'hybrid', label: 'Hybrid', description: 'Light editorial sections with dark technical panels' },
 ];
 
 const validModes = new Set<ThemeMode>(['light', 'dark', 'system', 'hybrid']);

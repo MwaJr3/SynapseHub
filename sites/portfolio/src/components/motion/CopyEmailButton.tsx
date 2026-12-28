@@ -42,10 +42,10 @@ export function CopyEmailButton({
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={copied ? 'check' : 'copy'}
-            initial={{ scale: 0.4, opacity: 0, y: 4 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.4, opacity: 0, y: -4 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 22 }}
+            initial={{ scale: 0.4, opacity: 0, y: 4, filter: 'blur(3px)' }}
+            animate={{ scale: 1, opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ scale: 0.4, opacity: 0, y: -4, filter: 'blur(3px)' }}
+            transition={{ type: 'spring', stiffness: 400, damping: 22, filter: { duration: 0.18 } }}
             className="inline-flex"
           >
             <Icon name={copied ? 'check' : 'copy'} size={15} aria-hidden />
