@@ -4,8 +4,10 @@ import { useProjectQuery } from '@/hooks/useProjectQuery';
 import { usePageMeta } from '@/lib/seo';
 import { Container, Section, SectionSpacing } from '@/components/ui/Layout';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { ProjectCard } from '@/components/project/ProjectCard';
 import { NoProjectResults, ProjectFilters } from '@/components/project/ProjectFilters';
+import { FlipGrid } from '@/components/motion/FlipGrid';
+import { FlipCard } from '@/components/motion/FlipCard';
+import { AnimatePresence } from 'motion/react';
 
 export default function ProjectsPage() {
   const query = useProjectQuery();
@@ -72,11 +74,13 @@ export default function ProjectsPage() {
               {query.results.length === 0 ? (
                 <NoProjectResults query={query.query} onReset={query.reset} />
               ) : (
-                <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                  {query.results.map((project) => (
-                    <ProjectCard key={project.slug} project={project} />
-                  ))}
-                </div>
+                <FlipGrid>
+                  <AnimatePresence mode="popLayout">
+                    {query.results.map((project) => (
+                      <FlipCard key={project.slug} project={project} />
+                    ))}
+                  </AnimatePresence>
+                </FlipGrid>
               )}
             </div>
           </Container>

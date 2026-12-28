@@ -23,6 +23,7 @@ import { Button, LinkButton } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { StateBlock, Spinner } from '@/components/ui/StateBlock';
 import { CopyButton } from '@/components/ui/CopyButton';
+import { CopyEmailButton } from '@/components/motion/CopyEmailButton';
 
 type DeliveryState =
   | { status: 'idle' }
@@ -417,6 +418,11 @@ export default function ContactPage() {
                       href={emailConfigured ? `mailto:${profile.email}` : undefined}
                       unavailable={!emailConfigured}
                     />
+                    {emailConfigured ? (
+                      <li>
+                        <CopyEmailButton value={profile.email} />
+                      </li>
+                    ) : null}
                     {configuredLinks().map((link) => (
                       <ContactRow
                         key={link.kind}

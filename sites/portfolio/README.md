@@ -78,7 +78,7 @@ route table, so they cannot come back by accident.
 - **Vite 7** — dev server, build, preview (with an SPA-fallback plugin so deep links work under `vite preview`)
 - **Tailwind CSS 4** via `@tailwindcss/vite`, with a hand-written token layer in `src/styles/tokens.css` (no Tailwind config file needed)
 - **react-router-dom 7** — `BrowserRouter`, lazy route chunks, scroll restoration
-- **Vitest 3** + **Testing Library** + **jsdom** — 261 tests across 10 files
+- **Vitest 3** + **Testing Library** + **jsdom** — 292 tests across 16 files
 - **ESLint 9** with `typescript-eslint`, `react-hooks`, `react-refresh`
 - Fonts: Inter Variable + JetBrains Mono Variable, self-hosted through `@fontsource-variable/*` (no third-party font requests)
 
@@ -116,7 +116,7 @@ inventing values.
 | `npm run preview` | Serves `dist/` on port 4173, including SPA fallback for deep links |
 | `npm run typecheck` | `tsc -b --pretty` |
 | `npm run lint` | ESLint over the whole repo |
-| `npm test` | Vitest, single run (10 files, 261 tests) |
+| `npm test` | Vitest, single run (16 files, 292 tests) |
 | `npm run test:watch` | Vitest in watch mode |
 | `npm run sitemap` | Writes `public/sitemap.xml` + `public/robots.txt` from the real route table |
 | `npm run sitemap:check` | Fails if those committed files are stale |
@@ -400,15 +400,25 @@ constant). Update `src/lib/theme.test.ts` if it asserts the old default.
   success only after the clipboard write resolves, and report failure honestly.
 - Preview artwork is `role="img"` with a descriptive `aria-label` taken from
   the project record, and states that it is representative.
-- All motion honours `prefers-reduced-motion: reduce` (reveal-on-scroll
-  degrades to fully visible, transitions are disabled).
+- All motion honours `prefers-reduced-motion: reduce`. The app root wraps the
+  shell in `MotionConfig reducedMotion="user"`, so every transition collapses
+  to its final state for visitors who prefer reduced motion.
+- The motion system is built on `motion/react` and adds: an **elastic floating
+  dock** (the header), a **kinetic hero** (staggered, gently floating diagram),
+  a **FLIP project grid** (cards animate to new positions when filtering,
+  searching or sorting), **spotlight borders** on cards (decorative pointer
+  glow, dormant until a mouse is present), a **shared-element morph** (the
+  project visual morphs from a card into its case-study page on navigation),
+  **magnetic CTAs**, and a **magnetic copy-email button**. Every motion is
+  decorative — it never changes focus order, hit area, meaning or the
+  keyboard experience.
 - Responsive from 360 px up with no horizontal overflow; the mobile nav traps
   focus, closes on Escape and on navigation, and locks body scroll.
 
 ## Tests
 
 ```bash
-npm test          # 261 tests, 10 files
+npm test          # 292 tests, 16 files
 npm run test:watch
 ```
 
@@ -424,6 +434,7 @@ npm run test:watch
 | `src/test/routing.test.tsx` | every route renders and sets a title, 404s (including excluded slugs), `/engineering` alias, homepage content and "no GitHub link until configured", case-study sections, prev/next, back links, copy-stack behaviour, about/skills/approach/contact honesty, nav shell, mobile nav |
 | `src/test/seo.test.ts` | sitemap ↔ route table parity, nine case studies present, excluded slugs absent, XML well-formedness, no invented domain, robots.txt |
 | `src/test/app.test.tsx` | the real `App` composition (providers + router) renders, deep URL renders its case study, and `main.tsx` never adds a second router |
+| `src/components/motion/motion.test.tsx` | magnetic CTA routing (internal / external / disabled), copy-email honesty, decorative spotlight, kinetic hero, FLIP card link contract |
 
 Tests mount `AppShell` (exported from `src/App.tsx`) inside a `MemoryRouter` —
 never `App`, which contains its own `BrowserRouter`.
@@ -444,10 +455,15 @@ so every unknown path returns `index.html` (otherwise deep links such as
 `/projects/netscope` 404 on a hard reload). `vite.config.ts` already does this
 for `npm run preview`, and `vercel.json` (shipped here) does it for Vercel.
 
-**Live:** https://mwangala-portfolio.vercel.app — deployed from
-`MwaJr3/SynapseHub` (`main`, root `projects/mysul/mwangala-portfolio`) with
-`VITE_SITE_URL` set, so canonical URLs and the sitemap are absolute in
-production. Pushes to `main` redeploy automatically.
+### Vercel (config-only)
+
+A `vercel.json` at the site root configures Vercel for a static SPA deploy:
+Vite framework, `npm run build`, `dist/` output, an SPA rewrite, security
+headers, and immutable caching for hashed `/assets/*` and `/portraits/*`
+files. **This is config-only — no deployment is performed.** To deploy, import
+the repository into a Vercel project (or run `vercel` from this directory) and
+set `VITE_SITE_URL` as a build environment variable so canonical URLs and the
+sitemap use absolute URLs.
 
 Set `VITE_BASE_PATH=/your-repo/` when deploying under a sub-path (GitHub Pages
 project sites, for example).
@@ -469,6 +485,9 @@ Reported as-is, so nothing here surprises you:
 - **Project visuals are hand-drawn, representative SVG previews**, not
   screenshots of running applications. Add real screenshots via
   `preview.screenshot` when you have them.
+- **The About page portrait is an owner-supplied photo**, used as-is with
+  honest alt text; the remaining supplied images live in `public/portraits/`
+  as available assets. Project visuals are still the drawn previews above.
 - **All numbers shown inside preview artwork are illustrative sample data**,
   labelled as such, and are not measurements from a live system.
 - **The committed sitemap uses relative URLs** until `VITE_SITE_URL` is set,
@@ -484,9 +503,9 @@ Reported as-is, so nothing here surprises you:
 | --- | --- | --- |
 | Types | `npm run typecheck` | pass, 0 errors |
 | Lint | `npm run lint` | pass, 0 errors / 0 warnings |
-| SEO files | `npm run sitemap:check` | pass (15 routes) |
-| Tests | `npm test` | 271 passed, 0 failed |
-| Build | `npm run build` | pass (measured 2026-10-24): entry 34.8 kB (11.9 kB gzip), content 204.2 kB (65.5 kB gzip), react 261.2 kB (83.0 kB gzip), artwork 45.0 kB (12.0 kB gzip), CSS 47.0 kB (9.5 kB gzip) + vendor CSS 6.6 kB (2.8 kB gzip) |
+| SEO files | `npm run sitemap:check` | pass (17 routes) |
+| Tests | `npm test` | 292 passed, 0 failed |
+| Build | `npm run build` | pass (2026-12-28): entry 43.2 kB (14.2 kB gzip), content 33.9 kB (11.9 kB gzip), react 256.3 kB (81.4 kB gzip), vendor 158.8 kB (55.4 kB gzip), artwork 215.6 kB (66.9 kB gzip) |
 | Deep links | `npm run preview` + `curl` on `/projects/netscope`, `/nope`, `/robots.txt`, `/sitemap.xml` | all 200; deep links serve `index.html` with correct absolute asset URLs |
 | Dev server | `npm run dev` + `curl` sweep of the module graph | 200 on every module; Tailwind utilities present in the compiled CSS |
 

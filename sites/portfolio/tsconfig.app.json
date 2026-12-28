@@ -21,9 +21,8 @@
     "noUncheckedSideEffectImports": true,
     "exactOptionalPropertyTypes": true,
 
-    "types": ["vitest/globals", "@testing-library/jest-dom"],
+    "types": ["vitest/globals", "@testing-library/jest-dom", "node"],
 
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     }
