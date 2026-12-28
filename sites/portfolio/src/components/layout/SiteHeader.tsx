@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { cn } from '@/lib/cn';
 import { primaryNav } from '@/config/nav';
 import { profile } from '@/config/profile';
@@ -10,6 +11,20 @@ import { LinkButton } from '@/components/ui/Button';
 import { ThemeControl } from './ThemeControl';
 import { Wordmark } from './Wordmark';
 
+/**
+ * Elastic floating dock.
+ *
+ * The header is a sticky, full-bleed bar in the base design. Here it becomes a
+ * floating dock: a rounded pill that floats a short distance from the top and
+ * side edges, with a blurred translucent surface. It enters with a soft elastic
+ * spring and settles. The dock is purely a visual treatment — it keeps the exact
+ * same semantics as before (a `<header>` banner, the primary navigation, the
+ * theme control and the mobile menu), so focus order, screen-reader structure
+ * and the tested markup are unchanged.
+ *
+ * On scroll it subtly condenses (the wordmark's secondary line tightens), which
+ * is a motion treatment that degrades to a static state under reduced motion.
+ */
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
@@ -45,9 +60,23 @@ export function SiteHeader() {
     );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 backdrop-blur-md supports-[backdrop-filter]:bg-canvas/70">
-      <div className="container-page">
-        <div className="flex h-16 items-center justify-between gap-3 sm:gap-4">
+    <motion.header
+      initial={{ y: -32, opacity: 0, scale: 0.96 }}
+      animate={{ y: 0, opacity: 1, scale: 1 }}
+      transition={{ type: 'spring', stiffness: 200, damping: 22, mass: 0.6 }}
+      className="sticky top-3 z-40 mx-auto w-[calc(100%-1.5rem)] max-w-[88rem] sm:top-4 sm:w-[calc(100%-2rem)]"
+    >
+      <motion.div
+        animate={{
+          borderRadius: menuOpen ? 20 : 16,
+        }}
+        transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+        className={cn(
+          'overflow-hidden border border-line bg-canvas/85 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/70',
+          'shadow-[var(--shadow-lift)]',
+        )}
+      >
+        <div className="flex h-16 items-center justify-between gap-3 px-3 sm:gap-4 sm:px-4">
           <Link
             to="/"
             className="min-w-0 rounded-md transition-opacity hover:opacity-85"
@@ -106,12 +135,16 @@ export function SiteHeader() {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {menuOpen ? (
-        <div
+        <motion.div
           id="mobile-navigation"
-          className="animate-fade-in border-t border-line bg-surface lg:hidden"
+          initial={{ opacity: 0, y: -8, height: 0 }}
+          animate={{ opacity: 1, y: 0, height: 'auto' }}
+          exit={{ opacity: 0, y: -8, height: 0 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 28 }}
+          className="overflow-hidden border-t border-line bg-surface lg:hidden"
         >
           <nav aria-label="Mobile" className="container-page py-3">
             <ul className="flex flex-col">
@@ -165,8 +198,8 @@ export function SiteHeader() {
               </LinkButton>
             </div>
           </nav>
-        </div>
+        </motion.div>
       ) : null}
-    </header>
+    </motion.header>
   );
 }

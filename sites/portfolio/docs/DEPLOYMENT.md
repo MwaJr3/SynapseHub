@@ -85,27 +85,42 @@ then redeploy. (Alternatively use a file-based redirect: a `_redirects` file in
 
 ### Vercel
 
-**Removed on 2026-10-28.** This project used to ship a `vercel.json` (rewrite, SPA
-fallback, security headers, immutable caching for hashed assets) and it was live at
-`https://mwangala-portfolio.vercel.app`. The file was deleted and the project is no
-longer configured to deploy anywhere — see `docs/deployment/README.md` at the
-repository root for why and for what a redeployment needs.
-
-The rewrite shape is still useful if a static host is chosen later:
+This project ships a `vercel.json` at the site root. It declares the Vite
+framework, runs `npm run build`, publishes `dist/`, and adds an SPA rewrite so
+deep links like `/projects/netscope` render on a hard reload. Security headers
+are set, and hashed `/assets/*` plus `/portraits/*` files are cached
+immutably while `index.html` stays short-cache.
 
 ```json
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "framework": "vite",
+  "installCommand": "npm install --legacy-peer-deps",
+  "headers": [
+    { "source": "/assets/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
+    { "source": "/((?!assets/).*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }] }
+  ],
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
 }
 ```
 
+`installCommand` uses `--legacy-peer-deps` because the monorepo's
+`typescript-eslint` peer set is resolved that way (see `package.json`); the
+production build itself needs no special flags.
+
 `VITE_SITE_URL` is a **build-time** value: it is read by both the app (canonical /
 `og:url`) and `scripts/generate-seo.mjs` (absolute sitemap `<loc>` and the
-`robots.txt` `Sitemap:` line). The committed `public/sitemap.xml` stays relative on
-purpose so `npm run sitemap:check` passes in a checkout with no `.env`.
+`robots.txt` `Sitemap:` line). Set it as a Vercel **build environment
+variable** (Project → Settings → Environment) before the first deploy. The
+committed `public/sitemap.xml` stays relative on purpose so `npm run sitemap:check`
+passes in a checkout with no `.env`.
+
+> The `vercel.json` was removed on 2026-10-28 and has since been restored for
+> config-only deployment setup. No actual deployment is performed from this
+> configuration — it is committed so the project can be connected to a Vercel
+> project and deployed by running `vercel` or importing the repository.
 
 ### Cloudflare Pages
 
@@ -269,7 +284,7 @@ Deployment is the wrong moment to discover placeholder copy. Before you ship:
    (`preview.screenshot` → a file in `public/screenshots/`). Until then the
    artwork stays, and stays labelled.
 5. **Re-run the checks:** `npm run check` (typecheck → lint → sitemap:check →
-   261 tests → build).
+   285 tests → build).
 6. **Submit the sitemap** to search consoles once `VITE_SITE_URL` is live.
 
 ## 5. Continuous integration
@@ -282,6 +297,6 @@ Deployment is the wrong moment to discover placeholder copy. Before you ship:
 ```
 
 It fails on a type error, a lint error, a stale `sitemap.xml`/`robots.txt`, any
-of the 261 tests (including "exactly nine projects", "excluded projects appear
+of the 285 tests (including "exactly nine projects", "excluded projects appear
 nowhere", "no hardcoded colours in preview artwork", "no external link without
 a configured URL"), or a build error.

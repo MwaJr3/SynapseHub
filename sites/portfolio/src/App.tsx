@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { LayoutGroup, MotionConfig } from 'motion/react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { CompanyLayout } from '@/components/layout/CompanyChrome';
@@ -33,39 +34,43 @@ export function AppShell() {
   const location = useLocation();
 
   return (
-    <div className="flex min-h-screen flex-col bg-canvas text-fg">
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-fg"
-      >
-        Skip to main content
-      </a>
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-screen flex-col bg-canvas text-fg">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-fg"
+        >
+          Skip to main content
+        </a>
 
-      <SiteHeader />
+        <SiteHeader />
 
-      <main id="main" className="flex-1">
-        <Suspense key={location.pathname} fallback={<RouteLoading />}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/projects" element={<ProjectsPage />} />
-            <Route path="/projects/:slug" element={<ProjectDetailPage />} />
-            <Route path="/skills" element={<SkillsPage />} />
-            <Route path="/approach" element={<ApproachPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/earlier-work" element={<EarlierWorkPage />} />
+        <LayoutGroup>
+          <main id="main" className="flex-1">
+            <Suspense key={location.pathname} fallback={<RouteLoading />}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/projects" element={<ProjectsPage />} />
+                <Route path="/projects/:slug" element={<ProjectDetailPage />} />
+                <Route path="/skills" element={<SkillsPage />} />
+                <Route path="/approach" element={<ApproachPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/earlier-work" element={<EarlierWorkPage />} />
 
-            {/* Convenience aliases for older links. */}
-            <Route path="/engineering-approach" element={<Navigate to="/approach" replace />} />
-            <Route path="/engineering" element={<Navigate to="/approach" replace />} />
+                {/* Convenience aliases for older links. */}
+                <Route path="/engineering-approach" element={<Navigate to="/approach" replace />} />
+                <Route path="/engineering" element={<Navigate to="/approach" replace />} />
 
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Suspense>
-      </main>
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
+          </main>
+        </LayoutGroup>
 
-      <SiteFooter />
-    </div>
+        <SiteFooter />
+      </div>
+    </MotionConfig>
   );
 }
 

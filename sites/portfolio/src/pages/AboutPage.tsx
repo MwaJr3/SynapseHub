@@ -78,6 +78,21 @@ export default function AboutPage() {
               </div>
 
               <aside className="flex flex-col gap-4">
+                {/* Owner-supplied portrait. The image is used as-is — the likeness
+                    is never altered or regenerated. Alt text describes it honestly
+                    for screen readers. */}
+                <div className="overflow-hidden rounded-xl border border-line bg-surface">
+                  <img
+                    src="/portraits/f6818afe-4230-44fb-9b54-83817b34ec80_3.jpg"
+                    alt="Portrait of Mwangala, the developer behind this portfolio."
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/5] w-full object-cover object-top"
+                  />
+                  <p className="border-t border-line px-4 py-2 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-fg-subtle">
+                    Portrait
+                  </p>
+                </div>
                 <Panel className="bg-surface">
                   <h2 className="text-sm font-semibold text-fg">At a glance</h2>
                   <dl className="mt-4 space-y-3.5">

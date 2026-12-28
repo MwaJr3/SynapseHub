@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { getPreview } from '@/components/previews';
 import type { Project } from '@/types/project';
 import { cn } from '@/lib/cn';
@@ -8,23 +9,30 @@ import { cn } from '@/lib/cn';
  * If a real screenshot has been configured (`preview.screenshot`) it is used;
  * otherwise the project-specific drawn preview renders. The drawn artwork is
  * always labelled as representative, never as a screenshot of a deployed app.
+ *
+ * Shared-element transition: the visual is a `motion` element carrying a stable
+ * `layoutId` (the project slug). Because both the directory card and the
+ * case-study page render this same component, navigating from a card to its
+ * case study morphs the visual from one position to the other instead of
+ * swapping it. The morph is handled by the app-level `LayoutGroup` and collapses
+ * to a plain swap under reduced motion.
  */
 export function ProjectVisual({
   project,
   className,
   labelArtwork = true,
+  shared = true,
 }: {
   project: Project;
   className?: string;
   labelArtwork?: boolean;
+  /** Participate in the shared-element morph (default on). */
+  shared?: boolean;
 }) {
   const preview = getPreview(project);
 
-  return (
-    <div
-      data-accent={project.accent}
-      className={cn('relative isolate overflow-hidden bg-canvas', className)}
-    >
+  const content = (
+    <>
       {project.preview.screenshot ? (
         <img
           src={project.preview.screenshot}
@@ -46,6 +54,28 @@ export function ProjectVisual({
           Representative preview
         </p>
       ) : null}
-    </div>
+    </>
+  );
+
+  if (!shared) {
+    return (
+      <div
+        data-accent={project.accent}
+        className={cn('relative isolate overflow-hidden bg-canvas', className)}
+      >
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <motion.div
+      layout
+      layoutId={`visual-${project.slug}`}
+      data-accent={project.accent}
+      className={cn('relative isolate overflow-hidden bg-canvas', className)}
+    >
+      {content}
+    </motion.div>
   );
 }

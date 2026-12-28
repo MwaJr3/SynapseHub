@@ -12,6 +12,8 @@ import { Icon } from '@/components/ui/Icon';
 import { Panel } from '@/components/ui/Panel';
 import { ProjectCard } from '@/components/project/ProjectCard';
 import { HeroDiagram } from '@/components/home/HeroDiagram';
+import { KineticHero } from '@/components/motion/KineticHero';
+import { MagneticCTA } from '@/components/motion/MagneticCTA';
 
 export default function HomePage() {
   usePageMeta({
@@ -53,16 +55,16 @@ export default function HomePage() {
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <LinkButton to="/projects" variant="primary" size="lg" icon="arrow-right" iconPosition="end">
+                <MagneticCTA to="/projects" variant="primary" size="lg" icon="arrow-right" iconPosition="end">
                   Explore my projects
-                </LinkButton>
-                <LinkButton to="/contact" variant="outline" size="lg">
+                </MagneticCTA>
+                <MagneticCTA to="/contact" variant="outline" size="lg">
                   Get in touch
-                </LinkButton>
+                </MagneticCTA>
                 {github ? (
-                  <LinkButton href={github.url} variant="ghost" size="lg" icon="github">
+                  <MagneticCTA href={github.url} variant="ghost" size="lg" icon="github">
                     View GitHub
-                  </LinkButton>
+                  </MagneticCTA>
                 ) : null}
               </div>
 
@@ -80,7 +82,9 @@ export default function HomePage() {
               </dl>
             </div>
 
-            <HeroDiagram className="w-full" />
+            <KineticHero className="w-full">
+              <HeroDiagram className="w-full" />
+            </KineticHero>
           </div>
         </Container>
       </Section>
@@ -244,12 +248,12 @@ export default function HomePage() {
               <p className="mt-4 text-sm text-fg-subtle">{profile.availability}</p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                <LinkButton to="/contact" variant="primary" size="lg" icon="mail">
+                <MagneticCTA to="/contact" variant="primary" size="lg" icon="mail">
                   {hasContactEmail() ? `Email ${profile.email}` : 'Contact details'}
-                </LinkButton>
-                <LinkButton to="/projects" variant="outline" size="lg">
+                </MagneticCTA>
+                <MagneticCTA to="/projects" variant="outline" size="lg">
                   Browse the projects first
-                </LinkButton>
+                </MagneticCTA>
               </div>
 
               {configuredLinks().length > 0 ? (

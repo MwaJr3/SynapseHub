@@ -5,6 +5,7 @@ import { isUsableLink } from '@/lib/links';
 import { Icon } from '@/components/ui/Icon';
 import { TechTag } from '@/components/ui/Badge';
 import { ProjectVisual } from './ProjectVisual';
+import { Spotlight } from '@/components/motion/Spotlight';
 
 export interface ProjectCardProps {
   project: Project;
@@ -35,6 +36,10 @@ export function ProjectCard({ project, variant = 'full', className }: ProjectCar
         className,
       )}
     >
+      {/* Decorative spotlight border that follows the pointer; opacity 0 until a
+          mouse is present, so it never affects the static or keyboard experience. */}
+      <Spotlight className="pointer-events-none absolute inset-0 z-[1] opacity-0 group-hover:opacity-100" />
+
       <Link
         to={`/projects/${project.slug}`}
         className="absolute inset-0 z-10 rounded-xl"
