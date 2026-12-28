@@ -30,11 +30,11 @@
 
     <script>
       // Runs before first paint so the visitor never sees a theme flash.
-      // Modes: 'light' | 'dark' | 'system' | 'hybrid' (default composition).
+      // Modes: 'light' | 'dark' | 'system' | 'hybrid'. Dark is the default.
       (function () {
         try {
           var stored = localStorage.getItem('mw-theme');
-          var mode = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'hybrid';
+          var mode = stored === 'light' || stored === 'dark' || stored === 'system' || stored === 'hybrid' ? stored : 'dark';
           var resolved = mode;
           if (mode === 'system') {
             resolved = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -48,7 +48,7 @@
           }
         } catch (e) {
           /* localStorage unavailable (private mode / blocked storage) — the
-             stylesheet default (hybrid light) still renders correctly. */
+             stylesheet default (dark) still renders correctly. */
         }
       })();
     </script>

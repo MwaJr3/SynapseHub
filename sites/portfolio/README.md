@@ -33,6 +33,7 @@ behaviour, theme persistence, 404 handling).
 15. [Tests](#tests)
 16. [Deployment](#deployment)
 17. [Honest state and known limitations](#honest-state-and-known-limitations)
+18. [Documentation](#documentation)
 
 ---
 
@@ -347,7 +348,9 @@ this repo — anything prefixed `VITE_` ships to the browser.
 
 The design system is a deliberate **hybrid** composition: light surfaces for
 the hero, about, long-form copy and skills; dark technical panels for project
-previews, diagrams, code and the footer.
+previews, diagrams, code and the footer. The **default mode is `dark`** — a
+deliberate choice for a developer/technical portfolio — and it is fully
+switchable.
 
 - `src/styles/tokens.css` — all colour, spacing, typography and shadow tokens.
   `@theme` registers them with Tailwind; `:root` is the light palette,
@@ -355,7 +358,7 @@ previews, diagrams, code and the footer.
   `[data-panel='light']` the hybrid overrides, and `[data-accent='…']` the nine
   per-project hues (retuned for dark surfaces).
 - `src/lib/theme.ts` — pure logic: modes `light | dark | system | hybrid`
-  (default **hybrid**), storage key `mw-theme`, `applyTheme()` contract
+  (default **dark**), storage key `mw-theme`, `applyTheme()` contract
   (`data-theme-mode` always, `data-theme` only for explicit modes,
   `color-scheme` kept in sync).
 - `src/hooks/useTheme.tsx` — `ThemeProvider` + `useTheme()`.
@@ -403,22 +406,30 @@ constant). Update `src/lib/theme.test.ts` if it asserts the old default.
 - All motion honours `prefers-reduced-motion: reduce`. The app root wraps the
   shell in `MotionConfig reducedMotion="user"`, so every transition collapses
   to its final state for visitors who prefer reduced motion.
+- Iconography uses [`lucide-react`](https://lucide.dev), a single consistent,
+  stroke-based set, exposed through the unchanged `Icon` component API
+  (`src/components/ui/Icon.tsx`). Brand glyphs were removed from Lucide core,
+  so `github` maps to `Code2` and `linkedin` to `Briefcase`; link labels carry
+  the destination name so the icon is never the only signal.
 - The motion system is built on `motion/react` and adds: an **elastic floating
   dock** (the header), a **kinetic hero** (staggered, gently floating diagram),
   a **FLIP project grid** (cards animate to new positions when filtering,
   searching or sorting), **spotlight borders** on cards (decorative pointer
   glow, dormant until a mouse is present), a **shared-element morph** (the
   project visual morphs from a card into its case-study page on navigation),
-  **magnetic CTAs**, and a **magnetic copy-email button**. Every motion is
-  decorative — it never changes focus order, hit area, meaning or the
-  keyboard experience.
+  **magnetic CTAs**, and a **magnetic copy-email button** (with a subtle-blur
+  icon crossfade on copy confirmation), a **pulse-to-confirm** on the contact
+  form's submit button (fires only after a successful send/draft), and
+  **staggered reveals** on section grids. Every motion is decorative — it never
+  changes focus order, hit area, meaning or the keyboard experience. The full
+  system is documented in **[docs/INTERACTION_DESIGN.md](docs/INTERACTION_DESIGN.md)**.
 - Responsive from 360 px up with no horizontal overflow; the mobile nav traps
   focus, closes on Escape and on navigation, and locks body scroll.
 
 ## Tests
 
 ```bash
-npm test          # 292 tests, 16 files
+npm test          # all tests pass, 16 files
 npm run test:watch
 ```
 
@@ -434,7 +445,7 @@ npm run test:watch
 | `src/test/routing.test.tsx` | every route renders and sets a title, 404s (including excluded slugs), `/engineering` alias, homepage content and "no GitHub link until configured", case-study sections, prev/next, back links, copy-stack behaviour, about/skills/approach/contact honesty, nav shell, mobile nav |
 | `src/test/seo.test.ts` | sitemap ↔ route table parity, nine case studies present, excluded slugs absent, XML well-formedness, no invented domain, robots.txt |
 | `src/test/app.test.tsx` | the real `App` composition (providers + router) renders, deep URL renders its case study, and `main.tsx` never adds a second router |
-| `src/components/motion/motion.test.tsx` | magnetic CTA routing (internal / external / disabled), copy-email honesty, decorative spotlight, kinetic hero, FLIP card link contract |
+| `src/components/motion/motion.test.tsx` | magnetic CTA routing (internal / external / disabled), copy-email honesty + blur crossfade, decorative spotlight, kinetic hero, FLIP card link contract, pulse-to-confirm, staggered reveal |
 
 Tests mount `AppShell` (exported from `src/App.tsx`) inside a `MemoryRouter` —
 never `App`, which contains its own `BrowserRouter`.
@@ -504,7 +515,7 @@ Reported as-is, so nothing here surprises you:
 | Types | `npm run typecheck` | pass, 0 errors |
 | Lint | `npm run lint` | pass, 0 errors / 0 warnings |
 | SEO files | `npm run sitemap:check` | pass (17 routes) |
-| Tests | `npm test` | 292 passed, 0 failed |
+| Tests | `npm test` | 296 passed, 0 failed |
 | Build | `npm run build` | pass (2026-12-28): entry 43.2 kB (14.2 kB gzip), content 33.9 kB (11.9 kB gzip), react 256.3 kB (81.4 kB gzip), vendor 158.8 kB (55.4 kB gzip), artwork 215.6 kB (66.9 kB gzip) |
 | Deep links | `npm run preview` + `curl` on `/projects/netscope`, `/nope`, `/robots.txt`, `/sitemap.xml` | all 200; deep links serve `index.html` with correct absolute asset URLs |
 | Dev server | `npm run dev` + `curl` sweep of the module graph | 200 on every module; Tailwind utilities present in the compiled CSS |
@@ -516,3 +527,21 @@ Reported as-is, so nothing here surprises you:
 contrast reviewed by eye only, and the contact form's HTTP path has never been
 exercised against a live endpoint (none is configured). Full details in
 [`docs/qa/QA-REPORT.md`](docs/qa/QA-REPORT.md).
+
+## Documentation
+
+The delivery knowledge base lives in `docs/`:
+
+- **[docs/INTERACTION_DESIGN.md](docs/INTERACTION_DESIGN.md)** — the
+  interaction/motion design system: primitives, the patterns they implement,
+  the accessibility guardrails, the composition map, and reduced-motion
+  behaviour.
+- **[docs/PRD.md](docs/PRD.md)** — product requirements for this evolution:
+  goals, scope, non-goals, success criteria and risks.
+- **[docs/DELIVERY_REPORT.md](docs/DELIVERY_REPORT.md)** — the structured
+  Part XVIII delivery report (phases, verification log, files changed, honest
+  limitations).
+- **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** — host-by-host deployment
+  guide (including the shipped, config-only `vercel.json`).
+- **[docs/qa/QA-REPORT.md](docs/qa/QA-REPORT.md)** — QA findings and
+  screenshots.

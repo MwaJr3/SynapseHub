@@ -14,8 +14,8 @@ describe('parseThemeMode', () => {
     expect(parseThemeMode(mode)).toBe(mode);
   });
 
-  it.each([null, undefined, '', 'purple', 42, {}, 'LIGHT'])('falls back to hybrid for %j', (value) => {
-    expect(parseThemeMode(value)).toBe('hybrid');
+  it.each([null, undefined, '', 'purple', 42, {}, 'LIGHT'])('falls back to dark for %j', (value) => {
+    expect(parseThemeMode(value)).toBe('dark');
   });
 });
 
@@ -98,19 +98,19 @@ describe('persistence', () => {
     expect(readStoredTheme()).toBe('dark');
   });
 
-  it('defaults to hybrid when nothing is stored', () => {
+  it('defaults to dark when nothing is stored', () => {
     window.localStorage.removeItem(THEME_STORAGE_KEY);
-    expect(readStoredTheme()).toBe('hybrid');
+    expect(readStoredTheme()).toBe('dark');
   });
 
-  it('defaults to hybrid when storage holds garbage', () => {
+  it('defaults to dark when storage holds garbage', () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, 'nonsense');
-    expect(readStoredTheme()).toBe('hybrid');
+    expect(readStoredTheme()).toBe('dark');
   });
 
   it('survives storage being unavailable', () => {
     expect(() => writeStoredTheme('dark', null)).not.toThrow();
-    expect(readStoredTheme(null)).toBe('hybrid');
+    expect(readStoredTheme(null)).toBe('dark');
   });
 });
 

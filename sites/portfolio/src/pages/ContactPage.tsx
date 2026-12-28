@@ -24,6 +24,7 @@ import { Icon, type IconName } from '@/components/ui/Icon';
 import { StateBlock, Spinner } from '@/components/ui/StateBlock';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { CopyEmailButton } from '@/components/motion/CopyEmailButton';
+import { PulseToConfirm } from '@/components/motion/PulseToConfirm';
 
 type DeliveryState =
   | { status: 'idle' }
@@ -361,19 +362,23 @@ export default function ContactPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      size="lg"
-                      icon={endpoint ? 'mail' : 'arrow-up-right'}
-                      disabled={!canDeliver || delivery.status === 'submitting' || remaining > 0}
+                    <PulseToConfirm
+                      trigger={delivery.status === 'sent' || delivery.status === 'drafted'}
                     >
-                      {remaining > 0
-                        ? `Wait ${remaining}s`
-                        : endpoint
-                          ? 'Send message'
-                          : 'Open in my email app'}
-                    </Button>
+                      <Button
+                        type="submit"
+                        variant="primary"
+                        size="lg"
+                        icon={endpoint ? 'mail' : 'arrow-up-right'}
+                        disabled={!canDeliver || delivery.status === 'submitting' || remaining > 0}
+                      >
+                        {remaining > 0
+                          ? `Wait ${remaining}s`
+                          : endpoint
+                            ? 'Send message'
+                            : 'Open in my email app'}
+                      </Button>
+                    </PulseToConfirm>
                     <Button
                       type="button"
                       variant="ghost"

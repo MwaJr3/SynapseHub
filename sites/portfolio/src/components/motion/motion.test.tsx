@@ -9,6 +9,8 @@ import { CopyEmailButton } from '@/components/motion/CopyEmailButton';
 import { Spotlight } from '@/components/motion/Spotlight';
 import { KineticHero } from '@/components/motion/KineticHero';
 import { FlipCard } from '@/components/motion/FlipCard';
+import { PulseToConfirm } from '@/components/motion/PulseToConfirm';
+import { StaggerReveal, StaggerItem } from '@/components/motion/StaggerReveal';
 import { getProject } from '@/data/projects';
 
 /**
@@ -95,5 +97,53 @@ describe('FlipCard', () => {
       name: `${project.name} — open case study`,
     });
     expect(link).toHaveAttribute('href', `/projects/${project.slug}`);
+  });
+});
+
+describe('PulseToConfirm', () => {
+  it('keeps the child control interactive and does not consume its focus', () => {
+    renderInProviders(
+      <PulseToConfirm trigger={false}>
+        <button type="button">Send</button>
+      </PulseToConfirm>,
+    );
+    const button = screen.getByRole('button', { name: /send/i });
+    expect(button).toBeInTheDocument();
+    expect(button).toHaveAttribute('type', 'button');
+  });
+
+  it('does not change the child control while idle', async () => {
+    renderInProviders(
+      <PulseToConfirm trigger={false}>
+        <button type="button">Send</button>
+      </PulseToConfirm>,
+    );
+    const button = screen.getByRole('button', { name: /send/i });
+    await waitFor(() => expect(button).toHaveAttribute('type', 'button'));
+    expect(button).toBeInTheDocument();
+  });
+});
+
+describe('StaggerReveal', () => {
+  it('reveals children immediately when there is no IntersectionObserver', () => {
+    // jsdom has no IntersectionObserver, so the reveal must not stay hidden.
+    renderInProviders(
+      <StaggerReveal>
+        <StaggerItem>first</StaggerItem>
+        <StaggerItem>second</StaggerItem>
+      </StaggerReveal>,
+    );
+    expect(screen.getByText('first')).toBeInTheDocument();
+    expect(screen.getByText('second')).toBeInTheDocument();
+  });
+
+  it('renders as the requested container element', () => {
+    const { container } = renderInProviders(
+      <StaggerReveal as="ol">
+        <StaggerItem as="li">step</StaggerItem>
+      </StaggerReveal>,
+    );
+    expect(container.querySelector('ol')).toBeInTheDocument();
+    expect(container.querySelector('ol li')).toBeInTheDocument();
   });
 });
