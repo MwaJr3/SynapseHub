@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#FFFFFF" stroke-opacity=".04"/></pattern><radialGradient id="glow"><stop stop-color="#4FD1D9" stop-opacity=".15"/><stop offset="1" stop-color="#4FD1D9" stop-opacity="0"/></radialGradient></defs>
+<rect width="1200" height="630" fill="#0B0D10"/><rect width="1200" height="630" fill="url(#grid)"/><ellipse cx="980" cy="170" rx="420" ry="320" fill="url(#glow)"/>
+<rect x="92" y="102" width="64" height="64" rx="16" fill="#12161B" stroke="#333C46"/><path d="M137 122c-5-6-12-9-22-9-15 0-25 8-25 20 0 11 8 16 24 19 11 2 15 4 15 9 0 6-5 10-14 10-9 0-16-4-22-10l-9 9c8 9 18 14 32 14 17 0 29-9 29-23 0-12-8-18-26-21-10-2-14-4-14-8 0-5 5-8 12-8 7 0 13 2 18 8z" fill="#4FD1D9" transform="translate(0 -2)"/>
+<text x="184" y="145" fill="#ECEFF3" font-family="Arial,sans-serif" font-size="34" font-weight="700" letter-spacing="2">SynapseHub</text>
+<text x="94" y="265" fill="#4FD1D9" font-family="monospace" font-size="17" letter-spacing="4">SOFTWARE ENGINEERING PRACTICE</text>
+<text x="94" y="358" fill="#ECEFF3" font-family="Arial,sans-serif" font-size="64" font-weight="700">Defensive security tools</text>
+<text x="94" y="434" fill="#ECEFF3" font-family="Arial,sans-serif" font-size="64" font-weight="700">and full-stack products,</text>
+<text x="94" y="510" fill="#4FD1D9" font-family="Arial,sans-serif" font-size="64" font-weight="700">built to explain themselves.</text>
+<path d="M94 552H1106" stroke="#232A32" stroke-width="2"/>
+<text x="94" y="590" fill="#939DAA" font-family="monospace" font-size="16">Evidence-led analysis · Explainable systems · Honest limitations</text>
+</svg>
