@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
 import { BlurFade } from '../decor';
 import { profile, configuredLinks, hasContactEmail } from '@/config/profile';
+import { portfolioPath } from '@/config/site';
+
 import { engineeringProcess, technicalFocus } from '@/config/nav';
 import { featuredProjects, projects } from '@/data/projects';
 import { usePageMeta } from '@/lib/seo';
@@ -20,7 +22,7 @@ export default function HomePage() {
   usePageMeta({
     title: `${profile.name} — Building Software. Understanding Security. Solving Real Problems.`,
     description: profile.supportingMessage,
-    path: '/',
+    path: portfolioPath('/'),
   });
 
   const github = profile.links.find((link) => link.kind === 'github' && isUsableLink(link.url));

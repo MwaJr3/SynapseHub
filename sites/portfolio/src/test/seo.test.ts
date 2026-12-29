@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { allRoutes } from '@/config/routes';
 import { projects } from '@/data/projects';
 import { site } from '@/config/site';
@@ -74,5 +74,40 @@ describe('robots.txt', () => {
       expect(robots).not.toMatch(/^[^#\n]*Sitemap:/m);
       expect(robots).toMatch(/set VITE_SITE_URL/);
     }
+  });
+});
+
+describe('canonical URL composition', () => {
+  // `siteUrl` is read once at module load from VITE_SITE_URL. To exercise the
+  // configured path, each case dynamically imports the module after stubbing
+  // the env var, then restores it afterward.
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('composes absolute canonical URLs with the /portfolio prefix', async () => {
+    vi.stubEnv('VITE_SITE_URL', 'https://example.test');
+    // Reset the module registry so site.ts re-evaluates with the stubbed env
+    // (siteUrl is captured once at module load).
+    vi.resetModules();
+    const { absoluteUrl, portfolioPath } = await import('@/config/site');
+
+    // Portfolio pages pass the full public path (already prefixed) to
+    // usePageMeta, so the canonical must be origin + /portfolio + route.
+    expect(absoluteUrl(portfolioPath('/about'))).toBe('https://example.test/portfolio/about');
+    expect(absoluteUrl(portfolioPath('/projects/phishlens'))).toBe(
+      'https://example.test/portfolio/projects/phishlens',
+    );
+    // The portfolio home resolves to /portfolio, not a bare origin.
+    expect(absoluteUrl(portfolioPath('/'))).toBe('https://example.test/portfolio');
+    // An unprefixed path would be a bug — it would omit /portfolio.
+    expect(absoluteUrl('/about')).not.toBe('https://example.test/portfolio/about');
+  });
+
+  it('omits canonical URLs entirely when no domain is configured', async () => {
+    vi.stubEnv('VITE_SITE_URL', '');
+    vi.resetModules();
+    const { absoluteUrl, portfolioPath } = await import('@/config/site');
+    expect(absoluteUrl(portfolioPath('/about'))).toBeNull();
   });
 });

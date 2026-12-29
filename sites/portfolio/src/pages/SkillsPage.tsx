@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { evidenceProjects, skillGroups, type Skill } from '@/data/skills';
+import { portfolioPath } from '@/config/site';
+
 import { projects, technologyIndex } from '@/data/projects';
 import { usePageMeta } from '@/lib/seo';
 import { cn } from '@/lib/cn';
@@ -17,7 +19,7 @@ export default function SkillsPage() {
     title: 'Skills — Mwangala',
     description:
       'Technical skills grouped by area and tied to the projects where each one was actually used. No proficiency percentages — every skill links to evidence.',
-    path: '/skills',
+    path: portfolioPath('/skills'),
   });
 
   const techIndex = technologyIndex();

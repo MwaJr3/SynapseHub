@@ -1,4 +1,6 @@
 import { earlierProjects, type EarlierProject } from '@/data/earlierWork';
+import { portfolioPath } from '@/config/site';
+
 import { usePageMeta } from '@/lib/seo';
 import { useScrollSpy } from '@/hooks/useScrollSpy';
 import { Container, Section } from '@/components/ui/Layout';
@@ -126,7 +128,7 @@ export function EarlierWorkPage() {
     title: 'Earlier work — Mwangala',
     description:
       'Archived case studies from my standalone Mwangala portfolio: seven earlier full-stack and analytical applications, presented with their original honest framing.',
-    path: '/earlier-work',
+    path: portfolioPath('/earlier-work'),
   });
 
   return (

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getAdjacentProjects, getProject, projects } from '@/data/projects';
+import { portfolioPath } from '@/config/site';
+
 import type { Project } from '@/types/project';
 import { skillsByProject } from '@/data/skills';
 import { usePageMeta } from '@/lib/seo';
@@ -41,7 +43,7 @@ export default function ProjectDetailPage() {
   usePageMeta({
     title: project ? `${project.name} — ${project.tagline} · Mwangala` : 'Project not found · Mwangala',
     description: project ? project.summary : 'The requested project does not exist in this portfolio.',
-    path: project ? `/projects/${project.slug}` : undefined,
+    path: project ? portfolioPath(`/projects/${project.slug}`) : undefined,
     type: 'article',
   });
 
