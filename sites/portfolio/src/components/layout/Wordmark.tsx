@@ -1,38 +1,27 @@
 import { cn } from '@/lib/cn';
+import { MwangalaMark } from '@/components/brand/MwangalaMark';
 
 /**
- * Wordmark: a monogram built from a node/edge motif that echoes the hero
- * visual — three connected nodes forming an "M" silhouette.
+ * MWANGALA personal identity: the approved raven + M monogram, uppercase
+ * spaced wordmark, and the original two-line positioning statement.
+ * SynapseHub's company shell intentionally uses its own typographic identity.
  */
-export function Wordmark({ className, size = 34 }: { className?: string; size?: number }) {
+export function Wordmark({ className, size = 38 }: { className?: string; size?: number }) {
   return (
-    <span className={cn('inline-flex min-w-0 items-center gap-2.5', className)}>
-      <svg
-        width={size}
-        height={size}
-        viewBox="0 0 32 32"
-        fill="none"
-        aria-hidden="true"
-        focusable="false"
-        className="shrink-0"
-      >
-        <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="8" className="fill-surface stroke-line" />
-        <path
-          d="M7 24V10l9 8 9-8v14"
-          className="stroke-accent"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity="0.9"
-        />
-        <circle cx="7" cy="10" r="2.4" className="fill-accent" />
-        <circle cx="16" cy="18" r="2.4" className="fill-fg" opacity="0.85" />
-        <circle cx="25" cy="10" r="2.4" className="fill-accent" opacity="0.7" />
-      </svg>
+    <span
+      data-testid="mwangala-wordmark"
+      className={cn('inline-flex min-w-0 items-center gap-2.5', className)}
+    >
+      <MwangalaMark size={size} />
       <span className="flex min-w-0 flex-col leading-none">
-        <span className="truncate text-[0.95rem] font-semibold tracking-tight text-fg">Mwangala</span>
-        <span className="mt-0.5 truncate font-mono text-[0.6rem] uppercase tracking-[0.14em] text-fg-subtle">
-          Software · Security
+        <span className="truncate text-[0.94rem] font-semibold tracking-[0.14em] text-fg">
+          MWANGALA
+        </span>
+        <span className="mt-1 truncate font-mono text-[0.46rem] uppercase tracking-[0.105em] text-fg-muted sm:text-[0.48rem]">
+          BUILDING SOFTWARE. EXPLORING SECURITY.
+        </span>
+        <span className="mt-0.5 truncate font-mono text-[0.46rem] uppercase tracking-[0.14em] text-[var(--brand-mw-mark-color)] sm:text-[0.48rem]">
+          SOLVING REAL PROBLEMS.
         </span>
       </span>
     </span>
