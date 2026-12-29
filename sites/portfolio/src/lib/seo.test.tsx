@@ -12,10 +12,10 @@ function CompanyMetaFixture() {
     title: 'Company test',
     description: 'Company metadata',
     path: '/',
-    image: '/brand/synapsehub-og.png',
+    image: '/brand/synapsehub-og.svg',
     siteName: 'SynapseHub',
     icon: '/favicon.svg',
-    touchIcon: '/brand/synapsehub-touch-icon.png',
+    touchIcon: '/brand/synapsehub-touch-icon.svg',
   });
   return null;
 }
@@ -25,9 +25,9 @@ describe('brand-aware page metadata', () => {
     render(<PortfolioMetaFixture />);
 
     await waitFor(() => {
-      expect(document.head.querySelector('meta[property="og:image"]')).toHaveAttribute('content', '/brand/mwangala-og.png');
+      expect(document.head.querySelector('meta[property="og:image"]')).toHaveAttribute('content', '/brand/mwangala-og.svg');
       expect(document.head.querySelector('link[rel="icon"]')).toHaveAttribute('href', '/brand/mwangala-favicon.svg');
-      expect(document.head.querySelector('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/brand/mwangala-touch-icon.png');
+      expect(document.head.querySelector('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/brand/mwangala-touch-icon.svg');
     });
   });
 
@@ -35,10 +35,10 @@ describe('brand-aware page metadata', () => {
     render(<CompanyMetaFixture />);
 
     await waitFor(() => {
-      expect(document.head.querySelector('meta[property="og:image"]')).toHaveAttribute('content', '/brand/synapsehub-og.png');
+      expect(document.head.querySelector('meta[property="og:image"]')).toHaveAttribute('content', '/brand/synapsehub-og.svg');
       expect(document.head.querySelector('meta[property="og:site_name"]')).toHaveAttribute('content', 'SynapseHub');
       expect(document.head.querySelector('link[rel="icon"]')).toHaveAttribute('href', '/favicon.svg');
-      expect(document.head.querySelector('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/brand/synapsehub-touch-icon.png');
+      expect(document.head.querySelector('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/brand/synapsehub-touch-icon.svg');
     });
   });
 });
