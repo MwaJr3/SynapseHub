@@ -18,13 +18,13 @@ import { motion, useMotionValue, useSpring, type MotionStyle } from 'motion/reac
 // The hook and the component share this module so fast-refresh keeps the
 // association; the rule is suppressed the same way as in useTheme.tsx.
 // eslint-disable-next-line react-refresh/only-export-components
-export function useMagnetic(strength = 0.35) {
+export function useMagnetic(strength = 0.5) {
   const ref = useRef<HTMLDivElement | null>(null);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   // A soft spring keeps the follow-through feeling elastic, not sticky.
-  const springX = useSpring(x, { stiffness: 200, damping: 18, mass: 0.4 });
-  const springY = useSpring(y, { stiffness: 200, damping: 18, mass: 0.4 });
+  const springX = useSpring(x, { stiffness: 240, damping: 16, mass: 0.4 });
+  const springY = useSpring(y, { stiffness: 240, damping: 16, mass: 0.4 });
 
   const onMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const node = ref.current;
@@ -35,8 +35,8 @@ export function useMagnetic(strength = 0.35) {
     // Normalise to [-0.5, 0.5] across the element, then scale by strength.
     const nx = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
     const ny = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
-    x.set(nx * strength * rect.width * 0.4);
-    y.set(ny * strength * rect.height * 0.4);
+    x.set(nx * strength * rect.width * 0.55);
+    y.set(ny * strength * rect.height * 0.55);
   };
 
   const onLeave = () => {
@@ -60,7 +60,7 @@ export function useMagnetic(strength = 0.35) {
  */
 export function Magnetic({
   children,
-  strength = 0.35,
+  strength = 0.5,
   className,
   style,
 }: {

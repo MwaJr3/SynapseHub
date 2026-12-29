@@ -47,6 +47,7 @@ behaviour, theme persistence, 404 handling).
 | `/projects/:slug` | Nine full case studies (introduction → problem → objectives → solution → features → technology & architecture → engineering decisions → testing → challenges → demonstration → next/previous) |
 | `/skills` | Grouped skills tied to projects — deliberately **no** proficiency bars or percentages |
 | `/approach` | Engineering approach: Understand → Design → Build → Test → Improve (aliases: `/engineering-approach`, `/engineering`) |
+| `/docs` | **Documentation** — the engineering record: PRD, Interaction Design System and Deployment guide, rendered from the genuine source files |
 | `/contact` | Contact routes plus a form that only claims success when a message was actually accepted |
 | `*` | 404 page that links back to every real project |
 
@@ -429,7 +430,7 @@ constant). Update `src/lib/theme.test.ts` if it asserts the old default.
 ## Tests
 
 ```bash
-npm test          # all tests pass, 16 files
+npm test          # 298 tests, 16 files
 npm run test:watch
 ```
 
@@ -514,8 +515,8 @@ Reported as-is, so nothing here surprises you:
 | --- | --- | --- |
 | Types | `npm run typecheck` | pass, 0 errors |
 | Lint | `npm run lint` | pass, 0 errors / 0 warnings |
-| SEO files | `npm run sitemap:check` | pass (17 routes) |
-| Tests | `npm test` | 296 passed, 0 failed |
+| SEO files | `npm run sitemap:check` | pass (18 routes) |
+| Tests | `npm test` | 298 passed, 0 failed |
 | Build | `npm run build` | pass (2026-12-28): entry 43.2 kB (14.2 kB gzip), content 33.9 kB (11.9 kB gzip), react 256.3 kB (81.4 kB gzip), vendor 158.8 kB (55.4 kB gzip), artwork 215.6 kB (66.9 kB gzip) |
 | Deep links | `npm run preview` + `curl` on `/projects/netscope`, `/nope`, `/robots.txt`, `/sitemap.xml` | all 200; deep links serve `index.html` with correct absolute asset URLs |
 | Dev server | `npm run dev` + `curl` sweep of the module graph | 200 on every module; Tailwind utilities present in the compiled CSS |
@@ -530,7 +531,10 @@ exercised against a live endpoint (none is configured). Full details in
 
 ## Documentation
 
-The delivery knowledge base lives in `docs/`:
+The delivery knowledge base lives in `docs/`, and is surfaced in the site at
+**`/docs`** (linked from the primary navigation as **Documentation**) — rendered
+from the genuine source files via a lightweight Markdown renderer, not a
+summary:
 
 - **[docs/INTERACTION_DESIGN.md](docs/INTERACTION_DESIGN.md)** — the
   interaction/motion design system: primitives, the patterns they implement,

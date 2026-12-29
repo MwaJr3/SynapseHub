@@ -25,11 +25,11 @@ const container: Variants = {
 };
 
 const item: Variants = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 24 },
   show: {
     opacity: 1,
     y: 0,
-    transition: { type: 'spring', stiffness: 200, damping: 24, mass: 0.5 },
+    transition: { type: 'spring', stiffness: 220, damping: 22, mass: 0.5 },
   },
 };
 

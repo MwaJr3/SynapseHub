@@ -14,6 +14,7 @@ export const primaryNav: NavItem[] = [
   { label: 'Earlier work', to: '/earlier-work', match: 'exact' },
   { label: 'Skills', to: '/skills', match: 'exact' },
   { label: 'Engineering Approach', to: '/approach', match: 'exact' },
+  { label: 'Documentation', to: '/docs', match: 'exact' },
   { label: 'Contact', to: '/contact', match: 'exact' },
 ];
 

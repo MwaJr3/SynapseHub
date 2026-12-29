@@ -394,3 +394,27 @@ describe('mobile navigation', () => {
     expect(screen.queryByRole('navigation', { name: /mobile/i })).not.toBeInTheDocument();
   });
 });
+
+describe('documentation surface', () => {
+  it('renders the genuine engineering documents with their real content', async () => {
+    renderAppAt('/docs');
+    await waitFor(() => expect(screen.queryByText('Loading page…')).not.toBeInTheDocument());
+
+    // The three documents are surfaced as a real navigation destination.
+    expect(
+      screen.getByRole('heading', { level: 2, name: /engineering record/i }),
+    ).toBeInTheDocument();
+
+    // Each document's genuine content is rendered — not a placeholder.
+    expect(screen.getByRole('heading', { level: 2, name: /product requirements/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /interaction design system/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /deployment guide/i })).toBeInTheDocument();
+
+    // Real document headings from the source markdown appear in the rendered page.
+    expect(screen.getByRole('heading', { level: 2, name: /philosophy/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /guardrails/i })).toBeInTheDocument();
+
+    // The honesty notice distinguishes configured vs unconfigured.
+    expect(screen.getByText(/Honesty about what is configured/i)).toBeInTheDocument();
+  });
+});

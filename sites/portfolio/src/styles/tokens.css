@@ -409,6 +409,33 @@
   max-width: 68ch;
 }
 
+/* --------------------------------------------- editorial display type ---- */
+/* A commanding editorial scale for hero and section titles. Tighter tracking
+   and heavier weights read as "premium engineering publication" rather than a
+   generic dashboard. Pairs with the mono `eyebrow` labels for the technical
+   contrast the design direction calls for. */
+@utility display-heading {
+  font-family: var(--font-sans);
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  color: var(--tw-fg);
+}
+
+@utility display-hero {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  color: var(--tw-fg);
+}
+
+/* Generous section rhythm — the editorial direction calls for more breathing
+   room and stronger vertical hierarchy between sections. */
+@utility section-rhythm {
+  padding-block: clamp(3.5rem, 7vw, 6rem);
+}
+
 @utility surface-grid {
   background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);

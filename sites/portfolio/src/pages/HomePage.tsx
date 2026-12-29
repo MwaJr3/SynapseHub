@@ -38,20 +38,22 @@ export default function HomePage() {
         <Container className="relative py-16 sm:py-20 lg:py-24">
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
             <div>
-              <p className="eyebrow mb-5 flex items-center gap-2">
+              <p className="eyebrow mb-6 flex items-center gap-2">
                 <span aria-hidden className="size-1.5 rounded-full bg-accent" />
                 {profile.role}
               </p>
 
-              <BlurFade><h1 className="text-[2.1rem] font-semibold leading-[1.08] tracking-tight text-fg sm:text-5xl lg:text-[3.4rem]">
-                Building Software.
-                <br />
-                Understanding Security.
-                <br />
-                <span className="text-accent">Solving Real Problems.</span>
-              </h1></BlurFade>
+              <BlurFade>
+                <h1 className="display-hero text-[2.6rem] sm:text-6xl lg:text-[4.75rem]">
+                  Building Software.
+                  <br />
+                  Understanding Security.
+                  <br />
+                  <span className="text-accent">Solving Real Problems.</span>
+                </h1>
+              </BlurFade>
 
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-fg-muted sm:text-[1.08rem]">
+              <p className="mt-7 max-w-xl text-base leading-relaxed text-fg-muted sm:text-lg">
                 {profile.supportingMessage}
               </p>
 
