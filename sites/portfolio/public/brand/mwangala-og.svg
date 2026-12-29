@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E3C58C"/><stop offset=".5" stop-color="#C5A66A"/><stop offset="1" stop-color="#9B763E"/></linearGradient><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#FFFFFF" stroke-opacity=".035"/></pattern></defs>
+<rect width="1200" height="630" fill="#111318"/><rect width="1200" height="630" fill="url(#grid)"/>
+<path d="M81 130 81 176 82 176 95 163 96 163 106 153 106 152 90 137Z M178 66 160 84 159 84 157 87 145 97 143 100 142 100 123 118 127 121 130 125 139 132 153 118 154 118 156 115 159 113 160 114 160 161 180 177 180 66 179 67Z M41 50 41 176 62 153 62 102 64 101 66 104 79 115 92 128 93 128 138 170 139 170 139 143 82 89 81 89Z M201 54 195 49 187 45 174 42 170 38 161 33 154 32 153 31 139 31 138 32 134 32 125 35 113 42 109 47 103 50 81 70 80 70 80 71 89 67 94 66 97 64 99 64 103 61 105 62 98 69 91 81 91 82 97 76 98 77 97 80 97 89 98 92 103 82 118 60 131 47 137 43 129 43 123 45 120 45 119 44 129 39 135 38 136 37 154 37 155 38 161 39 166 42 167 44 160 49 154 49 152 47 153 45 149 45 149 46 154 50 152 52 149 53 148 55 151 56 153 55 157 55 158 56 157 58 163 55 174 54 175 53 188 53 189 54 195 54 203 58Z M118 45 119 44 120 45 119 46Z" transform="translate(72 85) scale(1.95)" fill="url(#gold)" fill-rule="evenodd"/>
+<path d="M560 92V538" stroke="#C5A66A" stroke-width="2"/>
+<text x="620" y="142" fill="#C5A66A" font-family="Arial,sans-serif" font-size="15" letter-spacing="4">PERSONAL ENGINEERING PORTFOLIO</text>
+<text x="620" y="260" fill="#F2F3F5" font-family="Arial,sans-serif" font-size="76" font-weight="700" letter-spacing="10">MWANGALA</text>
+<path d="M622 288H1114" stroke="#C5A66A" stroke-width="2"/>
+<text x="622" y="352" fill="#F2F3F5" font-family="Arial,sans-serif" font-size="25" font-weight="600">BUILDING SOFTWARE. EXPLORING SECURITY.</text>
+<text x="622" y="402" fill="#C5A66A" font-family="Arial,sans-serif" font-size="25" font-weight="600">SOLVING REAL PROBLEMS.</text>
+<g font-family="Arial,sans-serif" font-size="14" letter-spacing="1.1"><rect x="622" y="452" width="200" height="44" rx="8" fill="none" stroke="#246BFD"/><text x="645" y="480" fill="#84A7FF">SOFTWARE ENGINEERING</text><rect x="838" y="452" width="166" height="44" rx="8" fill="none" stroke="#C5A66A"/><text x="861" y="480" fill="#C5A66A">CYBERSECURITY</text><rect x="1020" y="452" width="150" height="44" rx="8" fill="none" stroke="#AAB0BA"/><text x="1038" y="480" fill="#C5C9D0">KNOWLEDGE &amp; GROWTH</text></g>
+<text x="622" y="548" fill="#939DAA" font-family="monospace" font-size="16">mwangala-portfolio.vercel.app/portfolio</text>
+</svg>
