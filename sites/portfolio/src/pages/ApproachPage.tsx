@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { engineeringProcess } from '@/config/nav';
+import { portfolioPath } from '@/config/site';
+
 import { profile } from '@/config/profile';
 import { projects } from '@/data/projects';
 import { usePageMeta } from '@/lib/seo';
@@ -61,7 +63,7 @@ export default function ApproachPage() {
     title: `Engineering Approach — ${profile.name}`,
     description:
       'The five-stage process behind every project — understand, design, build, test, improve — plus the recurring engineering practices and the reasoning behind them.',
-    path: '/approach',
+    path: portfolioPath('/approach'),
   });
 
   return (

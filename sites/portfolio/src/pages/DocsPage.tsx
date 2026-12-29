@@ -1,4 +1,6 @@
 import { usePageMeta } from '@/lib/seo';
+import { portfolioPath } from '@/config/site';
+
 import { Container, Section } from '@/components/ui/Layout';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Panel } from '@/components/ui/Panel';
@@ -54,7 +56,7 @@ export default function DocsPage() {
     title: 'Documentation — Mwangala',
     description:
       'The portfolio\'s engineering documentation: product requirements, the interaction design system and the deployment guide.',
-    path: '/docs',
+    path: portfolioPath('/docs'),
   });
 
   return (

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { site } from '@/config/site';
+import { portfolioPath } from '@/config/site';
+
 import { profile, configuredLinks, hasContactEmail, contactEmails } from '@/config/profile';
 import { projects } from '@/data/projects';
 import { usePageMeta } from '@/lib/seo';
@@ -41,7 +43,7 @@ export default function ContactPage() {
     title: `Contact — ${profile.name}`,
     description:
       'How to get in touch with Mwangala about engineering work, collaboration or a technical problem worth solving.',
-    path: '/contact',
+    path: portfolioPath('/contact'),
   });
 
   const endpoint = site.contactEndpoint.trim();

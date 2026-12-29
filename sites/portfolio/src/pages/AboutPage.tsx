@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import { profile, configuredLinks, hasContactEmail } from '@/config/profile';
+import { portfolioPath } from '@/config/site';
+
 import { featuredProjects, projects } from '@/data/projects';
 import { usePageMeta } from '@/lib/seo';
 import { isUsableLink } from '@/lib/links';
@@ -17,7 +19,7 @@ export default function AboutPage() {
     title: `About — ${profile.name}`,
     description:
       'How Mwangala approaches software: understanding systems beneath their interfaces, building practical applications, and treating security and honesty as product requirements.',
-    path: '/about',
+    path: portfolioPath('/about'),
   });
 
   const hasCredentials = profile.education.length > 0 || profile.certifications.length > 0;

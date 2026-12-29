@@ -1,5 +1,7 @@
 import { filters as filterDefinitions } from '@/config/nav';
 import { projects } from '@/data/projects';
+import { portfolioPath } from '@/config/site';
+
 import { useProjectQuery } from '@/hooks/useProjectQuery';
 import { usePageMeta } from '@/lib/seo';
 import { Container, Section, SectionSpacing } from '@/components/ui/Layout';
@@ -17,7 +19,7 @@ export default function ProjectsPage() {
     title: `Projects — ${projects.length} case studies · Mwangala`,
     description:
       'Every project in the portfolio: phishing analysis, network traffic inspection, threat intelligence, incident response, hash reputation, asset exposure, static analysis, security education and transcript-to-learning tooling.',
-    path: '/projects',
+    path: portfolioPath('/projects'),
   });
 
   return (
