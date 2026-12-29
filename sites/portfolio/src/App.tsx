@@ -17,6 +17,7 @@ const SkillsPage = lazy(() => import('@/pages/SkillsPage'));
 const ApproachPage = lazy(() => import('@/pages/ApproachPage'));
 const ContactPage = lazy(() => import('@/pages/ContactPage'));
 const EarlierWorkPage = lazy(() => import('@/pages/EarlierWorkPage'));
+const DocsPage = lazy(() => import('@/pages/DocsPage'));
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 const CompanyHomePage = lazy(() => import('@/pages/company/CompanyHomePage'));
 
@@ -57,6 +58,7 @@ export function AppShell() {
                 <Route path="/approach" element={<ApproachPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/earlier-work" element={<EarlierWorkPage />} />
+                <Route path="/docs" element={<DocsPage />} />
 
                 {/* Convenience aliases for older links. */}
                 <Route path="/engineering-approach" element={<Navigate to="/approach" replace />} />

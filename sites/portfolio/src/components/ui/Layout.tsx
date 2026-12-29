@@ -58,9 +58,9 @@ export function Container({
   );
 }
 
-/** Vertical rhythm for page sections. */
+/** Vertical rhythm for page sections — generous editorial spacing. */
 export function SectionSpacing({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('py-16 sm:py-20 lg:py-24', className)}>{children}</div>;
+  return <div className={cn('section-rhythm', className)}>{children}</div>;
 }
 
 /** Simple definition-style stat used in dashboards and case-study headers. */

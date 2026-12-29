@@ -21,12 +21,12 @@ const container: Variants = {
 };
 
 const surface: Variants = {
-  hidden: { opacity: 0, y: 18, filter: 'blur(8px)' },
+  hidden: { opacity: 0, y: 28, filter: 'blur(10px)' },
   show: {
     opacity: 1,
     y: 0,
     filter: 'blur(0px)',
-    transition: { type: 'spring', stiffness: 120, damping: 16, mass: 0.6 },
+    transition: { type: 'spring', stiffness: 130, damping: 15, mass: 0.6 },
   },
 };
 
@@ -50,8 +50,8 @@ export function KineticHero({
         variants={surface}
         {...(float
           ? {
-              animate: { y: [0, -8, 0] },
-              transition: { duration: 6, repeat: Infinity, ease: 'easeInOut' },
+              animate: { y: [0, -14, 0] },
+              transition: { duration: 7, repeat: Infinity, ease: 'easeInOut' },
             }
           : {})}
       >
