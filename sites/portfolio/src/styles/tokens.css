@@ -87,6 +87,13 @@
 
 /* ---------------------------------------------------------------- light --- */
 :root {
+  /* Personal identity tokens — kept separate from the SynapseHub cyan UI system. */
+  --brand-mw-charcoal: #111318;
+  --brand-mw-platinum: #f2f3f5;
+  --brand-mw-electric-blue: #246bfd;
+  --brand-mw-muted-gold: #c5a66a;
+  --brand-mw-mark-color: #8a6735;
+
   --tw-canvas: #fbfaf8;
   --tw-canvas-alt: #f3f1ec;
   --tw-surface: #ffffff;
@@ -124,6 +131,7 @@
 /* -------------------------------------------------------------- dark ------ */
 [data-panel='dark'],
 [data-theme='dark'] {
+  --brand-mw-mark-color: #c5a66a;
   --tw-canvas: #0b0d10;
   --tw-canvas-alt: #0f1216;
   --tw-surface: #12161b;
@@ -160,6 +168,7 @@
 
 /* In an explicit light theme, dark panels become light panels. */
 [data-theme='light'] [data-panel='dark'] {
+  --brand-mw-mark-color: #8a6735;
   --tw-canvas: #fbfaf8;
   --tw-canvas-alt: #f3f1ec;
   --tw-surface: #ffffff;

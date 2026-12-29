@@ -15,6 +15,7 @@ import { StaggerReveal, StaggerItem } from '@/components/motion/StaggerReveal';
 import prdSource from '../../docs/PRD.md?raw';
 import interactionSource from '../../docs/INTERACTION_DESIGN.md?raw';
 import deploymentSource from '../../docs/DEPLOYMENT.md?raw';
+import brandSource from '../../docs/BRAND_IDENTITY.md?raw';
 
 interface DocEntry {
   id: string;
@@ -40,6 +41,13 @@ const documents: DocEntry[] = [
     summary:
       'The motion language: primitives, the patterns they implement, the accessibility guardrails, the composition map and reduced-motion behaviour.',
     source: interactionSource,
+  },
+  {
+    id: 'brand',
+    title: 'Brand Identity',
+    eyebrow: 'BRAND_IDENTITY',
+    summary: 'The approved MWANGALA raven–M identity, its palette and the boundaries between the personal brand and SynapseHub.',
+    source: brandSource,
   },
   {
     id: 'deployment',
