@@ -83,7 +83,7 @@ export function usePageMeta({
     const resolvedImage = absoluteUrl(image) ?? image;
     upsertMeta('meta[property="og:image"]', 'property', 'og:image', resolvedImage);
     upsertMeta('meta[name="twitter:image"]', 'name', 'twitter:image', resolvedImage);
-  }, [title, description, path, type, image]);
+  }, [title, description, path, type, image, siteName, icon, touchIcon]);
 }
 
 /** Restores scroll position on navigation, respecting in-page hashes. */
