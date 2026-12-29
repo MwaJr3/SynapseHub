@@ -52,10 +52,10 @@ export function usePageMeta({
   description,
   path,
   type = 'website',
-  image = '/brand/mwangala-og.png',
+  image = '/brand/mwangala-og.svg',
   siteName = 'Mwangala',
   icon = '/brand/mwangala-favicon.svg',
-  touchIcon = '/brand/mwangala-touch-icon.png',
+  touchIcon = '/brand/mwangala-touch-icon.svg',
 }: PageMeta) {
   useEffect(() => {
     document.title = title;
