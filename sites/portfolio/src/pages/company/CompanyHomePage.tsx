@@ -47,6 +47,10 @@ export function CompanyHomePage() {
     description:
       `${companyName} builds defensive-security analysis tools and full-stack applications. The engineering behind each product is documented in the portfolio, with its trade-offs and limitations stated plainly.`,
     path: '/',
+    image: '/brand/synapsehub-og.png',
+    siteName: companyName,
+    icon: '/favicon.svg',
+    touchIcon: '/brand/synapsehub-touch-icon.png',
   });
 
   const featured = projects.slice(0, 3);
