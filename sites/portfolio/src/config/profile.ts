@@ -147,10 +147,8 @@ export const profile: Profile = {
   location: 'Lusaka, Zambia',
 
   links: [
-    // TODO: replace with real profile URLs. Empty `url` values are hidden by
-    // the UI and asserted as such by the link tests.
-    { kind: 'github', label: 'GitHub', url: '' },
-    { kind: 'linkedin', label: 'LinkedIn', url: '' },
+    { kind: 'github', label: 'GitHub', url: 'https://github.com/MwaJr3' },
+    { kind: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/in/mwangala-mwangala2-306178271/' },
   ],
 
   // Left empty on purpose — no invented education history.
